@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     if (!school) return apiServerError('School not found');
 
     const currentYear = (school as unknown as { academicYearConfig?: { currentYear: string } })?.academicYearConfig?.currentYear;
-    const currency = (school as unknown as { currency: string })?.currency ?? 'USD';
+    const currency = (school as unknown as { currency: string })?.currency;
 
     const matchFilter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
     if (currentYear) {

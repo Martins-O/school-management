@@ -16,6 +16,7 @@ import {
 interface DashboardStats {
   totalStudents: number;
   totalStaff: number;
+  assignedClassCount?: number;
   totalSubjects?: number;
   attendanceToday: number;
   attendanceTotal: number;
@@ -191,7 +192,7 @@ export default function DashboardPage() {
               <div className="mt-4">
                 <div className="flex items-baseline gap-2">
                   <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                    {stats?.totalStaff ?? 0}
+                    {isTeacher ? (stats?.assignedClassCount ?? 0) : (stats?.totalStaff ?? 0)}
                   </h3>
                   <TrendBadge value={stats?.trends?.staff ?? 0} />
                 </div>
@@ -236,7 +237,7 @@ export default function DashboardPage() {
                 <div className="mt-4">
                   <div className="flex items-baseline gap-2">
                     <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                      {stats?.currency ?? 'NGN'} {stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
+                      {stats?.currency ? `${stats.currency} ` : ''}{stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
                     </h3>
                     <TrendBadge value={stats?.trends?.fees ?? 0} />
                   </div>
