@@ -9,6 +9,9 @@ import {
   Pencil,
   Trash2,
   Users,
+  RotateCcw,
+  Download,
+  Upload,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
@@ -42,6 +45,7 @@ export default function StaffListPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
   const [deactivateTarget, setDeactivateTarget] = useState<StaffMember | null>(null);
+  const [reactivateTarget, setReactivateTarget] = useState<StaffMember | null>(null);
 
   const search = searchParams.get('search') || '';
   const roleFilter = searchParams.get('role') || '';
@@ -107,6 +111,29 @@ export default function StaffListPage() {
       refetch();
     } catch {
       toast.error('Failed to deactivate');
+    }
+  }
+
+  async function confirmReactivate() {
+    if (!reactivateTarget) return;
+    const target = reactivateTarget;
+    setReactivateTarget(null);
+
+    try {
+      const res = await fetch(`/api/staff/${target._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: true }),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        toast.error(json.error || 'Failed to reactivate');
+        return;
+      }
+      toast.success(`${target.firstName} ${target.lastName} reactivated`);
+      refetch();
+    } catch {
+      toast.error('Failed to reactivate');
     }
   }
 
@@ -198,6 +225,18 @@ export default function StaffListPage() {
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}
+              {!member.isActive && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setReactivateTarget(member);
+                  }}
+                  className="rounded-md p-1.5 text-text-muted hover:bg-success-light hover:text-success transition-colors"
+                  title="Reactivate"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              )}
             </>
           )}
           <Button
@@ -240,13 +279,31 @@ export default function StaffListPage() {
           </p>
         </div>
         {isAdmin && (
-          <Button 
-            onClick={openAddModal}
-            className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group shrink-0"
-          >
-            <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
-            <span>Add Staff Member</span>
-          </Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => { window.location.href = '/api/staff/export'; }}
+              className="shadow-sm hover:shadow-md transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2"
+            >
+              <Download className="h-4 w-4" />
+              <span>Export CSV</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => router.push('/staff/import')}
+              className="shadow-sm hover:shadow-md transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2"
+            >
+              <Upload className="h-4 w-4" />
+              <span>Import</span>
+            </Button>
+            <Button 
+              onClick={openAddModal}
+              className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group"
+            >
+              <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+              <span>Add Staff Member</span>
+            </Button>
+          </div>
         )}
       </div>
 
@@ -469,6 +526,19 @@ export default function StaffListPage() {
         confirmLabel="Deactivate"
         variant="danger"
         onConfirm={confirmDeactivate}
+      />
+
+      <ConfirmModal
+        open={!!reactivateTarget}
+        onClose={() => setReactivateTarget(null)}
+        title="Reactivate Staff Member"
+        message={
+          reactivateTarget
+            ? `Are you sure you want to reactivate ${reactivateTarget.firstName} ${reactivateTarget.lastName}? They will regain system access.`
+            : ''
+        }
+        confirmLabel="Reactivate"
+        onConfirm={confirmReactivate}
       />
     </div>
   );
