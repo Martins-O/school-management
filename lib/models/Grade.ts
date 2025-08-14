@@ -30,6 +30,7 @@ const GradeSchema = new Schema(
     academicYear: { type: String, required: true },
     score: { type: Number, required: true },
     maxScore: { type: Number, required: true },
+    remarks: { type: String, default: '' },
     gradedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

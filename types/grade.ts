@@ -8,6 +8,7 @@ export interface IGrade {
   academicYear: string;
   score: number;
   maxScore: number;
+  remarks?: string;
   gradedBy: string;
   createdAt: Date;
   updatedAt: Date;
