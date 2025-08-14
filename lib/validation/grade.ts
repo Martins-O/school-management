@@ -6,6 +6,7 @@ const gradeRecordSchema = z.object({
   studentId: z.string().regex(objectIdRegex, 'Invalid student ID'),
   score: z.number().min(0, 'Score must be 0 or greater'),
   maxScore: z.number().min(1, 'Max score must be at least 1'),
+  remarks: z.string().max(500).optional().default(''),
 });
 
 export const bulkGradeSchema = z.object({
@@ -29,6 +30,7 @@ export const gradeQuerySchema = z.object({
 export const updateGradeSchema = z.object({
   score: z.number().min(0, 'Score must be 0 or greater'),
   maxScore: z.number().min(1, 'Max score must be at least 1').optional(),
+  remarks: z.string().max(500).optional(),
 });
 
 export type BulkGradeInput = z.infer<typeof bulkGradeSchema>;
