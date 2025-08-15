@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Download, Eye, FileDown, Loader2, ScrollText } from 'lucide-react';
+import { Download, Eye, FileDown, Loader2, ScrollText, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +12,7 @@ import { Table } from '@/components/ui/Table';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ReportCardPreviewModal } from '@/components/modules/reportCards/ReportCardPreviewModal';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface ClassOption {
   _id: string;
@@ -31,12 +32,20 @@ export default function ReportCardsPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [selectedClass, setSelectedClass] = useState('');
-  const [term, setTerm] = useState('Term 1');
-  const [academicYear, setAcademicYear] = useState('2025/2026');
+  const [term, setTerm] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
+
+  useEffect(() => {
+    if (configYear && !academicYear) {
+      setAcademicYear(configYear);
+      if (!term && terms.length > 0) setTerm(terms[0].name);
+    }
+  }, [configYear, terms, academicYear, term]);
 
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [exportingRow, setExportingRow] = useState<string | null>(null);
@@ -46,6 +55,9 @@ export default function ReportCardsPage() {
 
   const [previewStudentId, setPreviewStudentId] = useState<string | null>(null);
   const [previewStudentName, setPreviewStudentName] = useState('');
+
+  const [termRemarks, setTermRemarks] = useState<Record<string, string>>({});
+  const [savingRemarks, setSavingRemarks] = useState(false);
 
   useEffect(() => {
     async function loadClasses() {
@@ -88,6 +100,60 @@ export default function ReportCardsPage() {
   useEffect(() => {
     loadStudents();
   }, [loadStudents]);
+
+  useEffect(() => {
+    async function loadTermRemarks() {
+      if (!selectedClass || !term || !academicYear) {
+        setTermRemarks({});
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/term-remarks?classId=${selectedClass}&term=${encodeURIComponent(term)}&academicYear=${encodeURIComponent(academicYear)}`
+        );
+        const json = await res.json();
+        if (json.success) {
+          const map: Record<string, string> = {};
+          for (const r of json.data.remarks) {
+            const sid = typeof r.studentId === 'object' ? r.studentId._id : r.studentId;
+            map[sid] = r.remarks ?? '';
+          }
+          setTermRemarks(map);
+        }
+      } catch {
+        // non-critical
+      }
+    }
+    loadTermRemarks();
+  }, [selectedClass, term, academicYear]);
+
+  function updateTermRemark(studentId: string, value: string) {
+    setTermRemarks((prev) => ({ ...prev, [studentId]: value }));
+  }
+
+  async function saveTermRemarks() {
+    if (!selectedClass || !term || !academicYear) return;
+    setSavingRemarks(true);
+    try {
+      const remarks = Object.entries(termRemarks).map(([studentId, rmk]) => ({
+        studentId,
+        remarks: rmk,
+      }));
+      const res = await fetch('/api/term-remarks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classId: selectedClass, term, academicYear, remarks }),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        setError(json.error || 'Failed to save remarks');
+      }
+    } catch {
+      setError('Failed to save remarks');
+    } finally {
+      setSavingRemarks(false);
+    }
+  }
 
   async function handleExportPdf(studentId: string, firstName: string, lastName: string) {
     setError('');
@@ -236,26 +302,29 @@ export default function ReportCardsPage() {
             ]}
             className="w-64"
           />
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">Term</label>
-            <input
-              type="text"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary w-28"
-              style={{ height: '40px' }}
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">Academic Year</label>
-            <input
-              type="text"
-              value={academicYear}
-              onChange={(e) => setAcademicYear(e.target.value)}
-              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary w-28"
-              style={{ height: '40px' }}
-            />
-          </div>
+          <Select
+            label="Term"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            options={[
+              { value: '', label: 'Select term' },
+              ...terms.map((t) => ({
+                value: t.name,
+                label: t.name,
+              })),
+            ]}
+            className="w-40"
+          />
+          <Select
+            label="Academic Year"
+            value={academicYear}
+            onChange={(e) => setAcademicYear(e.target.value)}
+            options={[
+              { value: '', label: 'Select year' },
+              ...(configYear ? [{ value: configYear, label: configYear }] : []),
+            ]}
+            className="w-40"
+          />
           {selectedClass && students.length > 0 && (
             <Button
               onClick={handleBulkExport}
@@ -297,6 +366,42 @@ export default function ReportCardsPage() {
           loading={false}
           emptyMessage="No students found."
         />
+      )}
+
+      {selectedClass && students.length > 0 && term && academicYear && (
+        <div className="mt-8 bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+          <div className="px-6 py-4 border-b border-border/80 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-bold text-text-primary">Class Teacher&apos;s Term Remarks</h2>
+            </div>
+            <Button
+              size="sm"
+              onClick={saveTermRemarks}
+              loading={savingRemarks}
+              className="rounded-lg text-xs font-bold"
+            >
+              {savingRemarks ? 'Saving...' : 'Save Remarks'}
+            </Button>
+          </div>
+          <div className="divide-y divide-border/60">
+            {students.map((s) => (
+              <div key={s._id} className="px-6 py-3 flex items-center gap-4">
+                <span className="text-sm font-medium text-text-primary w-48 truncate shrink-0">
+                  {s.firstName} {s.lastName}
+                </span>
+                <input
+                  type="text"
+                  value={termRemarks[s._id] ?? ''}
+                  onChange={(e) => updateTermRemark(s._id, e.target.value)}
+                  placeholder="Overall remark for this term..."
+                  className="flex-1 rounded-xl border border-border px-3 py-1.5 text-xs text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  style={{ height: '36px' }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {previewStudentId && (
