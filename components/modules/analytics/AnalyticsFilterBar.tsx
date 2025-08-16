@@ -12,10 +12,16 @@ interface FilterValues {
   subjectId: string;
 }
 
+interface TermOption {
+  name: string;
+}
+
 interface Props {
   values: FilterValues;
   onChange: (values: FilterValues) => void;
   onRefresh: () => void;
+  academicYears?: string[];
+  terms?: TermOption[];
 }
 
 interface ClassOption {
@@ -28,7 +34,7 @@ interface SubjectOption {
   name: string;
 }
 
-export function AnalyticsFilterBar({ values, onChange, onRefresh }: Props) {
+export function AnalyticsFilterBar({ values, onChange, onRefresh, academicYears = [], terms = [] }: Props) {
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [subjects, setSubjects] = useState<SubjectOption[]>([]);
 
@@ -48,27 +54,28 @@ export function AnalyticsFilterBar({ values, onChange, onRefresh }: Props) {
     onChange({ ...values, [field]: value });
   }
 
+  const yearOptions = academicYears.length > 0
+    ? academicYears.map((y) => ({ value: y, label: y }))
+    : [{ value: values.academicYear, label: values.academicYear || 'Select year' }];
+
+  const termOptions = terms.length > 0
+    ? terms.map((t) => ({ value: t.name, label: t.name }))
+    : [{ value: values.term, label: values.term || 'Select term' }];
+
   return (
     <div className="flex flex-wrap items-end gap-4 bg-surface border border-border/80 rounded-2xl p-4 shadow-xs">
       <Select
         label="Academic Year"
         value={values.academicYear}
         onChange={(e) => update('academicYear', e.target.value)}
-        options={[
-          { value: '2025/2026', label: '2025/2026' },
-          { value: '2024/2025', label: '2024/2025' },
-        ]}
+        options={yearOptions}
         className="w-32"
       />
       <Select
         label="Term"
         value={values.term}
         onChange={(e) => update('term', e.target.value)}
-        options={[
-          { value: 'Term 1', label: 'Term 1' },
-          { value: 'Term 2', label: 'Term 2' },
-          { value: 'Term 3', label: 'Term 3' },
-        ]}
+        options={termOptions}
         className="w-28"
       />
       <Select
