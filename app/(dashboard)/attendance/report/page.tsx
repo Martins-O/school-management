@@ -31,7 +31,7 @@ interface StudentInfo {
 }
 
 export default function AttendanceReportPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
 
   const [classes, setClasses] = useState<ClassOption[]>([]);
@@ -46,6 +46,7 @@ export default function AttendanceReportPage() {
   const isAdmin = session?.user?.role === 'ADMIN';
 
   useEffect(() => {
+    if (status === 'loading') return;
     if (!isAdmin) {
       router.push('/attendance');
       return;
@@ -63,7 +64,7 @@ export default function AttendanceReportPage() {
       }
     }
     loadClasses();
-  }, [isAdmin, router]);
+  }, [isAdmin, router, status]);
 
   async function loadReport() {
     if (!classId || !dateFrom || !dateTo) {
@@ -137,13 +138,21 @@ export default function AttendanceReportPage() {
     return 'text-danger bg-danger/5 border-danger/10';
   }
 
-  if (!isAdmin) {
+  if (status === 'loading') {
     return (
       <div className="flex h-72 items-center justify-center">
         <div className="space-y-3 text-center">
           <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="text-sm font-semibold text-text-secondary">Securing routing permissions...</p>
+          <p className="text-sm font-semibold text-text-secondary">Loading...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="flex h-72 items-center justify-center">
+        <p className="text-sm font-semibold text-text-secondary">Access denied.</p>
       </div>
     );
   }

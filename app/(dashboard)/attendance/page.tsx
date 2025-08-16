@@ -29,7 +29,7 @@ interface ClassSummary {
 }
 
 export default function AttendanceLandingPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const isAdmin = session?.user?.role === 'ADMIN';
 
@@ -81,7 +81,7 @@ export default function AttendanceLandingPage() {
     return `${Math.round((attended / total) * 100)}%`;
   }
 
-  if (loading) {
+  if (status === 'loading' || loading) {
     return (
       <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
         <LoadingSkeleton lines={6} />
