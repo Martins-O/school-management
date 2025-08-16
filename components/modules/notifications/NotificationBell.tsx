@@ -53,10 +53,10 @@ export function NotificationBell() {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={handleToggle}
-        className="relative p-2 rounded-xl hover:bg-gray-100 transition-colors"
+        className="relative p-2 rounded-xl hover:bg-background transition-colors"
         aria-label="Notifications"
       >
-        <Bell className="h-5 w-5 text-gray-600" />
+        <Bell className="h-5 w-5 text-text-secondary" />
         {unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white leading-none">
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -65,9 +65,9 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-bold text-gray-800">Notifications</h3>
+        <div className="absolute right-0 mt-2 w-80 bg-surface border border-border rounded-2xl shadow-xl z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <h3 className="text-sm font-bold text-text-primary">Notifications</h3>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
@@ -81,24 +81,24 @@ export function NotificationBell() {
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="py-10 text-center">
-                <Bell className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-sm text-gray-500">No notifications yet</p>
+                <Bell className="h-8 w-8 text-text-muted mx-auto mb-2" />
+                <p className="text-sm text-text-secondary">No notifications yet</p>
               </div>
             ) : (
               notifications.slice(0, 8).map((n) => (
                 <button
                   key={n._id}
                   onClick={() => handleNotificationClick(n._id)}
-                  className={`w-full text-left px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition-colors ${
-                    !n.isRead ? 'bg-blue-50/40' : ''
+                  className={`w-full text-left px-4 py-3 border-b border-border/50 hover:bg-background transition-colors ${
+                    !n.isRead ? 'bg-primary-light/40' : ''
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${n.isRead ? 'bg-transparent' : 'bg-blue-500'}`} />
+                    <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${n.isRead ? 'bg-transparent' : 'bg-primary'}`} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-800 truncate">{n.title}</p>
-                      <p className="text-xs text-gray-500 line-clamp-2 mt-0.5">{n.message}</p>
-                      <p className="text-[10px] text-gray-400 mt-1">{timeAgo(n.createdAt)}</p>
+                      <p className="text-sm font-semibold text-text-primary truncate">{n.title}</p>
+                      <p className="text-xs text-text-secondary line-clamp-2 mt-0.5">{n.message}</p>
+                      <p className="text-[10px] text-text-muted mt-1">{timeAgo(n.createdAt)}</p>
                     </div>
                   </div>
                 </button>
@@ -106,10 +106,10 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="border-t border-gray-100 p-2">
+          <div className="border-t border-border p-2">
             <button
               onClick={handleViewAll}
-              className="w-full py-2 text-center text-sm font-semibold text-primary hover:bg-gray-50 rounded-xl transition-colors"
+              className="w-full py-2 text-center text-sm font-semibold text-primary hover:bg-background rounded-xl transition-colors"
             >
               View all notifications
             </button>
