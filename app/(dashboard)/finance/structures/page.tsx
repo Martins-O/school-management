@@ -11,6 +11,7 @@ import { Select } from '@/components/ui/Select';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useToast } from '@/components/ui/Toast';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface FeeStructure {
   _id: string;
@@ -33,6 +34,7 @@ export default function FeeStructuresPage() {
   const toast = useToast();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [structures, setStructures] = useState<FeeStructure[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
@@ -46,9 +48,16 @@ export default function FeeStructuresPage() {
   const [amount, setAmount] = useState('');
   const [applicableTo, setApplicableTo] = useState<'ALL' | 'CLASS' | 'STUDENT'>('ALL');
   const [classId, setClassId] = useState('');
-  const [term, setTerm] = useState('Term 1');
-  const [academicYear, setAcademicYear] = useState('2025/2026');
+  const [term, setTerm] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (configYear && !academicYear) {
+      setAcademicYear(configYear);
+      if (!term && terms.length > 0) setTerm(terms[0].name);
+    }
+  }, [configYear, terms, academicYear, term]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
@@ -75,7 +84,7 @@ export default function FeeStructuresPage() {
     fetch('/api/classes?limit=100')
       .then((r) => r.json())
       .then((j) => { if (j.success) setClasses(j.data.classes); })
-      .catch(console.error);
+      .catch(() => {});
   }, [isAdmin]);
 
   async function handleCreate(e: FormEvent) {
@@ -100,7 +109,7 @@ export default function FeeStructuresPage() {
       if (!json.success) { toast.error(json.error || 'Failed to create'); return; }
       toast.success('Fee structure created');
       setName(''); setAmount(''); setApplicableTo('ALL'); setClassId('');
-      setTerm('Term 1'); setAcademicYear('2025/2026');
+      setTerm(terms.length > 0 ? terms[0].name : ''); setAcademicYear(configYear || '');
       setShowSlideIn(false);
       fetchStructures();
     } catch { setError('An error occurred'); }

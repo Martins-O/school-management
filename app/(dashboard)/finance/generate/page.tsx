@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface FeeStructure {
   _id: string;
@@ -28,11 +29,19 @@ export default function GenerateInvoicesPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
   const router = useRouter();
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [step, setStep] = useState(0);
 
-  const [term, setTerm] = useState('Term 1');
-  const [academicYear, setAcademicYear] = useState('2025/2026');
+  const [term, setTerm] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
+
+  useEffect(() => {
+    if (configYear && !academicYear) {
+      setAcademicYear(configYear);
+      if (!term && terms.length > 0) setTerm(terms[0].name);
+    }
+  }, [configYear, terms, academicYear, term]);
 
   const [structures, setStructures] = useState<FeeStructure[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -55,7 +64,7 @@ export default function GenerateInvoicesPage() {
     fetch('/api/classes?limit=100')
       .then((r) => r.json())
       .then((j) => { if (j.success) setClasses(j.data.classes); })
-      .catch(console.error);
+      .catch(() => {});
   }, []);
 
   useEffect(() => {

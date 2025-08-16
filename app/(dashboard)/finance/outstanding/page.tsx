@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface OutstandingSummary {
   studentId: string;
@@ -37,6 +38,7 @@ interface Pagination {
 export default function OutstandingPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [summaries, setSummaries] = useState<OutstandingSummary[]>([]);
@@ -45,9 +47,16 @@ export default function OutstandingPage() {
   const [error, setError] = useState('');
 
   const [selectedClass, setSelectedClass] = useState('');
-  const [term, setTerm] = useState('Term 1');
-  const [academicYear, setAcademicYear] = useState('2025/2026');
+  const [term, setTerm] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
   const [sortBy, setSortBy] = useState<'amount' | 'name'>('amount');
+
+  useEffect(() => {
+    if (configYear && !academicYear) {
+      setAcademicYear(configYear);
+      if (!term && terms.length > 0) setTerm(terms[0].name);
+    }
+  }, [configYear, terms, academicYear, term]);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
 
@@ -56,7 +65,7 @@ export default function OutstandingPage() {
     fetch('/api/classes?limit=100')
       .then((r) => r.json())
       .then((j) => { if (j.success) setClasses(j.data.classes); })
-      .catch(console.error);
+      .catch(() => {});
   }, [isAdmin]);
 
   const fetchOutstanding = useCallback(async () => {
