@@ -20,7 +20,7 @@ interface Subject {
 }
 
 export default function SubjectsPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -65,6 +65,10 @@ export default function SubjectsPage() {
   useEffect(() => {
     fetchSubjects();
   }, [fetchSubjects]);
+
+  if (status === 'loading') {
+    return <LoadingSkeleton lines={6} />;
+  }
 
   function resetCreateForm() {
     setNewName('');

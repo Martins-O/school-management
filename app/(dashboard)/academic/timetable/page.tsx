@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface TimetableEntry {
   _id: string;
@@ -70,8 +71,9 @@ function getInitials(first: string, last: string): string {
 }
 
 export default function TimetablePage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [entries, setEntries] = useState<TimetableEntry[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
@@ -163,8 +165,6 @@ export default function TimetablePage() {
   }
 
   function openCreateModal(day: number, startTime: string, endTime: string) {
-    const defaultTerm = 'Term 1';
-    const defaultYear = '2025/2026';
     setModalMode('create');
     setModalEntry(null);
     setModalDay(day);
@@ -172,8 +172,8 @@ export default function TimetablePage() {
     setModalEnd(endTime);
     setModalSubject('');
     setModalTeacher('');
-    setModalTerm(defaultTerm);
-    setModalAcademicYear(defaultYear);
+    setModalTerm(terms.length > 0 ? terms[0].name : '');
+    setModalAcademicYear(configYear || '');
   }
 
   function openEditModal(entry: TimetableEntry) {
@@ -266,6 +266,10 @@ export default function TimetablePage() {
     const ids = new Set(entries.map((e) => e.classId._id));
     return classes.filter((c) => ids.has(c._id));
   }, [entries, classes]);
+
+  if (status === 'loading') {
+    return <LoadingSkeleton lines={8} />;
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
