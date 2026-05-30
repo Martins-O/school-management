@@ -1,0 +1,456 @@
+# AGENTS.md — School Management SaaS
+
+This document is the primary reference for any AI agent, developer, or contributor
+working on this codebase. Read it in full before writing any code, making any
+architectural decision, or touching any data model.
+
+---
+
+## 1. Project Overview
+
+A multi-tenant, SaaS-based School Management System targeting **primary and secondary
+schools**. The system serves two user roles: **Admins** and **Teachers**.
+
+It is not a consumer app. It is operational software that schools depend on for
+legally required record-keeping (attendance, grades, fees). Correctness and data
+integrity are non-negotiable. Performance and aesthetics are secondary.
+
+---
+
+## 2. Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18 + TypeScript |
+| Backend | Node.js + Next.js (App Router) + TypeScript |
+| Database | MongoDB (via Mongoose) |
+| Auth | NextAuth.js (JWT, role-based) |
+| Hosting model | SaaS — single deployment, multiple tenants |
+| Styling | Tailwind CSS |
+
+All code is TypeScript. No JavaScript files. No `any` types without explicit
+justification in a comment.
+
+---
+
+## 3. Multi-Tenancy — The Most Critical Constraint
+
+This system is multi-tenant. Every school is a **tenant**. Their data must never
+be visible to, or accessible by, another tenant under any circumstances.
+
+### 3.1 Tenant Identification
+
+Every tenant is identified by a `schoolId` (MongoDB ObjectId). This field exists
+on **every document in every collection** without exception.
+
+```typescript
+// Every Mongoose schema must include this field
+schoolId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'School',
+  required: true,
+  index: true,
+}
+```
+
+### 3.2 The Tenant Isolation Rule
+
+**Every database query must include a `schoolId` filter.**
+
+No exceptions. No shortcuts. If a query does not scope to a `schoolId`, it is
+a bug — treat it as a critical security vulnerability, not a minor issue.
+
+```typescript
+// WRONG — never do this
+const students = await Student.find({ classId });
+
+// CORRECT — always scope to tenant
+const students = await Student.find({ schoolId, classId });
+```
+
+### 3.3 Enforcing Isolation
+
+- All API route handlers must extract `schoolId` from the authenticated session,
+  never from the request body or query params.
+- Middleware (`withTenant`) must validate that the session `schoolId` matches the
+  resource being accessed before any handler runs.
+- Never accept `schoolId` as user input. It is always derived from the session.
+
+### 3.4 Tenant Onboarding
+
+Each school is provisioned as a new `School` document. There is no shared data
+between schools — no shared class names, subject lists, fee structures, or staff.
+Everything is scoped.
+
+---
+
+## 4. V1 Module Scope
+
+These are the four modules in scope for V1. Do not build outside this scope
+without explicit instruction.
+
+### 4.1 Student Management
+- Student profiles (name, DOB, gender, guardian contacts, enrolment date)
+- Class/form group assignment
+- Attendance tracking (daily, per class)
+- Enrolment and withdrawal workflows
+
+### 4.2 Academic Management
+- Subject and class setup
+- Timetable management
+- Grade/score entry per subject per student
+- Basic report card generation (PDF export)
+- Academic records per student
+
+### 4.3 Staff Management
+- Staff profiles (name, role, subjects/classes assigned)
+- Role-based access: `ADMIN` and `TEACHER`
+- Admins see and manage everything within their school
+- Teachers see only their assigned classes and students
+
+### 4.4 Finance (Partial)
+- Fee structure setup (per class or school-wide)
+- Invoice generation per student
+- Payment recording and tracking
+- Outstanding balance reporting
+
+**Out of scope for V1 (do not build):**
+- Parent portal
+- Payroll
+- Exam board integrations
+- Curriculum mapping
+- SMS/email notification system
+- Analytics dashboards
+
+---
+
+## 5. Project Structure
+
+```
+/
+├── app/                        # Next.js App Router
+│   ├── api/                    # API route handlers
+│   │   ├── students/
+│   │   ├── staff/
+│   │   ├── academic/
+│   │   └── finance/
+│   ├── (dashboard)/            # Protected dashboard pages
+│   │   ├── students/
+│   │   ├── academic/
+│   │   ├── staff/
+│   │   └── finance/
+│   └── auth/                   # Auth pages (login, etc.)
+├── components/                 # Shared React components
+│   ├── ui/                     # Base UI primitives
+│   └── modules/                # Feature-specific components
+├── lib/
+│   ├── db/                     # MongoDB connection + Mongoose config
+│   ├── models/                 # Mongoose schemas and models
+│   ├── auth/                   # NextAuth config and helpers
+│   └── middleware/             # withTenant, withRole, etc.
+├── types/                      # Global TypeScript types and interfaces
+├── hooks/                      # Custom React hooks
+├── utils/                      # Pure utility functions (no side effects)
+└── AGENTS.md                   # This file
+```
+
+---
+
+## 6. Data Models — Core Schemas
+
+These are the canonical shapes. Do not deviate without updating this file.
+
+### School (Tenant Root)
+```typescript
+{
+  _id: ObjectId,
+  name: string,
+  type: 'PRIMARY' | 'SECONDARY' | 'BOTH',
+  address: string,
+  contactEmail: string,
+  createdAt: Date,
+  isActive: boolean,
+}
+```
+
+### User (Staff)
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,        // tenant scope — required
+  firstName: string,
+  lastName: string,
+  email: string,
+  passwordHash: string,
+  role: 'ADMIN' | 'TEACHER',
+  assignedClassIds: ObjectId[],
+  assignedSubjectIds: ObjectId[],
+  isActive: boolean,
+  createdAt: Date,
+}
+```
+
+### Student
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,        // tenant scope — required
+  firstName: string,
+  lastName: string,
+  dateOfBirth: Date,
+  gender: 'MALE' | 'FEMALE' | 'OTHER',
+  classId: ObjectId,
+  enrollmentDate: Date,
+  status: 'ACTIVE' | 'WITHDRAWN' | 'GRADUATED',
+  guardians: [{
+    name: string,
+    relationship: string,
+    phone: string,
+    email: string,
+  }],
+  createdAt: Date,
+}
+```
+
+### Class
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,
+  name: string,              // e.g. "Year 7A", "Primary 3"
+  level: string,             // e.g. "Year 7", "Primary 3"
+  academicYear: string,      // e.g. "2025/2026"
+  teacherId: ObjectId,       // form/class teacher
+  studentIds: ObjectId[],
+}
+```
+
+### Attendance
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,
+  studentId: ObjectId,
+  classId: ObjectId,
+  date: Date,
+  status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED',
+  recordedBy: ObjectId,      // userId of teacher/admin
+  note?: string,
+}
+```
+
+### Grade
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,
+  studentId: ObjectId,
+  subjectId: ObjectId,
+  classId: ObjectId,
+  term: string,              // e.g. "Term 1"
+  academicYear: string,
+  score: number,
+  maxScore: number,
+  gradedBy: ObjectId,
+  createdAt: Date,
+}
+```
+
+### Fee
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,
+  studentId: ObjectId,
+  description: string,
+  amount: number,
+  currency: string,          // ISO 4217, e.g. "GBP", "NGN"
+  dueDate: Date,
+  status: 'UNPAID' | 'PARTIAL' | 'PAID',
+  payments: [{
+    amount: number,
+    paidAt: Date,
+    recordedBy: ObjectId,
+  }],
+  createdAt: Date,
+}
+```
+
+---
+
+## 7. Authentication and Authorisation
+
+- Auth is handled by NextAuth.js with JWT strategy.
+- The session JWT must contain: `userId`, `schoolId`, `role`.
+- `schoolId` in the session is the single source of truth for tenant scoping.
+- Role-based access:
+
+| Action | ADMIN | TEACHER |
+|---|---|---|
+| Manage students | ✅ | ❌ |
+| View own class students | ✅ | ✅ |
+| Enter grades | ✅ | ✅ (own subjects only) |
+| Mark attendance | ✅ | ✅ (own classes only) |
+| Manage staff | ✅ | ❌ |
+| Manage fees | ✅ | ❌ |
+| View fee records | ✅ | ❌ |
+| School settings | ✅ | ❌ |
+
+- Middleware must enforce these rules at the API layer, not just the UI layer.
+  Never rely on the frontend to enforce access control.
+
+---
+
+## 8. API Conventions
+
+- All API routes live under `/app/api/`.
+- Routes follow REST conventions: `GET /api/students`, `POST /api/students`,
+  `PATCH /api/students/[id]`, `DELETE /api/students/[id]`.
+- All responses use a consistent envelope:
+
+```typescript
+// Success
+{ success: true, data: T }
+
+// Error
+{ success: false, error: string, code?: string }
+```
+
+- HTTP status codes must be semantically correct (200, 201, 400, 401, 403, 404, 500).
+- Never return a 200 with an error inside the body.
+- All inputs must be validated with Zod before reaching any handler logic.
+- Pagination is required on any endpoint that returns a list. Default page size: 20.
+
+---
+
+## 9. Coding Standards
+
+- **TypeScript strict mode** is on. No implicit `any`.
+- All Mongoose models must have a corresponding TypeScript interface in `/types/`.
+- No raw MongoDB queries — use Mongoose throughout.
+- No business logic in React components — extract to hooks or server actions.
+- All environment variables must be declared in `.env.example` with descriptions.
+  Never hardcode secrets.
+- Error handling: use `try/catch` on all async operations. Log errors server-side.
+  Never expose stack traces to the client.
+- No `console.log` in production code. Use a structured logger.
+
+---
+
+## 10. What Agents Must Not Do
+
+- **Never remove the `schoolId` filter from any query.** This is the most dangerous
+  change possible in this codebase.
+- Never accept `schoolId` from user-controlled input (body, params, query string).
+- Never build outside the V1 module scope without explicit instruction.
+- Never add a new collection without a `schoolId` field and index.
+- Never expose password hashes, tokens, or internal IDs in API responses.
+- Never bypass the `withTenant` middleware.
+- Never use `findOne` or `find` without `schoolId` scoping.
+
+---
+
+## 11. Resolved Architecture Decisions
+
+All questions from initial scoping have been resolved. These are now binding
+decisions — do not deviate without updating this file.
+
+### 11.1 Currency
+Each school configures a **single currency** at onboarding (ISO 4217 code, e.g.
+`GBP`, `NGN`, `USD`). All fee amounts within that school are in that currency.
+Cross-currency invoicing within a single school is out of scope.
+
+The `currency` field on the `Fee` schema is inherited from `School.currency` —
+it is set at invoice creation time, not entered per invoice.
+
+### 11.2 Academic Year Structure
+Academic year structure (number of terms, term names, start/end dates) is
+**configurable per school**. A school configures this once at setup and it
+applies to all timetabling, grading, and report card generation.
+
+Schema addition to `School`:
+```typescript
+academicYearConfig: {
+  currentYear: string,          // e.g. "2025/2026"
+  terms: [{
+    name: string,               // e.g. "Term 1", "First Semester"
+    startDate: Date,
+    endDate: Date,
+  }]
+}
+```
+
+### 11.3 Grading System
+Schools choose one of two grading modes at setup:
+- `PERCENTAGE` — scores stored as numbers, displayed as percentages
+- `LETTER` — scores mapped to letter grades (A, B, C, D, F) via a configurable
+  boundary table
+
+The grade boundary table is configurable per school. Example:
+```typescript
+gradingConfig: {
+  mode: 'PERCENTAGE' | 'LETTER',
+  boundaries?: [{ label: string; min: number; max: number }]
+  // e.g. [{ label: 'A', min: 70, max: 100 }, { label: 'B', min: 60, max: 69 }]
+}
+```
+
+The `Grade` schema stores raw numeric `score` and `maxScore` always. Display
+formatting (percentage or letter) is derived at render time from the school's
+`gradingConfig`. Never store derived letter grades — always derive them.
+
+### 11.4 Report Card Format
+A default system template is provided. Schools can edit it (logo, header text,
+footer, column labels). The template is stored per school and rendered to PDF
+on demand.
+
+Report cards are generated per student, per term, per academic year. They
+aggregate all `Grade` records for that student in that term.
+
+### 11.5 School Type — Student and Class Differentiation
+When a school is type `BOTH`, students and classes are differentiated by **level**.
+
+Add a `level` field to both `Student` and `Class`:
+```typescript
+level: 'PRIMARY' | 'SECONDARY'
+```
+
+Filtering by level is the mechanism for separating primary and secondary cohorts
+within the same school tenant. All queries on student/class lists in a `BOTH`
+school must support optional level filtering.
+
+### 11.6 Subdomain Routing
+Each school gets a unique subdomain: `{schoolSlug}.yourdomain.com`.
+
+- `schoolSlug` is set at onboarding, must be unique, URL-safe, lowercase.
+- Add `slug: string` (unique index) to the `School` schema.
+- Next.js middleware reads the subdomain from the `Host` header on every request,
+  resolves it to a `schoolId`, and injects `schoolId` into the request context.
+- If the subdomain does not match any school, return 404.
+- The resolved `schoolId` from subdomain middleware is the authoritative tenant
+  scope — it takes precedence over any session claim in case of conflict.
+
+```typescript
+// lib/middleware/resolveTenant.ts
+// Runs on every request before auth
+// 1. Extract subdomain from Host header
+// 2. Look up School by slug
+// 3. Attach schoolId to request headers for downstream use
+// 4. 404 if not found
+```
+
+Local development uses `{schoolSlug}.localhost:3000` with a hosts file entry or
+a proxy. Document this in README.md.
+
+---
+
+## 12. Remaining Open Questions
+
+None at this time. All scoping decisions are resolved for V1.
+If new questions arise during module development, add them here before
+making assumptions in code.
+
+---
+
+Last updated: May 2026. Update this file whenever architecture, scope, or
+conventions change. An outdated AGENTS.md is worse than none.
