@@ -11,6 +11,14 @@ interface Guardian {
   email: string;
 }
 
+interface AttendanceSummary {
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  total: number;
+}
+
 interface StudentDetail {
   _id: string;
   firstName: string;
@@ -31,6 +39,8 @@ export default function StudentDetailPage() {
   const params = useParams();
 
   const [student, setStudent] = useState<StudentDetail | null>(null);
+  const [attendanceSummary, setAttendanceSummary] = useState<AttendanceSummary | null>(null);
+  const [termName, setTermName] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false);
@@ -53,6 +63,8 @@ export default function StudentDetailPage() {
         }
 
         setStudent(json.data.student);
+        setAttendanceSummary(json.data.attendanceSummary || null);
+        setTermName(json.data.term || '');
       } catch {
         setError('Failed to load student');
       } finally {
@@ -136,6 +148,36 @@ export default function StudentDetailPage() {
 
       {error && (
         <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+      )}
+
+      {attendanceSummary && (
+        <div className="mb-6 rounded-lg border border-gray-200 bg-white p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Attendance &mdash; {termName}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+            <div className="rounded-md bg-green-50 border border-green-200 p-3 text-center">
+              <p className="text-2xl font-bold text-green-700">{attendanceSummary.present}</p>
+              <p className="text-xs text-green-600 mt-1">Present</p>
+            </div>
+            <div className="rounded-md bg-red-50 border border-red-200 p-3 text-center">
+              <p className="text-2xl font-bold text-red-700">{attendanceSummary.absent}</p>
+              <p className="text-xs text-red-600 mt-1">Absent</p>
+            </div>
+            <div className="rounded-md bg-yellow-50 border border-yellow-200 p-3 text-center">
+              <p className="text-2xl font-bold text-yellow-700">{attendanceSummary.late}</p>
+              <p className="text-xs text-yellow-600 mt-1">Late</p>
+            </div>
+            <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-center">
+              <p className="text-2xl font-bold text-blue-700">{attendanceSummary.excused}</p>
+              <p className="text-xs text-blue-600 mt-1">Excused</p>
+            </div>
+            <div className="rounded-md bg-gray-50 border border-gray-200 p-3 text-center">
+              <p className="text-2xl font-bold text-gray-700">{attendanceSummary.total}</p>
+              <p className="text-xs text-gray-600 mt-1">Total Days</p>
+            </div>
+          </div>
+        </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

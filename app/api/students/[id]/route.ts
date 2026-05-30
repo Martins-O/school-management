@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth/authOptions';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import User from '@/lib/models/User';
+import Attendance from '@/lib/models/Attendance';
+import School from '@/lib/models/School';
 import { updateStudentSchema } from '@/lib/validation/student';
 import {
   apiSuccess,
@@ -41,7 +43,63 @@ export async function GET(
       }
     }
 
-    return apiSuccess({ student });
+    const school = await School.findOne({ _id: schoolId })
+      .select('academicYearConfig')
+      .lean();
+
+    let attendanceSummary = { present: 0, absent: 0, late: 0, excused: 0, total: 0 };
+
+    if (school?.academicYearConfig?.terms?.length) {
+      const now = new Date();
+      const currentTerm = school.academicYearConfig.terms.find(
+        (t) => now >= new Date(t.startDate) && now <= new Date(t.endDate)
+      ) || school.academicYearConfig.terms[0];
+
+      const termStart = new Date(currentTerm.startDate);
+      const termEnd = new Date(currentTerm.endDate);
+      termEnd.setHours(23, 59, 59, 999);
+
+      const stats = await Attendance.aggregate([
+        {
+          $match: {
+            schoolId: student.schoolId,
+            studentId: student._id,
+            date: { $gte: termStart, $lte: termEnd },
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            present: { $sum: { $cond: [{ $eq: ['$status', 'PRESENT'] }, 1, 0] } },
+            absent: { $sum: { $cond: [{ $eq: ['$status', 'ABSENT'] }, 1, 0] } },
+            late: { $sum: { $cond: [{ $eq: ['$status', 'LATE'] }, 1, 0] } },
+            excused: { $sum: { $cond: [{ $eq: ['$status', 'EXCUSED'] }, 1, 0] } },
+            total: { $sum: 1 },
+          },
+        },
+      ]);
+
+      if (stats.length > 0) {
+        attendanceSummary = {
+          present: stats[0].present || 0,
+          absent: stats[0].absent || 0,
+          late: stats[0].late || 0,
+          excused: stats[0].excused || 0,
+          total: stats[0].total || 0,
+        };
+      }
+    }
+
+    const termName = school?.academicYearConfig?.terms?.length
+      ? (school.academicYearConfig.terms.find(
+          (t) => {
+            const now = new Date();
+            return now >= new Date(t.startDate) && now <= new Date(t.endDate);
+          }
+        )?.name || school.academicYearConfig.terms[0].name)
+      : 'Current term';
+
+    return apiSuccess({ student, attendanceSummary, term: termName });
   } catch (error) {
     console.error('GET /api/students/[id] error:', error);
     return apiServerError();

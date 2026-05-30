@@ -40,6 +40,12 @@ export default async function DashboardLayout({
             Classes
           </a>
           <a
+            href="/dashboard/attendance"
+            className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            Attendance
+          </a>
+          <a
             href="/dashboard/academic"
             className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
           >
