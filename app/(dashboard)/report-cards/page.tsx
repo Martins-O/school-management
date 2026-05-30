@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
 
 interface ClassOption {
   _id: string;
@@ -152,32 +153,34 @@ export default function ReportCardsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Report Cards</h1>
-        {isAdmin && (
-          <button
-            onClick={() => router.push('/dashboard/report-cards/template')}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Edit Template
-          </button>
-        )}
-        {isAdmin && (
-          <button
-            onClick={() => router.push('/dashboard/report-cards/bulk')}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Bulk Export
-          </button>
-        )}
+        <h1 className="text-2xl font-bold text-text-primary">Report Cards</h1>
+        <div className="flex gap-2">
+          {isAdmin && (
+            <Button
+              variant="secondary"
+              onClick={() => router.push('/report-cards/template')}
+            >
+              Edit Template
+            </Button>
+          )}
+          {isAdmin && (
+            <Button
+              variant="secondary"
+              onClick={() => router.push('/report-cards/bulk')}
+            >
+              Bulk Export
+            </Button>
+          )}
+        </div>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
       <div className="mb-6 flex flex-wrap gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
           <select
             value={selectedClass}
             onChange={(e) => {
@@ -185,7 +188,7 @@ export default function ReportCardsPage() {
               setSelectedStudent('');
               setData(null);
             }}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm"
           >
             <option value="">Select class</option>
             {classes.map((c) => (
@@ -194,14 +197,14 @@ export default function ReportCardsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Student</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Student</label>
           <select
             value={selectedStudent}
             onChange={(e) => {
               setSelectedStudent(e.target.value);
               setData(null);
             }}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm"
           >
             <option value="">Select student</option>
             {students.map((s) => (
@@ -210,43 +213,43 @@ export default function ReportCardsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Term</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
           <input
             type="text"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm w-28"
+            className="rounded-md border border-border px-3 py-2 text-sm w-28"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
           <input
             type="text"
             value={academicYear}
             onChange={(e) => setAcademicYear(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm w-28"
+            className="rounded-md border border-border px-3 py-2 text-sm w-28"
           />
         </div>
         <div className="flex items-end">
-          <button
+          <Button
             onClick={loadReportCard}
             disabled={!selectedStudent || loading}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            loading={loading}
           >
             {loading ? 'Loading...' : 'View Report Card'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {data && (
-        <div className="rounded-lg border border-gray-200 bg-white p-8 max-w-3xl">
-          <div className="text-center border-b border-gray-300 pb-4 mb-6">
-            <h2 className="text-xl font-bold text-blue-700">{data.school.name}</h2>
-            <p className="text-sm text-gray-500">{data.school.address}</p>
+        <div className="rounded-lg border border-border bg-surface p-8 max-w-3xl">
+          <div className="text-center border-b border-border pb-4 mb-6">
+            <h2 className="text-xl font-bold text-primary">{data.school.name}</h2>
+            <p className="text-sm text-text-muted">{data.school.address}</p>
             <h3 className="mt-2 text-lg font-semibold">{data.term} — {data.academicYear}</h3>
           </div>
 
-          <div className="flex justify-between bg-gray-50 rounded p-4 mb-6 text-sm">
+          <div className="flex justify-between bg-background rounded p-4 mb-6 text-sm">
             <div>
               <p><span className="font-semibold">Student:</span> {data.student.firstName} {data.student.lastName}</p>
               <p><span className="font-semibold">Class:</span> {data.className}</p>
@@ -259,11 +262,11 @@ export default function ReportCardsPage() {
             </div>
           </div>
 
-          <h3 className="text-base font-semibold border-b-2 border-gray-800 pb-1 mb-2">Academic Performance</h3>
+          <h3 className="text-base font-semibold border-b-2 border-border pb-1 mb-2">Academic Performance</h3>
 
           <table className="w-full border-collapse text-sm mb-6">
             <thead>
-              <tr className="bg-blue-700 text-white">
+              <tr className="bg-primary text-white">
                 <th className="p-2 text-left">Subject</th>
                 <th className="p-2 text-center">Score</th>
                 <th className="p-2 text-center">Grade</th>
@@ -273,11 +276,11 @@ export default function ReportCardsPage() {
             <tbody>
               {data.grades.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-4 text-center text-gray-400">No grades recorded.</td>
+                  <td colSpan={4} className="p-4 text-center text-text-muted">No grades recorded.</td>
                 </tr>
               ) : (
                 data.grades.map((g, i) => (
-                  <tr key={i} className="border-b border-gray-200">
+                  <tr key={i} className="border-b border-border">
                     <td className="p-2">{g.subjectName} ({g.subjectCode})</td>
                     <td className="p-2 text-center">{g.score} / {g.maxScore} ({g.percentage}%)</td>
                     <td className="p-2 text-center font-bold">{g.letterGrade}</td>
@@ -290,33 +293,32 @@ export default function ReportCardsPage() {
 
           {data.attendance && (
             <div className="mb-6">
-              <h3 className="text-base font-semibold border-b-2 border-gray-800 pb-1 mb-2">Attendance Summary</h3>
+              <h3 className="text-base font-semibold border-b-2 border-border pb-1 mb-2">Attendance Summary</h3>
               <table className="w-full border-collapse text-sm">
                 <tbody>
                   <tr>
-                    <td className="p-2 border border-gray-300 bg-gray-50 font-semibold">Present</td>
-                    <td className="p-2 border border-gray-300 text-center">{data.attendance.present}</td>
-                    <td className="p-2 border border-gray-300 bg-gray-50 font-semibold">Absent</td>
-                    <td className="p-2 border border-gray-300 text-center">{data.attendance.absent}</td>
-                    <td className="p-2 border border-gray-300 bg-gray-50 font-semibold">Late</td>
-                    <td className="p-2 border border-gray-300 text-center">{data.attendance.late}</td>
-                    <td className="p-2 border border-gray-300 bg-gray-50 font-semibold">Excused</td>
-                    <td className="p-2 border border-gray-300 text-center">{data.attendance.excused}</td>
-                    <td className="p-2 border border-gray-300 bg-gray-50 font-semibold">Total</td>
-                    <td className="p-2 border border-gray-300 text-center">{data.attendance.total}</td>
+                    <td className="p-2 border border-border bg-background font-semibold">Present</td>
+                    <td className="p-2 border border-border text-center">{data.attendance.present}</td>
+                    <td className="p-2 border border-border bg-background font-semibold">Absent</td>
+                    <td className="p-2 border border-border text-center">{data.attendance.absent}</td>
+                    <td className="p-2 border border-border bg-background font-semibold">Late</td>
+                    <td className="p-2 border border-border text-center">{data.attendance.late}</td>
+                    <td className="p-2 border border-border bg-background font-semibold">Excused</td>
+                    <td className="p-2 border border-border text-center">{data.attendance.excused}</td>
+                    <td className="p-2 border border-border bg-background font-semibold">Total</td>
+                    <td className="p-2 border border-border text-center">{data.attendance.total}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           )}
 
-          <button
+          <Button
             onClick={handleExport}
-            disabled={exporting}
-            className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+            loading={exporting}
           >
             {exporting ? 'Generating PDF...' : 'Download PDF'}
-          </button>
+          </Button>
         </div>
       )}
     </div>

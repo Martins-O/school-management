@@ -3,6 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
 interface StaffDetail {
   _id: string;
@@ -103,48 +107,46 @@ export default function StaffDetailPage() {
   }
 
   if (loading) {
-    return <p className="text-gray-500">Loading staff details...</p>;
+    return <LoadingSkeleton lines={4} />;
   }
 
   if (error && !staff) {
     return (
-      <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+      <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
     );
   }
 
   if (!staff) {
-    return <p className="text-gray-500">Staff member not found.</p>;
+    return <p className="text-text-muted">Staff member not found.</p>;
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-text-primary">
             {staff.firstName} {staff.lastName}
           </h1>
-          <p className="text-sm text-gray-500">{staff.email}</p>
+          <p className="text-sm text-text-muted">{staff.email}</p>
         </div>
         <div className="flex gap-3">
           {isAdmin && (
             <>
-              <button
-                onClick={() => router.push(`/dashboard/staff/${staff._id}/edit`)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              <Button
+                variant="secondary"
+                onClick={() => router.push(`/staff/${staff._id}/edit`)}
               >
                 Edit
-              </button>
+              </Button>
               {staff.isActive ? (
-                <button
+                <Button
+                  variant="danger"
                   onClick={() => setShowDeactivateConfirm(true)}
-                  className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
                 >
                   Deactivate
-                </button>
+                </Button>
               ) : (
-                <span className="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
-                  Inactive
-                </span>
+                <Badge variant="danger">Inactive</Badge>
               )}
             </>
           )}
@@ -152,83 +154,77 @@ export default function StaffDetailPage() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Details</h2>
+        <Card>
+          <h2 className="text-lg font-semibold text-text-primary mb-4">Details</h2>
           <dl className="space-y-3">
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Role</dt>
-              <dd className="text-sm font-medium text-gray-900 capitalize">
+              <dt className="text-sm text-text-muted">Role</dt>
+              <dd className="text-sm font-medium text-text-primary capitalize">
                 {staff.role.toLowerCase()}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Status</dt>
+              <dt className="text-sm text-text-muted">Status</dt>
               <dd>
-                <span
-                  className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${
-                    staff.isActive
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}
-                >
+                <Badge variant={staff.isActive ? 'success' : 'danger'}>
                   {staff.isActive ? 'Active' : 'Inactive'}
-                </span>
+                </Badge>
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Member since</dt>
-              <dd className="text-sm text-gray-900">
+              <dt className="text-sm text-text-muted">Member since</dt>
+              <dd className="text-sm text-text-primary">
                 {new Date(staff.createdAt).toLocaleDateString()}
               </dd>
             </div>
           </dl>
-        </div>
+        </Card>
 
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <Card>
+          <h2 className="text-lg font-semibold text-text-primary mb-4">
             Assigned Classes
           </h2>
           {staff.assignedClassIds.length === 0 ? (
-            <p className="text-sm text-gray-500">No classes assigned.</p>
+            <p className="text-sm text-text-muted">No classes assigned.</p>
           ) : (
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-text-secondary">
               {staff.assignedClassIds.length} class(es) assigned
             </p>
           )}
-        </div>
+        </Card>
 
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <Card>
+          <h2 className="text-lg font-semibold text-text-primary mb-4">
             Assigned Subjects
           </h2>
           {staff.assignedSubjectIds.length === 0 ? (
-            <p className="text-sm text-gray-500">No subjects assigned.</p>
+            <p className="text-sm text-text-muted">No subjects assigned.</p>
           ) : (
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-text-secondary">
               {staff.assignedSubjectIds.length} subject(s) assigned
             </p>
           )}
-        </div>
+        </Card>
 
         {isAdmin && (
-          <div className="rounded-lg border border-gray-200 bg-white p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          <Card>
+            <h2 className="text-lg font-semibold text-text-primary mb-4">
               Password Management
             </h2>
 
             {tempPassword ? (
-              <div className="rounded-md bg-green-50 border border-green-200 p-4">
-                <p className="text-sm text-green-800 mb-2">
+              <div className="rounded-md bg-success-light border border-border p-4">
+                <p className="text-sm text-success mb-2">
                   Temporary password generated. Share it securely with the staff
                   member.
                 </p>
-                <div className="rounded bg-white border border-green-300 px-3 py-2 font-mono text-base text-center">
+                <div className="rounded bg-surface border border-border px-3 py-2 font-mono text-base text-center text-text-primary">
                   {tempPassword}
                 </div>
                 <button
@@ -236,7 +232,7 @@ export default function StaffDetailPage() {
                     navigator.clipboard.writeText(tempPassword);
                     setTempPassword('');
                   }}
-                  className="mt-2 text-sm text-blue-600 hover:text-blue-800"
+                  className="mt-2 text-sm text-primary hover:text-primary"
                 >
                   Copy & Dismiss
                 </button>
@@ -244,45 +240,45 @@ export default function StaffDetailPage() {
             ) : (
               <>
                 {passwordError && (
-                  <p className="text-sm text-red-600 mb-2">{passwordError}</p>
+                  <p className="text-sm text-danger mb-2">{passwordError}</p>
                 )}
                 <button
                   onClick={handleResetPassword}
                   disabled={resettingPassword}
-                  className="rounded-md border border-orange-300 px-4 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50 disabled:opacity-50"
+                  className="rounded-md border border-border px-4 py-2 text-sm font-medium text-warning hover:bg-warning-light disabled:opacity-50"
                 >
                   {resettingPassword ? 'Resetting...' : 'Reset Password'}
                 </button>
               </>
             )}
-          </div>
+          </Card>
         )}
       </div>
 
       {showDeactivateConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="rounded-lg bg-white p-6 shadow-xl max-w-sm w-full">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+          <div className="rounded-lg bg-surface p-6 shadow-xl max-w-sm w-full">
+            <h3 className="text-lg font-semibold text-text-primary mb-2">
               Deactivate Staff Member
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-text-secondary mb-4">
               Are you sure you want to deactivate {staff.firstName} {staff.lastName}?
               They will not be able to log in until reactivated.
             </p>
             <div className="flex justify-end gap-3">
-              <button
+              <Button
+                variant="secondary"
                 onClick={() => setShowDeactivateConfirm(false)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="danger"
                 onClick={handleDeactivate}
                 disabled={deactivating}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {deactivating ? 'Deactivating...' : 'Deactivate'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

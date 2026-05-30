@@ -27,7 +27,7 @@ function SkeletonRow({ columns }: { columns: number }) {
   );
 }
 
-export function Table<T extends Record<string, unknown>>({
+export function Table<T>({
   columns,
   data,
   onRowClick,
@@ -66,7 +66,7 @@ export function Table<T extends Record<string, unknown>>({
           ) : (
             data.map((item, i) => (
               <tr
-                key={item._id as string ?? i}
+                key={(item as Record<string, unknown>)._id as string ?? i}
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 className={`h-12 ${onRowClick ? 'cursor-pointer hover:bg-background' : ''}`}
               >

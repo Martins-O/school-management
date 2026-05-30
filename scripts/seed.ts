@@ -167,7 +167,7 @@ async function seedSchool(config: SchoolConfig) {
     createdAt: now,
     updatedAt: now,
   });
-  const schoolId = schoolResult.insertedId.toString();
+  const schoolId = schoolResult.insertedId;
   console.log(`  Created school: ${config.name} (${config.slug})`);
 
   const adminHash = await bcrypt.hash('Admin@123', SALT_ROUNDS);

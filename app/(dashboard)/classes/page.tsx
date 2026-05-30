@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
 interface ClassItem {
   _id: string;
@@ -54,25 +56,25 @@ export default function ClassListPage() {
   function renderClassGroup(title: string, items: ClassItem[]) {
     return (
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">{title}</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">{title}</h2>
         {items.length === 0 ? (
-          <p className="text-sm text-gray-500 ml-2">No classes found.</p>
+          <p className="text-sm text-text-muted ml-2">No classes found.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {items.map((c) => (
               <div
                 key={c._id}
-                className="rounded-lg border border-gray-200 bg-white p-4 hover:shadow-sm cursor-pointer"
-                onClick={() => router.push(`/dashboard/classes/${c._id}`)}
+                className="rounded-lg border border-border bg-surface p-4 hover:shadow-sm cursor-pointer"
+                onClick={() => router.push(`/classes/${c._id}`)}
               >
-                <h3 className="font-semibold text-gray-900">{c.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">{c.academicYear}</p>
+                <h3 className="font-semibold text-text-primary">{c.name}</h3>
+                <p className="text-sm text-text-muted mt-1">{c.academicYear}</p>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-text-muted">
                     {c.studentIds?.length || 0} student{(c.studentIds?.length || 0) !== 1 ? 's' : ''}
                   </span>
                   {c.teacherId && (
-                    <span className="text-xs text-blue-600">Teacher assigned</span>
+                    <span className="text-xs text-primary">Teacher assigned</span>
                   )}
                 </div>
               </div>
@@ -86,23 +88,20 @@ export default function ClassListPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Classes</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Classes</h1>
         {isAdmin && (
-          <button
-            onClick={() => router.push('/dashboard/classes/create')}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <Button onClick={() => router.push('/classes/create')}>
             Create Class
-          </button>
+          </Button>
         )}
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
       {loading ? (
-        <p className="text-gray-500">Loading classes...</p>
+        <LoadingSkeleton lines={6} />
       ) : (
         <>
           {renderClassGroup('Primary', primaryClasses)}

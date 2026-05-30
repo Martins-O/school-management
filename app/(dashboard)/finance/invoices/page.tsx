@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Table } from '@/components/ui/Table';
 
 interface Fee {
   _id: string;
@@ -117,134 +120,143 @@ export default function InvoicesPage() {
   }
 
   const statusBadge = (status: string) => {
-    const colors: Record<string, string> = {
-      UNPAID: 'bg-red-100 text-red-800',
-      PARTIAL: 'bg-yellow-100 text-yellow-800',
-      PAID: 'bg-green-100 text-green-800',
+    const variantMap: Record<string, 'success' | 'warning' | 'danger'> = {
+      UNPAID: 'danger',
+      PARTIAL: 'warning',
+      PAID: 'success',
     };
-    return (
-      <span className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${colors[status] || ''}`}>
-        {status}
-      </span>
-    );
+    return <Badge variant={variantMap[status] || 'neutral'}>{status}</Badge>;
   };
+
+  const columns = [
+    {
+      key: 'student',
+      header: 'Student',
+      render: (fee: Fee) => (
+        <span className="font-medium text-text-primary">
+          {fee.studentId?.firstName} {fee.studentId?.lastName}
+        </span>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'Description',
+      render: (fee: Fee) => <span className="text-text-secondary">{fee.description}</span>,
+    },
+    {
+      key: 'amount',
+      header: 'Amount',
+      render: (fee: Fee) => (
+        <span className="text-text-secondary">
+          {fee.currency} {fee.amount.toFixed(2)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (fee: Fee) => statusBadge(fee.status),
+    },
+    {
+      key: 'term',
+      header: 'Term',
+      render: (fee: Fee) => (
+        <span className="text-text-secondary">{fee.term} {fee.academicYear}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      className: 'text-right',
+      render: (fee: Fee) => (
+        <a
+          href={`/finance/students/${fee.studentId?._id}`}
+          className="text-primary hover:text-primary"
+        >
+          Ledger
+        </a>
+      ),
+    },
+  ];
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Invoices</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Invoices</h1>
 
-      {error && <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-      {success && <div className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">{success}</div>}
+      {error && <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>}
+      {success && <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">{success}</div>}
 
       <div className="mb-6 flex flex-wrap gap-4 items-end">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Term</label>
-          <input type="text" value={term} onChange={(e) => setTerm(e.target.value)} className="rounded-md border border-gray-300 px-3 py-2 text-sm w-28" />
+          <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
+          <input type="text" value={term} onChange={(e) => setTerm(e.target.value)} className="rounded-md border border-border px-3 py-2 text-sm w-28" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
-          <input type="text" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} className="rounded-md border border-gray-300 px-3 py-2 text-sm w-28" />
+          <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
+          <input type="text" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} className="rounded-md border border-border px-3 py-2 text-sm w-28" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class (filter/generate)</label>
-          <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class (filter/generate)</label>
+          <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="rounded-md border border-border px-3 py-2 text-sm">
             <option value="">All classes</option>
             {classes.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
           </select>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
             onClick={handleGenerate}
-            disabled={generating}
-            className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+            loading={generating}
           >
             {generating ? 'Generating...' : 'Generate Invoices'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             onClick={() => { setPage(1); fetchFees(); }}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             Refresh
-          </button>
+          </Button>
         </div>
       </div>
 
       {generateResult && (
-        <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+        <div className="mb-4 rounded-lg border border-border bg-success-light p-4 text-sm text-success">
           Created <strong>{generateResult.created}</strong> invoices,{' '}
           <strong>{generateResult.skipped}</strong> already existed, based on{' '}
           {generateResult.totalStructures} fee structures for {generateResult.totalStudents} students.
         </div>
       )}
 
-      {loading ? (
-        <p className="text-gray-500">Loading invoices...</p>
-      ) : fees.length === 0 ? (
-        <p className="text-gray-500">No invoices found. Generate invoices to get started.</p>
-      ) : (
-        <>
-          <div className="overflow-hidden rounded-lg border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Term</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {fees.map((fee) => (
-                  <tr key={fee._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {fee.studentId?.firstName} {fee.studentId?.lastName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{fee.description}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {fee.currency} {fee.amount.toFixed(2)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">{statusBadge(fee.status)}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{fee.term} {fee.academicYear}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <a
-                        href={`/dashboard/finance/students/${fee.studentId?._id}`}
-                        className="text-blue-600 hover:text-blue-900"
-                      >
-                        Ledger
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <Table
+        columns={columns}
+        data={fees}
+        loading={loading}
+        emptyMessage="No invoices found. Generate invoices to get started."
+      />
 
-          {pagination && pagination.totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between">
-              <p className="text-sm text-gray-500">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
-              </p>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1}
-                  className="rounded-md border border-gray-300 px-3 py-1 text-sm disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPage((p) => p + 1)}
-                  disabled={page >= (pagination?.totalPages || 1)}
-                  className="rounded-md border border-gray-300 px-3 py-1 text-sm disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
-        </>
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between">
+          <p className="text-sm text-text-secondary">
+            Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setPage((p) => p + 1)}
+              disabled={page >= (pagination?.totalPages || 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
       )}
     </div>
   );

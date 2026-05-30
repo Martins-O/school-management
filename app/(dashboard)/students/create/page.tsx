@@ -2,6 +2,7 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
 
 interface ClassOption {
   _id: string;
@@ -99,17 +100,14 @@ export default function CreateStudentPage() {
   if (success) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Student Enrolled</h1>
-        <div className="rounded-lg border border-green-200 bg-green-50 p-6">
-          <p className="text-sm text-green-800 mb-4">
+        <h1 className="text-2xl font-bold text-text-primary mb-6">Student Enrolled</h1>
+        <div className="rounded-lg border border-green-200 bg-success-light p-6">
+          <p className="text-sm text-success mb-4">
             Student has been enrolled successfully.
           </p>
-          <button
-            onClick={() => router.push('/dashboard/students')}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <Button onClick={() => router.push('/students')}>
             Back to Students
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -117,53 +115,53 @@ export default function CreateStudentPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Enrol Student</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Enrol Student</h1>
 
       <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
         {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+          <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
         )}
 
         <div className="flex gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">First Name</label>
             <input
               type="text"
               required
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
             />
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Last Name</label>
             <input
               type="text"
               required
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
             />
           </div>
         </div>
 
         <div className="flex gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Date of Birth</label>
             <input
               type="date"
               required
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
             />
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Gender</label>
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value as 'MALE' | 'FEMALE' | 'OTHER')}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
             >
               <option value="MALE">Male</option>
               <option value="FEMALE">Female</option>
@@ -174,23 +172,23 @@ export default function CreateStudentPage() {
 
         <div className="flex gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Level</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Level</label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
             >
               <option value="PRIMARY">Primary</option>
               <option value="SECONDARY">Secondary</option>
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
             <select
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
               required
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
             >
               <option value="">Select a class</option>
               {classes.map((c) => (
@@ -201,99 +199,95 @@ export default function CreateStudentPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Enrolment Date</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Enrolment Date</label>
           <input
             type="date"
             required
             value={enrollmentDate}
             onChange={(e) => setEnrollmentDate(e.target.value)}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="block text-sm font-medium text-gray-700">Guardians</label>
+            <label className="block text-sm font-medium text-text-secondary">Guardians</label>
             <button
               type="button"
               onClick={addGuardian}
-              className="text-sm text-blue-600 hover:text-blue-800"
+              className="text-sm text-primary hover:text-primary-dark"
             >
               + Add Guardian
             </button>
           </div>
           {guardians.map((guardian, index) => (
-            <div key={index} className="mb-3 rounded-md border border-gray-200 p-4">
+            <div key={index} className="mb-3 rounded-md border border-border p-4">
               <div className="flex justify-end mb-2">
                 <button
                   type="button"
                   onClick={() => removeGuardian(index)}
-                  className="text-sm text-red-600 hover:text-red-800"
+                  className="text-sm text-danger hover:text-red-800"
                 >
                   Remove
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Name</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1">Name</label>
                   <input
                     type="text"
                     value={guardian.name}
                     onChange={(e) => updateGuardian(index, 'name', e.target.value)}
-                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Relationship</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1">Relationship</label>
                   <input
                     type="text"
                     value={guardian.relationship}
                     onChange={(e) => updateGuardian(index, 'relationship', e.target.value)}
-                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary"
                     placeholder="e.g. Father, Mother"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Phone</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1">Phone</label>
                   <input
                     type="text"
                     value={guardian.phone}
                     onChange={(e) => updateGuardian(index, 'phone', e.target.value)}
-                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Email</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1">Email</label>
                   <input
                     type="email"
                     value={guardian.email}
                     onChange={(e) => updateGuardian(index, 'email', e.target.value)}
-                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary"
                   />
                 </div>
               </div>
             </div>
           ))}
           {guardians.length === 0 && (
-            <p className="text-sm text-gray-400">No guardians added yet.</p>
+            <p className="text-sm text-text-muted">No guardians added yet.</p>
           )}
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-          >
+          <Button type="submit" loading={loading} disabled={loading}>
             {loading ? 'Enrolling...' : 'Enrol Student'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             type="button"
-            onClick={() => router.push('/dashboard/students')}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => router.push('/students')}
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>

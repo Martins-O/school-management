@@ -3,8 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Table } from '@/components/ui/Table';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
-interface Student {
+interface Student extends Record<string, unknown> {
   _id: string;
   firstName: string;
   lastName: string;
@@ -60,111 +64,91 @@ export default function ClassDetailPage() {
   }, [params.id]);
 
   if (loading) {
-    return <p className="text-gray-500">Loading class details...</p>;
+    return <LoadingSkeleton lines={4} />;
   }
 
   if (error) {
     return (
-      <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+      <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
     );
   }
 
   if (!cls) {
-    return <p className="text-gray-500">Class not found.</p>;
+    return <p className="text-text-muted">Class not found.</p>;
   }
+
+  const columns = [
+    { key: 'name', header: 'Name', render: (s: Student) => <span className="font-semibold text-text-primary">{s.firstName} {s.lastName}</span> },
+    { key: 'gender', header: 'Gender', render: (s: Student) => <span className="capitalize text-text-secondary">{s.gender.toLowerCase()}</span> },
+    { key: 'actions', header: 'Actions', render: (s: Student) => <button onClick={() => router.push(`/students/${s._id}`)} className="text-primary hover:text-primary-dark">View</button>, className: 'text-right' },
+  ];
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{cls.name}</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-text-primary">{cls.name}</h1>
+          <p className="text-sm text-text-muted">
             {cls.level === 'PRIMARY' ? 'Primary' : 'Secondary'} &middot; {cls.academicYear}
           </p>
         </div>
         {isAdmin && (
-          <button
-            onClick={() => router.push(`/dashboard/classes/${cls._id}/edit`)}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          <Button
+            variant="secondary"
+            onClick={() => router.push(`/classes/${cls._id}/edit`)}
           >
             Edit
-          </button>
+          </Button>
         )}
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-6 mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Class Info</h2>
+      <Card className="mb-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Class Info</h2>
         <dl className="space-y-3">
           <div className="flex justify-between">
-            <dt className="text-sm text-gray-500">Level</dt>
-            <dd className="text-sm text-gray-900">{cls.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</dd>
+            <dt className="text-sm text-text-muted">Level</dt>
+            <dd className="text-sm text-text-primary">{cls.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-sm text-gray-500">Academic Year</dt>
-            <dd className="text-sm text-gray-900">{cls.academicYear}</dd>
+            <dt className="text-sm text-text-muted">Academic Year</dt>
+            <dd className="text-sm text-text-primary">{cls.academicYear}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-sm text-gray-500">Teacher</dt>
-            <dd className="text-sm text-gray-900">
+            <dt className="text-sm text-text-muted">Teacher</dt>
+            <dd className="text-sm text-text-primary">
               {cls.teacherId ? (
                 <button
-                  onClick={() => router.push(`/dashboard/staff/${cls.teacherId}`)}
-                  className="text-blue-600 hover:text-blue-800"
+                  onClick={() => router.push(`/staff/${cls.teacherId}`)}
+                  className="text-primary hover:text-primary-dark"
                 >
                   View Teacher Profile
                 </button>
               ) : (
-                <span className="text-gray-400">Not assigned</span>
+                <span className="text-text-muted">Not assigned</span>
               )}
             </dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-sm text-gray-500">Enrolled Students</dt>
-            <dd className="text-sm text-gray-900">{students.length}</dd>
+            <dt className="text-sm text-text-muted">Enrolled Students</dt>
+            <dd className="text-sm text-text-primary">{students.length}</dd>
           </div>
         </dl>
-      </div>
+      </Card>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+      <Card>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">
           Students ({students.length})
         </h2>
         {students.length === 0 ? (
-          <p className="text-sm text-gray-500">No active students in this class.</p>
+          <p className="text-sm text-text-muted">No active students in this class.</p>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gender</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {students.map((s) => (
-                  <tr key={s._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {s.firstName} {s.lastName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
-                      {s.gender.toLowerCase()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button
-                        onClick={() => router.push(`/dashboard/students/${s._id}`)}
-                        className="text-blue-600 hover:text-blue-900"
-                      >
-                        View
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            columns={columns}
+            data={students}
+            emptyMessage="No active students in this class."
+          />
         )}
-      </div>
+      </Card>
     </div>
   );
 }

@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect, FormEvent, useCallback } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Table } from '@/components/ui/Table';
 
 interface StudentInClass {
   _id: string;
@@ -186,24 +189,73 @@ export default function GradesPage() {
     }
   }
 
+  const columns = [
+    {
+      key: 'student',
+      header: 'Student',
+      render: (g: GradeRecord) => (
+        <span className="font-medium text-text-primary">{g.firstName} {g.lastName}</span>
+      ),
+    },
+    {
+      key: 'score',
+      header: 'Score',
+      render: (g: GradeRecord) => (
+        <input
+          type="number"
+          min="0"
+          step="0.5"
+          value={g.score}
+          onChange={(e) => updateGrade(g.studentId, 'score', e.target.value)}
+          className="w-24 rounded-md border border-border px-3 py-1 text-sm text-text-primary"
+        />
+      ),
+    },
+    {
+      key: 'maxScore',
+      header: 'Max Score',
+      render: (g: GradeRecord) => (
+        <input
+          type="number"
+          min="1"
+          step="1"
+          value={g.maxScore}
+          onChange={(e) => updateGrade(g.studentId, 'maxScore', e.target.value)}
+          className="w-24 rounded-md border border-border px-3 py-1 text-sm text-text-primary"
+        />
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (g: GradeRecord) => (
+        existingGrades.has(g.studentId) ? (
+          <Badge variant="success">Saved</Badge>
+        ) : (
+          <Badge variant="neutral">Pending</Badge>
+        )
+      ),
+    },
+  ];
+
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Grade Entry</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Grade Entry</h1>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
       {success && (
-        <div className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">{success}</div>
+        <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">{success}</div>
       )}
 
       <div className="mb-6 flex flex-wrap gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
           <select
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
           >
             <option value="">Select class</option>
             {classes.map((c) => (
@@ -212,11 +264,11 @@ export default function GradesPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Subject</label>
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
           >
             <option value="">Select subject</option>
             {subjects.map((s) => (
@@ -225,91 +277,41 @@ export default function GradesPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Term</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
           <input
             type="text"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm w-28"
+            className="rounded-md border border-border px-3 py-2 text-sm w-28 text-text-primary"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
           <input
             type="text"
             value={academicYear}
             onChange={(e) => setAcademicYear(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm w-28"
+            className="rounded-md border border-border px-3 py-2 text-sm w-28 text-text-primary"
           />
         </div>
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Loading students...</p>
+        <p className="text-text-muted">Loading students...</p>
       ) : students.length === 0 && selectedClass ? (
-        <p className="text-gray-500">No active students in this class.</p>
+        <p className="text-text-muted">No active students in this class.</p>
       ) : students.length > 0 ? (
         <form onSubmit={handleSubmit}>
-          <div className="overflow-hidden rounded-lg border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Max Score</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {grades.map((g) => (
-                  <tr key={g.studentId} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {g.firstName} {g.lastName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        value={g.score}
-                        onChange={(e) => updateGrade(g.studentId, 'score', e.target.value)}
-                        className="w-24 rounded-md border border-gray-300 px-3 py-1 text-sm"
-                      />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <input
-                        type="number"
-                        min="1"
-                        step="1"
-                        value={g.maxScore}
-                        onChange={(e) => updateGrade(g.studentId, 'maxScore', e.target.value)}
-                        className="w-24 rounded-md border border-gray-300 px-3 py-1 text-sm"
-                      />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      {existingGrades.has(g.studentId) ? (
-                        <span className="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
-                          Saved
-                        </span>
-                      ) : (
-                        <span className="inline-flex rounded-full bg-gray-100 px-2 text-xs font-semibold leading-5 text-gray-800">
-                          Pending
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            columns={columns}
+            data={grades}
+            loading={false}
+            emptyMessage="No students loaded."
+          />
           <div className="mt-4">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <Button type="submit" loading={submitting}>
               {submitting ? 'Saving...' : 'Save Grades'}
-            </button>
+            </Button>
           </div>
         </form>
       ) : null}

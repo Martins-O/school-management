@@ -2,6 +2,8 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
 export default function EditClassPage() {
   const router = useRouter();
@@ -63,7 +65,7 @@ export default function EditClassPage() {
         return;
       }
 
-      router.push(`/dashboard/classes/${params.id}`);
+      router.push(`/classes/${params.id}`);
     } catch {
       setError('An unexpected error occurred');
     } finally {
@@ -72,41 +74,43 @@ export default function EditClassPage() {
   }
 
   if (loading) {
-    return <p className="text-gray-500">Loading class details...</p>;
+    return <LoadingSkeleton lines={4} />;
   }
 
   if (error && !name) {
     return (
-      <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+      <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
     );
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit Class</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Edit Class</h1>
 
       <form onSubmit={handleSubmit} className="max-w-lg space-y-6">
         {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+          <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class Name</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class Name</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
+            style={{ height: '40px' }}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Level</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Level</label>
           <select
             value={level}
             onChange={(e) => setLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
+            style={{ height: '40px' }}
           >
             <option value="PRIMARY">Primary</option>
             <option value="SECONDARY">Secondary</option>
@@ -114,32 +118,29 @@ export default function EditClassPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
           <input
             type="text"
             required
             value={academicYear}
             onChange={(e) => setAcademicYear(e.target.value)}
             placeholder="e.g. 2025/2026"
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
+            style={{ height: '40px' }}
           />
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-          >
+          <Button type="submit" loading={saving}>
             {saving ? 'Saving...' : 'Save Changes'}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            onClick={() => router.push(`/dashboard/classes/${params.id}`)}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            variant="secondary"
+            onClick={() => router.push(`/classes/${params.id}`)}
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>

@@ -2,6 +2,9 @@
 
 import { useState, useEffect, FormEvent, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
+import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
+import { Table } from '@/components/ui/Table';
 
 interface TimetableEntry {
   _id: string;
@@ -158,47 +161,97 @@ export default function TimetablePage() {
     return `${entry.startTime} - ${entry.endTime}`;
   };
 
+  const columns = [
+    {
+      key: 'day',
+      header: 'Day',
+      render: (e: TimetableEntry) => <span className="text-text-primary">{DAYS[e.dayOfWeek]}</span>,
+    },
+    {
+      key: 'time',
+      header: 'Time',
+      render: (e: TimetableEntry) => <span className="text-text-muted">{getTimeSlot(e)}</span>,
+    },
+    {
+      key: 'subject',
+      header: 'Subject',
+      render: (e: TimetableEntry) => (
+        <span className="text-text-primary">{e.subjectId?.name} ({e.subjectId?.code})</span>
+      ),
+    },
+    {
+      key: 'teacher',
+      header: 'Teacher',
+      render: (e: TimetableEntry) => (
+        <span className="text-text-muted">{e.teacherId?.firstName} {e.teacherId?.lastName}</span>
+      ),
+    },
+    {
+      key: 'class',
+      header: 'Class',
+      render: (e: TimetableEntry) => <span className="text-text-muted">{e.classId?.name}</span>,
+    },
+    {
+      key: 'term',
+      header: 'Term',
+      render: (e: TimetableEntry) => <span className="text-text-muted">{e.term} {e.academicYear}</span>,
+    },
+    ...(isAdmin ? [{
+      key: 'actions',
+      header: 'Actions',
+      className: 'text-right',
+      render: (e: TimetableEntry) => (
+        <button onClick={() => handleDelete(e._id)} className="text-danger hover:text-danger">
+          Delete
+        </button>
+      ),
+    }] : []),
+  ];
+
+  const sortedEntries = [...entries].sort(
+    (a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime)
+  );
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Timetable</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Timetable</h1>
         {isAdmin && (
-          <button
-            onClick={() => setShowCreate(!showCreate)}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <Button onClick={() => setShowCreate(!showCreate)}>
             {showCreate ? 'Cancel' : 'Add Entry'}
-          </button>
+          </Button>
         )}
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
       <div className="mb-4">
-        <select
+        <Select
           value={selectedClass}
           onChange={(e) => setSelectedClass(e.target.value)}
-          className="rounded-md border border-gray-300 px-3 py-2 text-sm"
-        >
-          <option value="">All classes</option>
-          {classes.map((c) => (
-            <option key={c._id} value={c._id}>{c.name} ({c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})</option>
-          ))}
-        </select>
+          options={[
+            { value: '', label: 'All classes' },
+            ...classes.map((c) => ({
+              value: c._id,
+              label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+            })),
+          ]}
+          className="w-64"
+        />
       </div>
 
       {showCreate && isAdmin && (
-        <form onSubmit={handleCreate} className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 max-w-lg">
+        <form onSubmit={handleCreate} className="mb-6 rounded-lg border border-border bg-background p-4 max-w-lg">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
               <select
                 required
                 value={newEntry.classId}
                 onChange={(e) => setNewEntry({ ...newEntry, classId: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               >
                 <option value="">Select</option>
                 {classes.map((c) => (
@@ -207,12 +260,12 @@ export default function TimetablePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Subject</label>
               <select
                 required
                 value={newEntry.subjectId}
                 onChange={(e) => setNewEntry({ ...newEntry, subjectId: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               >
                 <option value="">Select</option>
                 {subjects.map((s) => (
@@ -221,12 +274,12 @@ export default function TimetablePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Teacher</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Teacher</label>
               <select
                 required
                 value={newEntry.teacherId}
                 onChange={(e) => setNewEntry({ ...newEntry, teacherId: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               >
                 <option value="">Select</option>
                 {teachers.map((t) => (
@@ -235,11 +288,11 @@ export default function TimetablePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Day</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Day</label>
               <select
                 value={newEntry.dayOfWeek}
                 onChange={(e) => setNewEntry({ ...newEntry, dayOfWeek: parseInt(e.target.value) })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               >
                 {DAYS.map((day, i) => (
                   <option key={i} value={i}>{day}</option>
@@ -247,109 +300,62 @@ export default function TimetablePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Start Time</label>
               <input
                 type="time"
                 required
                 value={newEntry.startTime}
                 onChange={(e) => setNewEntry({ ...newEntry, startTime: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">End Time</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">End Time</label>
               <input
                 type="time"
                 required
                 value={newEntry.endTime}
                 onChange={(e) => setNewEntry({ ...newEntry, endTime: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Term</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
               <input
                 type="text"
                 required
                 value={newEntry.term}
                 onChange={(e) => setNewEntry({ ...newEntry, term: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                 placeholder="e.g. Term 1"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
               <input
                 type="text"
                 required
                 value={newEntry.academicYear}
                 onChange={(e) => setNewEntry({ ...newEntry, academicYear: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                 placeholder="e.g. 2025/2026"
               />
             </div>
             <div className="col-span-2 flex justify-end">
-              <button
-                type="submit"
-                disabled={creating}
-                className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-              >
+              <Button type="submit" disabled={creating}>
                 {creating ? 'Creating...' : 'Add Entry'}
-              </button>
+              </Button>
             </div>
           </div>
         </form>
       )}
 
-      {loading ? (
-        <p className="text-gray-500">Loading timetable...</p>
-      ) : entries.length === 0 ? (
-        <p className="text-gray-500">No timetable entries found.</p>
-      ) : (
-        <div className="overflow-hidden rounded-lg border border-gray-200">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Day</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teacher</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Term</th>
-                {isAdmin && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>}
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {entries
-                .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime))
-                .map((e) => (
-                  <tr key={e._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{DAYS[e.dayOfWeek]}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getTimeSlot(e)}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {e.subjectId?.name} ({e.subjectId?.code})
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {e.teacherId?.firstName} {e.teacherId?.lastName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{e.classId?.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{e.term} {e.academicYear}</td>
-                    {isAdmin && (
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <button
-                          onClick={() => handleDelete(e._id)}
-                          className="text-red-600 hover:text-red-900"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Table
+        columns={columns}
+        data={sortedEntries}
+        loading={loading}
+        emptyMessage="No timetable entries found."
+      />
     </div>
   );
 }

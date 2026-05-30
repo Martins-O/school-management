@@ -12,19 +12,19 @@ export default function AcademicHubPage() {
     {
       title: 'Subjects',
       description: 'Manage subjects offered at your school',
-      href: '/dashboard/academic/subjects',
+      href: '/academic/subjects',
       adminOnly: true,
     },
     {
       title: 'Timetable',
       description: 'View and manage class timetables',
-      href: '/dashboard/academic/timetable',
+      href: '/academic/timetable',
       adminOnly: false,
     },
     {
       title: 'Grades',
       description: 'Enter and view student grades',
-      href: '/dashboard/academic/grades',
+      href: '/academic/grades',
       adminOnly: false,
     },
   ];
@@ -33,16 +33,16 @@ export default function AcademicHubPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Academic Management</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Academic Management</h1>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {visible.map((link) => (
           <button
             key={link.title}
             onClick={() => router.push(link.href)}
-            className="rounded-lg border border-gray-200 bg-white p-6 text-left hover:shadow-md transition-shadow"
+            className="rounded-lg border border-border bg-surface p-6 text-left hover:shadow-md transition-shadow"
           >
-            <h2 className="text-lg font-semibold text-gray-900">{link.title}</h2>
-            <p className="mt-1 text-sm text-gray-500">{link.description}</p>
+            <h2 className="text-lg font-semibold text-text-primary">{link.title}</h2>
+            <p className="mt-1 text-sm text-text-muted">{link.description}</p>
           </button>
         ))}
       </div>

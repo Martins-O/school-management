@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
+import { Table } from '@/components/ui/Table';
 
 interface ClassOption {
   _id: string;
@@ -42,7 +44,7 @@ export default function AttendanceReportPage() {
 
   useEffect(() => {
     if (!isAdmin) {
-      router.push('/dashboard/attendance');
+      router.push('/attendance');
       return;
     }
 
@@ -108,20 +110,75 @@ export default function AttendanceReportPage() {
   }
 
   if (!isAdmin) {
-    return <p className="text-gray-500">Redirecting...</p>;
+    return <p className="text-text-muted">Redirecting...</p>;
   }
+
+  const columns = [
+    {
+      key: 'student',
+      header: 'Student',
+      render: (row: StudentReport) => {
+        const student = students[row._id];
+        return (
+          <span className="font-medium text-text-primary">
+            {student ? `${student.firstName} ${student.lastName}` : row._id.slice(-6)}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'present',
+      header: 'Present',
+      className: 'text-center',
+      render: (row: StudentReport) => (
+        <span className="font-semibold text-success">{row.present}</span>
+      ),
+    },
+    {
+      key: 'absent',
+      header: 'Absent',
+      className: 'text-center',
+      render: (row: StudentReport) => (
+        <span className="font-semibold text-danger">{row.absent}</span>
+      ),
+    },
+    {
+      key: 'late',
+      header: 'Late',
+      className: 'text-center',
+      render: (row: StudentReport) => (
+        <span className="font-semibold text-warning">{row.late}</span>
+      ),
+    },
+    {
+      key: 'excused',
+      header: 'Excused',
+      className: 'text-center',
+      render: (row: StudentReport) => (
+        <span className="font-semibold text-info">{row.excused}</span>
+      ),
+    },
+    {
+      key: 'total',
+      header: 'Total',
+      className: 'text-center',
+      render: (row: StudentReport) => (
+        <span className="font-semibold text-text-secondary">{row.total}</span>
+      ),
+    },
+  ];
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Attendance Report</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Attendance Report</h1>
 
       <div className="mb-6 flex flex-wrap gap-4 items-end">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
           <select
             value={classId}
             onChange={(e) => setClassId(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm w-64"
+            className="rounded-md border border-border px-3 py-2 text-sm w-64 text-text-primary"
           >
             <option value="">Select a class</option>
             {classes.map((c) => (
@@ -132,73 +189,38 @@ export default function AttendanceReportPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">From</label>
           <input
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">To</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">To</label>
           <input
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
           />
         </div>
-        <button
-          onClick={loadReport}
-          disabled={loading}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        >
+        <Button onClick={loadReport} disabled={loading}>
           {loading ? 'Loading...' : 'Generate Report'}
-        </button>
+        </Button>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
-      {loading ? (
-        <p className="text-gray-500">Generating report...</p>
-      ) : report.length === 0 ? (
-        <p className="text-gray-500">No data for the selected criteria.</p>
-      ) : (
-        <div className="overflow-hidden rounded-lg border border-gray-200">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-green-600 uppercase tracking-wider">Present</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-red-600 uppercase tracking-wider">Absent</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-yellow-600 uppercase tracking-wider">Late</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-blue-600 uppercase tracking-wider">Excused</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Total</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {report.map((row) => {
-                const student = students[row._id];
-                return (
-                  <tr key={row._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {student ? `${student.firstName} ${student.lastName}` : row._id.slice(-6)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-green-700">{row.present}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-red-700">{row.absent}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-yellow-700">{row.late}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-blue-700">{row.excused}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-semibold text-gray-700">{row.total}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Table
+        columns={columns}
+        data={report}
+        loading={loading}
+        emptyMessage="No data for the selected criteria."
+      />
     </div>
   );
 }

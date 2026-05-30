@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
 
 interface ColumnLabels {
   subject: string;
@@ -33,7 +34,7 @@ export default function TemplateEditorPage() {
 
   useEffect(() => {
     if (!isAdmin) {
-      router.push('/dashboard/report-cards');
+      router.push('/report-cards');
       return;
     }
 
@@ -95,95 +96,95 @@ export default function TemplateEditorPage() {
   }
 
   if (loading) {
-    return <p className="text-gray-500">Loading template...</p>;
+    return <p className="text-text-muted">Loading template...</p>;
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Report Card Template</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Report Card Template</h1>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
       {success && (
-        <div className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">{success}</div>
+        <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">{success}</div>
       )}
 
       <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Logo URL</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Logo URL</label>
           <input
             type="text"
             value={logoUrl}
             onChange={(e) => setLogoUrl(e.target.value)}
             placeholder="https://example.com/logo.png"
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm"
           />
-          <p className="mt-1 text-xs text-gray-400">Optional. URL to your school logo image.</p>
+          <p className="mt-1 text-xs text-text-muted">Optional. URL to your school logo image.</p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Header Text</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Header Text</label>
           <input
             type="text"
             required
             value={headerText}
             onChange={(e) => setHeaderText(e.target.value)}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Footer Text</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Footer Text</label>
           <textarea
             value={footerText}
             onChange={(e) => setFooterText(e.target.value)}
             rows={2}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm"
           />
         </div>
 
         <fieldset>
-          <legend className="text-sm font-medium text-gray-700 mb-2">Column Labels</legend>
+          <legend className="text-sm font-medium text-text-secondary mb-2">Column Labels</legend>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Subject</label>
+              <label className="block text-xs font-medium text-text-muted mb-1">Subject</label>
               <input
                 type="text"
                 required
                 value={columnLabels.subject}
                 onChange={(e) => setColumnLabels({ ...columnLabels, subject: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Score</label>
+              <label className="block text-xs font-medium text-text-muted mb-1">Score</label>
               <input
                 type="text"
                 required
                 value={columnLabels.score}
                 onChange={(e) => setColumnLabels({ ...columnLabels, score: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Grade</label>
+              <label className="block text-xs font-medium text-text-muted mb-1">Grade</label>
               <input
                 type="text"
                 required
                 value={columnLabels.grade}
                 onChange={(e) => setColumnLabels({ ...columnLabels, grade: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Remarks</label>
+              <label className="block text-xs font-medium text-text-muted mb-1">Remarks</label>
               <input
                 type="text"
                 required
                 value={columnLabels.remarks}
                 onChange={(e) => setColumnLabels({ ...columnLabels, remarks: e.target.value })}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="block w-full rounded-md border border-border px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -195,28 +196,27 @@ export default function TemplateEditorPage() {
             id="showAttendance"
             checked={showAttendanceSummary}
             onChange={(e) => setShowAttendanceSummary(e.target.checked)}
-            className="rounded border-gray-300"
+            className="rounded border-border"
           />
-          <label htmlFor="showAttendance" className="text-sm text-gray-700">
+          <label htmlFor="showAttendance" className="text-sm text-text-secondary">
             Show attendance summary on report cards
           </label>
         </div>
 
         <div className="flex gap-3">
-          <button
+          <Button
             type="submit"
-            disabled={saving}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            loading={saving}
           >
             {saving ? 'Saving...' : 'Save Template'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             type="button"
-            onClick={() => router.push('/dashboard/report-cards')}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => router.push('/report-cards')}
           >
             Back
-          </button>
+          </Button>
         </div>
       </form>
     </div>

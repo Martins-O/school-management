@@ -24,15 +24,15 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
-  { label: 'Students', href: '/dashboard/students', icon: <Users className="h-5 w-5" /> },
-  { label: 'Classes', href: '/dashboard/classes', icon: <GraduationCap className="h-5 w-5" /> },
-  { label: 'Attendance', href: '/dashboard/attendance', icon: <ClipboardCheck className="h-5 w-5" /> },
-  { label: 'Academic', href: '/dashboard/academic', icon: <BookOpen className="h-5 w-5" /> },
-  { label: 'Report Cards', href: '/dashboard/report-cards', icon: <ScrollText className="h-5 w-5" /> },
-  { label: 'Staff', href: '/dashboard/staff', icon: <Building2 className="h-5 w-5" /> },
-  { label: 'Finance', href: '/dashboard/finance', icon: <Banknote className="h-5 w-5" /> },
-  { label: 'Settings', href: '/dashboard/settings', icon: <Settings className="h-5 w-5" /> },
+  { label: 'Dashboard', href: '/', icon: <LayoutDashboard className="h-5 w-5" /> },
+  { label: 'Students', href: '/students', icon: <Users className="h-5 w-5" /> },
+  { label: 'Classes', href: '/classes', icon: <GraduationCap className="h-5 w-5" /> },
+  { label: 'Attendance', href: '/attendance', icon: <ClipboardCheck className="h-5 w-5" /> },
+  { label: 'Academic', href: '/academic', icon: <BookOpen className="h-5 w-5" /> },
+  { label: 'Report Cards', href: '/report-cards', icon: <ScrollText className="h-5 w-5" /> },
+  { label: 'Staff', href: '/staff', icon: <Building2 className="h-5 w-5" /> },
+  { label: 'Finance', href: '/finance', icon: <Banknote className="h-5 w-5" /> },
+  { label: 'Settings', href: '/settings', icon: <Settings className="h-5 w-5" /> },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -41,7 +41,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   function isActive(href: string) {
-    if (href === '/dashboard') return pathname === '/dashboard';
+    if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
   }
 

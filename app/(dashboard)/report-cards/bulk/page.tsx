@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
 
 interface ClassOption {
   _id: string;
@@ -24,7 +25,7 @@ export default function BulkExportPage() {
 
   useEffect(() => {
     if (!isAdmin) {
-      router.push('/dashboard/report-cards');
+      router.push('/report-cards');
       return;
     }
 
@@ -78,23 +79,23 @@ export default function BulkExportPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Bulk Export Report Cards</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Bulk Export Report Cards</h1>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
       {success && (
-        <div className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">{success}</div>
+        <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">{success}</div>
       )}
 
       <form onSubmit={handleExport} className="max-w-lg space-y-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
           <select
             required
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="block w-full rounded-md border border-border px-3 py-2 text-sm"
           >
             <option value="">Select a class</option>
             {classes.map((c) => (
@@ -105,46 +106,46 @@ export default function BulkExportPage() {
 
         <div className="flex gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Term</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
             <input
               type="text"
               required
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm"
             />
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
             <input
               type="text"
               required
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="block w-full rounded-md border border-border px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         <div className="flex gap-3">
-          <button
+          <Button
             type="submit"
             disabled={!selectedClass || exporting}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            loading={exporting}
           >
             {exporting ? 'Generating PDFs...' : 'Download All as ZIP'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             type="button"
-            onClick={() => router.push('/dashboard/report-cards')}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => router.push('/report-cards')}
           >
             Back
-          </button>
+          </Button>
         </div>
 
         {exporting && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Generating PDFs for all active students in this class. This may take a moment...
           </p>
         )}

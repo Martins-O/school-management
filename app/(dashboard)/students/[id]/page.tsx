@@ -3,6 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
 interface Guardian {
   name: string;
@@ -101,45 +105,52 @@ export default function StudentDetailPage() {
     return new Date(dateStr).toLocaleDateString();
   }
 
+  function statusBadgeVariant(status: string): 'success' | 'danger' | 'info' | 'warning' | 'neutral' {
+    if (status === 'ACTIVE') return 'success';
+    if (status === 'WITHDRAWN') return 'danger';
+    if (status === 'GRADUATED') return 'info';
+    return 'neutral';
+  }
+
   if (loading) {
-    return <p className="text-gray-500">Loading student details...</p>;
+    return <LoadingSkeleton lines={4} />;
   }
 
   if (error && !student) {
     return (
-      <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+      <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
     );
   }
 
   if (!student) {
-    return <p className="text-gray-500">Student not found.</p>;
+    return <p className="text-text-muted">Student not found.</p>;
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-text-primary">
             {student.firstName} {student.lastName}
           </h1>
-          <p className="text-sm text-gray-500 capitalize">{student.gender.toLowerCase()} &middot; {student.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</p>
+          <p className="text-sm text-text-muted capitalize">{student.gender.toLowerCase()} &middot; {student.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</p>
         </div>
         <div className="flex gap-3">
           {isAdmin && (
             <>
-              <button
-                onClick={() => router.push(`/dashboard/students/${student._id}/edit`)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              <Button
+                variant="secondary"
+                onClick={() => router.push(`/students/${student._id}/edit`)}
               >
                 Edit
-              </button>
+              </Button>
               {student.status === 'ACTIVE' && (
-                <button
+                <Button
+                  variant="danger"
                   onClick={() => setShowWithdrawConfirm(true)}
-                  className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
                 >
                   Withdraw
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -147,122 +158,117 @@ export default function StudentDetailPage() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
       {attendanceSummary && (
-        <div className="mb-6 rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <Card className="mb-6">
+          <h2 className="text-lg font-semibold text-text-primary mb-4">
             Attendance &mdash; {termName}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-            <div className="rounded-md bg-green-50 border border-green-200 p-3 text-center">
-              <p className="text-2xl font-bold text-green-700">{attendanceSummary.present}</p>
-              <p className="text-xs text-green-600 mt-1">Present</p>
+            <div className="rounded-md bg-success-light border border-green-200 p-3 text-center">
+              <p className="text-2xl font-bold text-success">{attendanceSummary.present}</p>
+              <p className="text-xs text-success mt-1">Present</p>
             </div>
-            <div className="rounded-md bg-red-50 border border-red-200 p-3 text-center">
-              <p className="text-2xl font-bold text-red-700">{attendanceSummary.absent}</p>
-              <p className="text-xs text-red-600 mt-1">Absent</p>
+            <div className="rounded-md bg-danger-light border border-red-200 p-3 text-center">
+              <p className="text-2xl font-bold text-danger">{attendanceSummary.absent}</p>
+              <p className="text-xs text-danger mt-1">Absent</p>
             </div>
-            <div className="rounded-md bg-yellow-50 border border-yellow-200 p-3 text-center">
-              <p className="text-2xl font-bold text-yellow-700">{attendanceSummary.late}</p>
-              <p className="text-xs text-yellow-600 mt-1">Late</p>
+            <div className="rounded-md bg-warning-light border border-yellow-200 p-3 text-center">
+              <p className="text-2xl font-bold text-warning">{attendanceSummary.late}</p>
+              <p className="text-xs text-warning mt-1">Late</p>
             </div>
-            <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-center">
-              <p className="text-2xl font-bold text-blue-700">{attendanceSummary.excused}</p>
-              <p className="text-xs text-blue-600 mt-1">Excused</p>
+            <div className="rounded-md bg-info-light border border-blue-200 p-3 text-center">
+              <p className="text-2xl font-bold text-primary">{attendanceSummary.excused}</p>
+              <p className="text-xs text-primary mt-1">Excused</p>
             </div>
-            <div className="rounded-md bg-gray-50 border border-gray-200 p-3 text-center">
-              <p className="text-2xl font-bold text-gray-700">{attendanceSummary.total}</p>
-              <p className="text-xs text-gray-600 mt-1">Total Days</p>
+            <div className="rounded-md bg-background border border-border p-3 text-center">
+              <p className="text-2xl font-bold text-text-secondary">{attendanceSummary.total}</p>
+              <p className="text-xs text-text-secondary mt-1">Total Days</p>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Personal Details</h2>
+        <Card>
+          <h2 className="text-lg font-semibold text-text-primary mb-4">Personal Details</h2>
           <dl className="space-y-3">
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Status</dt>
+              <dt className="text-sm text-text-muted">Status</dt>
               <dd>
-                <span className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${
-                  student.status === 'ACTIVE' ? 'bg-green-100 text-green-800' :
-                  student.status === 'WITHDRAWN' ? 'bg-red-100 text-red-800' :
-                  'bg-blue-100 text-blue-800'
-                }`}>
-                  {student.status}
-                </span>
+                <Badge variant={statusBadgeVariant(student.status)}>{student.status}</Badge>
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Date of Birth</dt>
-              <dd className="text-sm text-gray-900">{formatDate(student.dateOfBirth)}</dd>
+              <dt className="text-sm text-text-muted">Date of Birth</dt>
+              <dd className="text-sm text-text-primary">{formatDate(student.dateOfBirth)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Gender</dt>
-              <dd className="text-sm text-gray-900 capitalize">{student.gender.toLowerCase()}</dd>
+              <dt className="text-sm text-text-muted">Gender</dt>
+              <dd className="text-sm text-text-primary capitalize">{student.gender.toLowerCase()}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Level</dt>
-              <dd className="text-sm text-gray-900">{student.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</dd>
+              <dt className="text-sm text-text-muted">Level</dt>
+              <dd className="text-sm text-text-primary">{student.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Class ID</dt>
-              <dd className="text-sm text-gray-900 font-mono">{student.classId}</dd>
+              <dt className="text-sm text-text-muted">Class ID</dt>
+              <dd className="text-sm text-text-primary font-mono">{student.classId}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-sm text-gray-500">Enrolled</dt>
-              <dd className="text-sm text-gray-900">{formatDate(student.enrollmentDate)}</dd>
+              <dt className="text-sm text-text-muted">Enrolled</dt>
+              <dd className="text-sm text-text-primary">{formatDate(student.enrollmentDate)}</dd>
             </div>
           </dl>
-        </div>
+        </Card>
 
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Guardians</h2>
+        <Card>
+          <h2 className="text-lg font-semibold text-text-primary mb-4">Guardians</h2>
           {student.guardians.length === 0 ? (
-            <p className="text-sm text-gray-500">No guardians on record.</p>
+            <p className="text-sm text-text-muted">No guardians on record.</p>
           ) : (
             <div className="space-y-4">
               {student.guardians.map((g, i) => (
-                <div key={i} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                  <p className="text-sm font-medium text-gray-900">{g.name}</p>
-                  <p className="text-xs text-gray-500">{g.relationship}</p>
-                  <p className="text-xs text-gray-500">{g.phone}</p>
-                  <p className="text-xs text-gray-500">{g.email}</p>
+                <div key={i} className="border-b border-border pb-3 last:border-0 last:pb-0">
+                  <p className="text-sm font-semibold text-text-primary">{g.name}</p>
+                  <p className="text-xs text-text-muted">{g.relationship}</p>
+                  <p className="text-xs text-text-muted">{g.phone}</p>
+                  <p className="text-xs text-text-muted">{g.email}</p>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </Card>
       </div>
 
       {showWithdrawConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="rounded-lg bg-white p-6 shadow-xl max-w-sm w-full">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <div className="rounded-lg bg-surface p-6 shadow-xl max-w-sm w-full">
+            <h3 className="text-lg font-semibold text-text-primary mb-2">
               Withdraw Student
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-text-secondary mb-4">
               Are you sure you want to withdraw {student.firstName} {student.lastName}?
               This will mark them as withdrawn. This action can be reversed by updating
               their status.
             </p>
             <div className="flex justify-end gap-3">
-              <button
+              <Button
+                variant="secondary"
                 onClick={() => setShowWithdrawConfirm(false)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
-                onClick={handleWithdraw}
+              </Button>
+              <Button
+                variant="danger"
+                loading={withdrawing}
                 disabled={withdrawing}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                onClick={handleWithdraw}
               >
                 {withdrawing ? 'Withdrawing...' : 'Withdraw'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

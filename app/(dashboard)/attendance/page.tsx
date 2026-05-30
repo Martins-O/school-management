@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import { Button } from '@/components/ui/Button';
 
 interface ClassOption {
   _id: string;
@@ -136,19 +137,19 @@ export default function AttendanceSheetPage() {
   }
 
   const statusColors: Record<AttendanceStatus, string> = {
-    PRESENT: 'bg-green-100 text-green-800 border-green-300',
-    ABSENT: 'bg-red-100 text-red-800 border-red-300',
-    LATE: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-    EXCUSED: 'bg-blue-100 text-blue-800 border-blue-300',
+    PRESENT: 'bg-success-light text-success border-border',
+    ABSENT: 'bg-danger-light text-danger border-border',
+    LATE: 'bg-warning-light text-warning border-border',
+    EXCUSED: 'bg-info-light text-info border-border',
   };
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Daily Attendance</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Daily Attendance</h1>
 
       <div className="mb-6 flex flex-wrap gap-4 items-end">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
           <select
             value={classId}
             onChange={(e) => {
@@ -156,7 +157,7 @@ export default function AttendanceSheetPage() {
               setSuccess(false);
               setSubmitted(false);
             }}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm w-64"
+            className="rounded-md border border-border px-3 py-2 text-sm w-64 text-text-primary"
           >
             <option value="">Select a class</option>
             {classes.map((c) => (
@@ -167,7 +168,7 @@ export default function AttendanceSheetPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Date</label>
           <input
             type="date"
             value={date}
@@ -176,50 +177,49 @@ export default function AttendanceSheetPage() {
               setSuccess(false);
               setSubmitted(false);
             }}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
           />
         </div>
-        <button
+        <Button
           onClick={loadStudents}
           disabled={!classId || loadingStudents}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {loadingStudents ? 'Loading...' : 'Load Students'}
-        </button>
+        </Button>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
       {success && (
-        <div className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">
+        <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">
           Attendance recorded successfully for {students.length} student(s).
         </div>
       )}
 
       {loadingStudents ? (
-        <p className="text-gray-500">Loading students...</p>
+        <p className="text-text-muted">Loading students...</p>
       ) : students.length > 0 ? (
         <>
-          <div className="overflow-hidden rounded-lg border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+          <div className="overflow-hidden rounded-lg border border-border">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-background">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Present</th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Absent</th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Late</th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Excused</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">#</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Student</th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-text-muted uppercase tracking-wider">Present</th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-text-muted uppercase tracking-wider">Absent</th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-text-muted uppercase tracking-wider">Late</th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-text-muted uppercase tracking-wider">Excused</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Note</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-surface divide-y divide-border">
                 {students.map((student, index) => (
-                  <tr key={student._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{index + 1}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <tr key={student._id} className="hover:bg-background">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-text-muted">{index + 1}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">
                       {student.firstName} {student.lastName}
                     </td>
                     {(['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] as AttendanceStatus[]).map((status) => (
@@ -231,7 +231,7 @@ export default function AttendanceSheetPage() {
                           className={`w-full rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                             records[student._id] === status
                               ? statusColors[status]
-                              : 'border-gray-200 text-gray-400 hover:border-gray-300'
+                              : 'border-border text-text-muted hover:border-border'
                           } disabled:opacity-60 disabled:cursor-not-allowed`}
                         >
                           {status === 'PRESENT' ? 'P' : status === 'ABSENT' ? 'A' : status === 'LATE' ? 'L' : 'E'}
@@ -245,7 +245,7 @@ export default function AttendanceSheetPage() {
                         value={notes[student._id] || ''}
                         onChange={(e) => setNote(student._id, e.target.value)}
                         disabled={submitted && !isAdmin}
-                        className="w-full rounded border border-gray-200 px-2 py-1 text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="w-full rounded border border-border px-2 py-1 text-xs disabled:opacity-60 disabled:cursor-not-allowed text-text-primary placeholder-text-muted"
                       />
                     </td>
                   </tr>
@@ -256,19 +256,17 @@ export default function AttendanceSheetPage() {
 
           <div className="mt-4 flex gap-3">
             {(isAdmin || !submitted) && (
-              <button
+              <Button
                 onClick={handleSubmit}
                 disabled={submitting || students.length === 0}
-                className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {submitting ? 'Submitting...' : submitted ? 'Resubmit (Admin)' : 'Submit Attendance'}
-
-              </button>
+              </Button>
             )}
           </div>
         </>
       ) : classId && !loadingStudents ? (
-        <p className="text-gray-500">Click &quot;Load Students&quot; to view the class roster.</p>
+        <p className="text-text-muted">Click &quot;Load Students&quot; to view the class roster.</p>
       ) : null}
     </div>
   );

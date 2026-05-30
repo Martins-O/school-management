@@ -16,7 +16,14 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials, req) {
-        const host = req?.headers?.host as string | undefined;
+        let host: string | undefined;
+
+        if (req?.headers && typeof (req.headers as Record<string, unknown>).get === 'function') {
+          host = (req.headers as Headers).get('host') ?? undefined;
+        } else {
+          host = (req?.headers as Record<string, string | undefined>)?.host;
+        }
+
         if (!host) return null;
 
         const slug = parseSubdomain(host);
