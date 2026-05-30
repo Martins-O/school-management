@@ -1,0 +1,127 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { signOut, useSession } from 'next-auth/react';
+import {
+  LayoutDashboard,
+  Users,
+  GraduationCap,
+  ClipboardCheck,
+  BookOpen,
+  ScrollText,
+  Building2,
+  Banknote,
+  Settings,
+  LogOut,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  adminOnly: boolean;
+}
+
+const navItems: NavItem[] = [
+  { label: 'Dashboard', href: '/', icon: <LayoutDashboard className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Students', href: '/students', icon: <Users className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Classes', href: '/classes', icon: <GraduationCap className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Staff', href: '/staff', icon: <Building2 className="h-5 w-5 shrink-0" />, adminOnly: true },
+  { label: 'Attendance', href: '/attendance', icon: <ClipboardCheck className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Academic', href: '/academic', icon: <BookOpen className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Finance', href: '/finance', icon: <Banknote className="h-5 w-5 shrink-0" />, adminOnly: true },
+  { label: 'Report Cards', href: '/report-cards', icon: <ScrollText className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Settings', href: '/settings', icon: <Settings className="h-5 w-5 shrink-0" />, adminOnly: true },
+];
+
+interface SidebarProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function Sidebar({ open, onClose }: SidebarProps) {
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'ADMIN';
+
+  const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin);
+
+  function isActive(href: string) {
+    if (href === '/') return pathname === '/';
+    return pathname.startsWith(href);
+  }
+
+  return (
+    <>
+      {open && (
+        <div
+          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-surface border-r border-border transition-transform duration-200 lg:static lg:translate-x-0 ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex h-16 items-center gap-2.5 px-6 border-b border-border shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-white text-sm font-bold shrink-0">
+            EC
+          </div>
+          <span className="font-display text-xl">
+            <span className="text-primary">Edu</span>
+            <span className="text-text-secondary">Core</span>
+          </span>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+          {visibleItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-100 ${
+                  active
+                    ? 'bg-primary-light text-primary border-l-[3px] border-primary rounded-l-none pl-[9px]'
+                    : 'text-text-secondary hover:bg-background hover:text-text-primary'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-border p-4 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-light text-primary text-sm font-medium shrink-0">
+              {session?.user?.firstName?.[0] ?? '?'}{session?.user?.lastName?.[0] ?? ''}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-text-primary truncate">
+                {session?.user?.firstName} {session?.user?.lastName}
+              </p>
+              <div className="mt-0.5">
+                <Badge variant={isAdmin ? 'info' : 'success'}>
+                  {isAdmin ? 'Admin' : 'Teacher'}
+                </Badge>
+              </div>
+            </div>
+            <button
+              onClick={() => signOut()}
+              className="shrink-0 rounded-md p-1.5 text-text-muted hover:bg-background hover:text-text-primary transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
