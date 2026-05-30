@@ -1,0 +1,40 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Student from '@/lib/models/Student';
+import {
+  apiSuccess,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function POST(
+  _request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can withdraw students');
+
+    const schoolId = session.user.schoolId;
+
+    await connectDB();
+
+    const student = await Student.findOneAndUpdate(
+      { _id: params.id, schoolId, status: 'ACTIVE' },
+      { $set: { status: 'WITHDRAWN' } },
+      { new: true }
+    ).lean();
+
+    if (!student) return apiNotFound('Active student not found');
+
+    return apiSuccess({ student });
+  } catch (error) {
+    console.error('POST /api/students/[id]/withdraw error:', error);
+    return apiServerError();
+  }
+}

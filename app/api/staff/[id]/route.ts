@@ -1,0 +1,153 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import User from '@/lib/models/User';
+import { updateStaffSchema } from '@/lib/validation/staff';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+
+    const schoolId = session.user.schoolId;
+
+    await connectDB();
+
+    const filter: Record<string, unknown> = {
+      _id: params.id,
+      schoolId,
+    };
+
+    if (session.user.role === 'TEACHER') {
+      filter._id = session.user.id;
+    }
+
+    const user = await User.findOne(filter).select('-passwordHash').lean();
+
+    if (!user) return apiNotFound('Staff member not found');
+
+    return apiSuccess({ staff: user });
+  } catch (error) {
+    console.error('GET /api/staff/[id] error:', error);
+    return apiServerError();
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update staff');
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = updateStaffSchema.safeParse(body);
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0];
+      return apiBadRequest(firstError.message);
+    }
+
+    const updates: Record<string, unknown> = {};
+    const allowedFields = [
+      'firstName',
+      'lastName',
+      'email',
+      'role',
+      'assignedClassIds',
+      'assignedSubjectIds',
+    ];
+
+    for (const key of allowedFields) {
+      if (parsed.data[key as keyof typeof parsed.data] !== undefined) {
+        updates[key] = parsed.data[key as keyof typeof parsed.data];
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return apiBadRequest('No valid fields to update');
+    }
+
+    await connectDB();
+
+    if (updates.email) {
+      const existing = await User.findOne({
+        _id: { $ne: params.id },
+        schoolId,
+        email: updates.email,
+      })
+        .select('_id')
+        .lean();
+
+      if (existing) {
+        return apiBadRequest('A user with this email already exists in your school');
+      }
+    }
+
+    const user = await User.findOneAndUpdate(
+      { _id: params.id, schoolId },
+      { $set: updates },
+      { new: true, runValidators: true }
+    )
+      .select('-passwordHash')
+      .lean();
+
+    if (!user) return apiNotFound('Staff member not found');
+
+    return apiSuccess({ staff: user });
+  } catch (error) {
+    console.error('PATCH /api/staff/[id] error:', error);
+    return apiServerError();
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can deactivate staff');
+
+    const schoolId = session.user.schoolId;
+
+    await connectDB();
+
+    const user = await User.findOneAndUpdate(
+      { _id: params.id, schoolId },
+      { $set: { isActive: false } },
+      { new: true }
+    )
+      .select('-passwordHash')
+      .lean();
+
+    if (!user) return apiNotFound('Staff member not found');
+
+    return apiSuccess({ staff: user });
+  } catch (error) {
+    console.error('DELETE /api/staff/[id] error:', error);
+    return apiServerError();
+  }
+}

@@ -1,0 +1,58 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import User from '@/lib/models/User';
+import bcrypt from 'bcryptjs';
+import {
+  apiSuccess,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+const SALT_ROUNDS = 12;
+
+export async function POST(
+  _request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can reset passwords');
+
+    const schoolId = session.user.schoolId;
+
+    await connectDB();
+
+    const user = await User.findOne({ _id: params.id, schoolId })
+      .select('_id firstName lastName email')
+      .lean();
+
+    if (!user) return apiNotFound('Staff member not found');
+
+    const tempPassword = crypto.randomUUID().slice(0, 12);
+    const passwordHash = await bcrypt.hash(tempPassword, SALT_ROUNDS);
+
+    await User.updateOne(
+      { _id: params.id, schoolId },
+      { $set: { passwordHash } }
+    );
+
+    return apiSuccess({
+      message: 'Password reset successfully',
+      temporaryPassword: tempPassword,
+      staff: {
+        _id: user._id.toString(),
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error('POST /api/staff/[id]/reset-password error:', error);
+    return apiServerError();
+  }
+}

@@ -1,0 +1,83 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Class from '@/lib/models/Class';
+import { updateClassSchema } from '@/lib/validation/class';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update classes');
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = updateClassSchema.safeParse(body);
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0];
+      return apiBadRequest(firstError.message);
+    }
+
+    const updates: Record<string, unknown> = {};
+    const allowedFields = ['name', 'level', 'academicYear', 'teacherId'];
+
+    for (const key of allowedFields) {
+      if (parsed.data[key as keyof typeof parsed.data] !== undefined) {
+        updates[key] = parsed.data[key as keyof typeof parsed.data];
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return apiBadRequest('No valid fields to update');
+    }
+
+    await connectDB();
+
+    if (updates.name || updates.academicYear) {
+      const existing = await Class.findOne({
+        _id: { $ne: params.id },
+        schoolId,
+        name: updates.name ?? undefined,
+        academicYear: updates.academicYear ?? undefined,
+      })
+        .select('_id')
+        .lean();
+
+      if (existing) {
+        return apiBadRequest('A class with this name already exists for this academic year');
+      }
+    }
+
+    const cls = await Class.findOneAndUpdate(
+      { _id: params.id, schoolId },
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!cls) return apiNotFound('Class not found');
+
+    return apiSuccess({ class: cls });
+  } catch (error) {
+    console.error('PATCH /api/classes/[id] error:', error);
+    return apiServerError();
+  }
+}
