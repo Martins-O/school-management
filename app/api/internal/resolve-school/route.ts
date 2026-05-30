@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
-import { apiNotFound, apiServerError } from '@/lib/api/response';
+import { apiNotFound, apiForbidden, apiServerError } from '@/lib/api/response';
 
 const querySchema = z.object({
   slug: z.string().min(1, 'Slug is required'),
@@ -23,11 +23,14 @@ export async function GET(request: NextRequest) {
 
     const school = await School.findOne({
       slug: parsed.data.slug,
-      isActive: true,
-    }).select('_id');
+    }).select('_id isActive');
 
     if (!school) {
       return apiNotFound('Unknown tenant');
+    }
+
+    if (!school.isActive) {
+      return apiForbidden('This school has been deactivated');
     }
 
     return NextResponse.json({ schoolId: school._id.toString() });

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { apiNotFound } from '@/lib/api/response';
+import { apiNotFound, apiForbidden } from '@/lib/api/response';
 
 const RESERVED_SUBDOMAINS = new Set(['www', 'app']);
 
@@ -33,6 +33,10 @@ export async function resolveTenant(
     resolveUrl.searchParams.set('slug', slug);
 
     const res = await fetcher(resolveUrl);
+
+    if (res.status === 403) {
+      return apiForbidden('This school has been deactivated');
+    }
 
     if (!res.ok) {
       return apiNotFound('Unknown tenant');

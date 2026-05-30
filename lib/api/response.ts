@@ -37,6 +37,14 @@ export function apiNotFound(error: string = 'Not found', code?: string) {
   return apiError(error, 404, code);
 }
 
+export function apiConflict(error: string = 'Conflict', code?: string) {
+  return apiError(error, 409, code);
+}
+
+export function apiTooMany(error: string = 'Too many requests', code?: string) {
+  return apiError(error, 429, code);
+}
+
 export function apiServerError(error: string = 'Internal server error') {
   return apiError(error, 500);
 }

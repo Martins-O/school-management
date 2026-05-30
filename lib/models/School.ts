@@ -74,6 +74,12 @@ const SchoolSchema = new Schema<SchoolDocument>(
   { timestamps: true }
 );
 
+SchoolSchema.pre('save', async function () {
+  if (this.isModified('slug')) {
+    throw new Error('Slug cannot be modified after creation');
+  }
+});
+
 const School =
   (mongoose.models.School as mongoose.Model<SchoolDocument>) ||
   mongoose.model<SchoolDocument>('School', SchoolSchema);
