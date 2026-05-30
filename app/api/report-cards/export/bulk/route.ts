@@ -1,0 +1,94 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Student from '@/lib/models/Student';
+import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
+import { bulkExportSchema } from '@/lib/validation/reportCard';
+import { aggregateReportCard } from '@/lib/reportCard/aggregateData';
+import { buildReportCardHtml } from '@/lib/reportCard/pdfTemplate';
+import { generatePdf } from '@/lib/reportCard/generatePdf';
+import { generateZip, type PdfEntry } from '@/lib/reportCard/generateZip';
+import {
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can bulk export');
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = bulkExportSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    const { classId, term, academicYear } = parsed.data;
+
+    await connectDB();
+
+    const students = await Student.find({ schoolId, classId, status: 'ACTIVE' })
+      .select('firstName lastName')
+      .sort({ firstName: 1 })
+      .lean();
+
+    if (students.length === 0) return apiNotFound('No active students in this class');
+
+    const template = await ReportCardTemplate.findOne({ schoolId }).lean();
+    const defaultTemplate = {
+      logoUrl: '',
+      headerText: 'School Report Card',
+      footerText: '',
+      columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
+      showAttendanceSummary: true,
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tpl = (template ?? defaultTemplate) as any;
+
+    const results = await Promise.allSettled(
+      students.map(async (s) => {
+        const studentId = s._id.toString();
+        const data = await aggregateReportCard(schoolId, studentId, term, academicYear);
+        const html = buildReportCardHtml(data, tpl);
+        const pdf = await generatePdf(html);
+        const filename = `report-card-${data.student.firstName.toLowerCase()}-${data.student.lastName.toLowerCase()}-${term.replace(/\s+/g, '-')}-${academicYear.replace('/', '-')}.pdf`;
+        return { filename, buffer: pdf };
+      })
+    );
+
+    const pdfEntries: PdfEntry[] = results
+      .filter((r) => r.status === 'fulfilled')
+      .map((r) => (r as PromiseFulfilledResult<PdfEntry>).value);
+
+    if (pdfEntries.length === 0) {
+      return apiServerError('Failed to generate any report cards');
+    }
+
+    const zip = await generateZip(pdfEntries);
+
+    return new Response(new Uint8Array(zip), {
+      headers: {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': `attachment; filename="report-cards-${classId.slice(-6)}-${term.replace(/\s+/g, '-')}.zip"`,
+        'Content-Length': zip.length.toString(),
+      },
+    });
+  } catch (error) {
+    console.error('POST /api/report-cards/export/bulk error:', error);
+    return apiServerError();
+  }
+}
+
+

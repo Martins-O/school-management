@@ -1,0 +1,87 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
+import { reportCardTemplateSchema } from '@/lib/validation/reportCard';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    await connectDB();
+
+    const template = await ReportCardTemplate.findOne({ schoolId }).lean();
+
+    if (!template) {
+      return apiSuccess({
+        template: {
+          logoUrl: '',
+          headerText: 'School Report Card',
+          footerText: '',
+          columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
+          showAttendanceSummary: true,
+        },
+      });
+    }
+
+    return apiSuccess({ template });
+  } catch (error) {
+    console.error('GET /api/report-cards/template error:', error);
+    return apiServerError();
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = reportCardTemplateSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    await connectDB();
+
+    const { logoUrl, headerText, footerText, columnLabels, showAttendanceSummary } = parsed.data;
+
+    const template = await ReportCardTemplate.findOneAndUpdate(
+      { schoolId },
+      {
+        $set: {
+          logoUrl: logoUrl ?? '',
+          headerText,
+          footerText: footerText ?? '',
+          columnLabels,
+          showAttendanceSummary,
+        },
+      },
+      { upsert: true, new: true }
+    ).lean();
+
+    return apiSuccess({ template });
+  } catch (error) {
+    console.error('PUT /api/report-cards/template error:', error);
+    return apiServerError();
+  }
+}
