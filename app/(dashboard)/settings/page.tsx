@@ -2,6 +2,9 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import { useSession } from 'next-auth/react';
+import { Input } from '@/components/ui/Input';
+import { Textarea } from '@/components/ui/Textarea';
+import { Button } from '@/components/ui/Button';
 
 const CURRENCIES = [
   { code: 'NGN', name: 'Nigerian Naira' },
@@ -99,15 +102,15 @@ export default function SettingsPage() {
 
   if (session?.user?.role !== 'ADMIN') {
     return (
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <p className="mt-4 text-gray-500">Only administrators can access settings.</p>
+      <div className="page-enter">
+        <h1 className="font-display text-2xl text-text-primary">Settings</h1>
+        <p className="mt-4 text-text-muted">Only administrators can access settings.</p>
       </div>
     );
   }
 
   if (loading) {
-    return <p className="text-gray-500">Loading settings...</p>;
+    return <p className="text-text-muted">Loading settings...</p>;
   }
 
   const tabs: { key: Tab; label: string }[] = [
@@ -222,10 +225,11 @@ export default function SettingsPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">School Settings</h1>
+    <div className="page-enter">
+      <h1 className="font-display text-2xl text-text-primary mb-6">School Settings</h1>
 
-      <div className="border-b border-gray-200 mb-6">
+      {/* Tabs */}
+      <div className="border-b border-border mb-6">
         <nav className="flex gap-6">
           {tabs.map((tab) => (
             <button
@@ -233,8 +237,8 @@ export default function SettingsPage() {
               onClick={() => { setActiveTab(tab.key); setMessage(null); }}
               className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.key
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-text-muted hover:text-text-secondary'
               }`}
             >
               {tab.label}
@@ -246,7 +250,7 @@ export default function SettingsPage() {
       {message && (
         <div
           className={`mb-4 rounded-md p-3 text-sm ${
-            message.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+            message.type === 'success' ? 'bg-success-light text-success' : 'bg-danger-light text-danger'
           }`}
         >
           {message.text}
@@ -256,64 +260,52 @@ export default function SettingsPage() {
       {/* School Profile Tab */}
       {activeTab === 'profile' && (
         <form onSubmit={handleProfileSubmit} className="max-w-lg space-y-4">
+          <Input
+            label="School Name"
+            value={profileForm.name}
+            onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
+          />
+          <Textarea
+            label="Address"
+            value={profileForm.address}
+            onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
+            rows={2}
+          />
+          <Input
+            label="Contact Email"
+            type="email"
+            value={profileForm.contactEmail}
+            onChange={(e) => setProfileForm((p) => ({ ...p, contactEmail: e.target.value }))}
+          />
           <div>
-            <label className="block text-sm font-medium text-gray-700">School Name</label>
-            <input
-              type="text"
-              value={profileForm.name}
-              onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Address</label>
-            <textarea
-              value={profileForm.address}
-              onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-              rows={2}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Contact Email</label>
-            <input
-              type="email"
-              value={profileForm.contactEmail}
-              onChange={(e) => setProfileForm((p) => ({ ...p, contactEmail: e.target.value }))}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Subdomain</label>
+            <label className="mb-1.5 block text-sm font-medium text-text-primary">Subdomain</label>
             <input
               type="text"
               value={school?.slug || ''}
               disabled
-              className="mt-1 block w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500"
+              className="block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-text-muted cursor-not-allowed"
+              style={{ height: '40px' }}
             />
-            <p className="mt-1 text-xs text-gray-400">Subdomain cannot be changed after creation.</p>
+            <p className="mt-1 text-xs text-text-muted">Subdomain cannot be changed after creation.</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Currency</label>
+            <label className="mb-1.5 block text-sm font-medium text-text-primary">Currency</label>
             <select
               value={school?.currency || 'NGN'}
               disabled
-              className="mt-1 block w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500"
+              className="block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-text-muted cursor-not-allowed"
+              style={{ height: '40px' }}
             >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>{c.code} — {c.name}</option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-gray-400">Currency cannot be changed after onboarding.</p>
+            <p className="mt-1 text-xs text-text-muted">Currency cannot be changed after onboarding.</p>
           </div>
           <div className="pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <Button type="submit" loading={saving}>
               {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -321,40 +313,28 @@ export default function SettingsPage() {
       {/* Academic Year Tab */}
       {activeTab === 'academic' && (
         <form onSubmit={handleAcademicSubmit} className="max-w-lg space-y-4">
+          <Input
+            label="Current Academic Year"
+            value={yearForm.currentYear}
+            onChange={(e) => setYearForm((p) => ({ ...p, currentYear: e.target.value }))}
+            placeholder="e.g. 2025/2026"
+          />
           <div>
-            <label className="block text-sm font-medium text-gray-700">Current Academic Year</label>
-            <input
-              type="text"
-              value={yearForm.currentYear}
-              onChange={(e) => setYearForm((p) => ({ ...p, currentYear: e.target.value }))}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="e.g. 2025/2026"
-            />
-          </div>
-          <div>
-            <div className="flex items-center justify-between">
-              <label className="block text-sm font-medium text-gray-700">Terms</label>
-              <button
-                type="button"
-                onClick={addTerm}
-                className="text-sm text-blue-600 hover:text-blue-800"
-              >
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-sm font-medium text-text-primary">Terms</label>
+              <Button type="button" variant="ghost" size="sm" onClick={addTerm}>
                 + Add Term
-              </button>
+              </Button>
             </div>
-            <div className="mt-2 space-y-3">
+            <div className="space-y-3">
               {yearForm.terms.map((term, i) => (
-                <div key={i} className="rounded-md border border-gray-200 p-3">
+                <div key={i} className="rounded-md border border-border p-3">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-700">Term {i + 1}</span>
+                    <span className="text-sm font-medium text-text-primary">Term {i + 1}</span>
                     {yearForm.terms.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeTerm(i)}
-                        className="text-sm text-red-600 hover:text-red-800"
-                      >
+                      <Button type="button" variant="ghost" size="sm" onClick={() => removeTerm(i)}>
                         Remove
-                      </button>
+                      </Button>
                     )}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -363,19 +343,19 @@ export default function SettingsPage() {
                       value={term.name}
                       onChange={(e) => updateTerm(i, 'name', e.target.value)}
                       placeholder="e.g. Term 1"
-                      className="rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="rounded-md border border-border px-2 py-1 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                     />
                     <input
                       type="date"
                       value={term.startDate}
                       onChange={(e) => updateTerm(i, 'startDate', e.target.value)}
-                      className="rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="rounded-md border border-border px-2 py-1 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                     />
                     <input
                       type="date"
                       value={term.endDate}
                       onChange={(e) => updateTerm(i, 'endDate', e.target.value)}
-                      className="rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="rounded-md border border-border px-2 py-1 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                     />
                   </div>
                 </div>
@@ -383,13 +363,9 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <Button type="submit" loading={saving}>
               {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -398,8 +374,8 @@ export default function SettingsPage() {
       {activeTab === 'grading' && (
         <form onSubmit={handleGradingSubmit} className="max-w-lg space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Grading Mode</label>
-            <div className="mt-2 flex gap-4">
+            <label className="block text-sm font-medium text-text-primary mb-2">Grading Mode</label>
+            <div className="flex gap-4">
               <label className="flex items-center gap-2">
                 <input
                   type="radio"
@@ -407,9 +383,9 @@ export default function SettingsPage() {
                   value="PERCENTAGE"
                   checked={gradingForm.mode === 'PERCENTAGE'}
                   onChange={() => setGradingForm((p) => ({ ...p, mode: 'PERCENTAGE' }))}
-                  className="text-blue-600"
+                  className="text-primary focus:ring-primary"
                 />
-                <span className="text-sm text-gray-700">Percentage</span>
+                <span className="text-sm text-text-primary">Percentage</span>
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -418,26 +394,22 @@ export default function SettingsPage() {
                   value="LETTER"
                   checked={gradingForm.mode === 'LETTER'}
                   onChange={() => setGradingForm((p) => ({ ...p, mode: 'LETTER' }))}
-                  className="text-blue-600"
+                  className="text-primary focus:ring-primary"
                 />
-                <span className="text-sm text-gray-700">Letter Grades</span>
+                <span className="text-sm text-text-primary">Letter Grades</span>
               </label>
             </div>
           </div>
 
           {gradingForm.mode === 'LETTER' && (
             <div>
-              <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-gray-700">Grade Boundaries</label>
-                <button
-                  type="button"
-                  onClick={addBoundary}
-                  className="text-sm text-blue-600 hover:text-blue-800"
-                >
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-sm font-medium text-text-primary">Grade Boundaries</label>
+                <Button type="button" variant="ghost" size="sm" onClick={addBoundary}>
                   + Add Row
-                </button>
+                </Button>
               </div>
-              <div className="mt-2 space-y-2">
+              <div className="space-y-2">
                 {gradingForm.boundaries.map((b, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <input
@@ -445,7 +417,7 @@ export default function SettingsPage() {
                       value={b.label}
                       onChange={(e) => updateBoundary(i, 'label', e.target.value)}
                       placeholder="e.g. A"
-                      className="w-20 rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-20 rounded-md border border-border px-2 py-1 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                     />
                     <input
                       type="number"
@@ -454,9 +426,9 @@ export default function SettingsPage() {
                       placeholder="Min"
                       min={0}
                       max={100}
-                      className="w-24 rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-24 rounded-md border border-border px-2 py-1 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                     />
-                    <span className="text-sm text-gray-500">to</span>
+                    <span className="text-sm text-text-muted">to</span>
                     <input
                       type="number"
                       value={b.max}
@@ -464,15 +436,11 @@ export default function SettingsPage() {
                       placeholder="Max"
                       min={0}
                       max={100}
-                      className="w-24 rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-24 rounded-md border border-border px-2 py-1 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
                     />
-                    <button
-                      type="button"
-                      onClick={() => removeBoundary(i)}
-                      className="text-sm text-red-600 hover:text-red-800"
-                    >
+                    <Button type="button" variant="ghost" size="sm" onClick={() => removeBoundary(i)}>
                       Remove
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -480,13 +448,9 @@ export default function SettingsPage() {
           )}
 
           <div className="pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <Button type="submit" loading={saving}>
               {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -494,22 +458,23 @@ export default function SettingsPage() {
       {/* Danger Zone Tab */}
       {activeTab === 'danger' && (
         <div className="max-w-lg">
-          <div className="rounded-md border border-red-200 bg-red-50 p-6">
-            <h3 className="text-lg font-semibold text-red-800">Danger Zone</h3>
-            <p className="mt-2 text-sm text-red-700">
+          <div className="rounded-md border border-danger-light bg-danger-light/20 p-6">
+            <h3 className="text-lg font-semibold text-danger">Danger Zone</h3>
+            <p className="mt-2 text-sm text-danger">
               Deactivating your school will block all logins for this tenant. Teachers and
               administrators will not be able to access the system until the school is reactivated.
             </p>
-            <button
+            <Button
               type="button"
+              variant="danger"
               onClick={handleDeactivate}
               disabled={saving || !school?.isActive}
-              className="mt-4 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+              className="mt-4"
             >
               {saving ? 'Processing...' : 'Deactivate School'}
-            </button>
+            </Button>
             {!school?.isActive && (
-              <p className="mt-2 text-sm text-red-600 font-medium">
+              <p className="mt-2 text-sm text-danger font-medium">
                 This school is currently deactivated.
               </p>
             )}
