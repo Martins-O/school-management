@@ -1,0 +1,120 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import FeeStructure from '@/lib/models/FeeStructure';
+import Student from '@/lib/models/Student';
+import Fee from '@/lib/models/Fee';
+import mongoose from 'mongoose';
+import { generateFeesSchema } from '@/lib/validation/fee';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = generateFeesSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    const { classId, term, academicYear } = parsed.data;
+
+    await connectDB();
+
+    const structureFilter: Record<string, unknown> = {
+      schoolId,
+      isActive: true,
+      term,
+      academicYear,
+    };
+
+    const structures = await FeeStructure.find(structureFilter).lean();
+    if (structures.length === 0) {
+      return apiBadRequest('No active fee structures found for this term and academic year');
+    }
+
+    const studentFilter: Record<string, unknown> = {
+      schoolId,
+      status: 'ACTIVE',
+    };
+
+    if (classId) {
+      studentFilter.classId = new mongoose.Types.ObjectId(classId);
+    }
+
+    const students = await Student.find(studentFilter).select('_id classId').lean();
+    if (students.length === 0) {
+      return apiBadRequest('No active students found');
+    }
+
+    let created = 0;
+    let skipped = 0;
+
+    for (const structure of structures) {
+      const applicableStudents = students.filter((s) => {
+        if (structure.applicableTo === 'ALL') return true;
+        if (structure.applicableTo === 'CLASS') {
+          return structure.classId
+            ? (s as unknown as Record<string, unknown>).classId?.toString() === structure.classId.toString()
+            : false;
+        }
+        return false;
+      });
+
+      for (const student of applicableStudents) {
+        const feeFilter: Record<string, unknown> = {
+          schoolId,
+          feeStructureId: structure._id,
+          studentId: student._id,
+          term,
+          academicYear,
+        };
+        const existing = await Fee.findOne(feeFilter)
+          .select('_id')
+          .lean();
+
+        if (existing) {
+          skipped++;
+          continue;
+        }
+
+        await Fee.create({
+          schoolId,
+          studentId: student._id,
+          feeStructureId: structure._id,
+          description: structure.name,
+          amount: structure.amount,
+          currency: structure.currency,
+          dueDate: new Date(),
+          status: 'UNPAID',
+          payments: [],
+          term,
+          academicYear,
+        } as Record<string, unknown>);
+
+        created++;
+      }
+    }
+
+    return apiSuccess({ created, skipped, totalStructures: structures.length, totalStudents: students.length });
+  } catch (error) {
+    console.error('POST /api/finance/fees/generate error:', error);
+    return apiServerError();
+  }
+}

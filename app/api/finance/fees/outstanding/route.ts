@@ -1,0 +1,124 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Fee from '@/lib/models/Fee';
+import mongoose from 'mongoose';
+import { outstandingQuerySchema } from '@/lib/validation/fee';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    const { searchParams } = request.nextUrl;
+    const parsed = outstandingQuerySchema.safeParse({
+      classId: searchParams.get('classId'),
+      term: searchParams.get('term'),
+      academicYear: searchParams.get('academicYear'),
+      sortBy: searchParams.get('sortBy'),
+      sortDir: searchParams.get('sortDir'),
+      page: searchParams.get('page'),
+      limit: searchParams.get('limit'),
+    });
+
+    if (!parsed.success) return apiBadRequest('Invalid query parameters');
+
+    const { classId, term, academicYear, sortBy, sortDir, page, limit } = parsed.data;
+
+    await connectDB();
+
+    const matchFilter: Record<string, unknown> = { schoolId };
+
+    if (classId) matchFilter.classId = new mongoose.Types.ObjectId(classId);
+    if (term) matchFilter.term = term;
+    if (academicYear) matchFilter.academicYear = academicYear;
+
+    const sortStage: Record<string, 1 | -1> =
+      sortBy === 'name' ? { 'student.firstName': sortDir === 'desc' ? -1 : 1 } : { totalOwed: sortDir === 'desc' ? -1 : 1 };
+
+    const pipeline = [
+      { $match: matchFilter },
+      {
+        $lookup: {
+          from: 'students',
+          localField: 'studentId',
+          foreignField: '_id',
+          as: 'student',
+        },
+      },
+      { $unwind: { path: '$student', preserveNullAndEmptyArrays: true } },
+      {
+        $group: {
+          _id: '$studentId',
+          studentFirstName: { $first: '$student.firstName' },
+          studentLastName: { $first: '$student.lastName' },
+          studentLevel: { $first: '$student.level' },
+          studentClassId: { $first: '$student.classId' },
+          totalOwed: { $sum: { $subtract: ['$amount', { $reduce: { input: '$payments', initialValue: 0, in: { $add: ['$$value', '$$this.amount'] } } }] } },
+          feeCount: { $sum: 1 },
+          unpaidCount: { $sum: { $cond: [{ $ne: ['$status', 'PAID'] }, 1, 0] } },
+        },
+      },
+      { $match: { totalOwed: { $gt: 0 } } },
+      { $sort: sortStage },
+    ];
+
+    const countPipeline = [...pipeline, { $count: 'total' }];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const countResult = await Fee.aggregate(countPipeline as any);
+    const total = countResult.length > 0 ? countResult[0].total : 0;
+
+    const skip = (page - 1) * limit;
+
+    const resultsPipeline = [...pipeline, { $skip: skip }, { $limit: limit }];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const results = await Fee.aggregate(resultsPipeline as any);
+
+    // Populate class name for each summary
+    const ClassModel = mongoose.model('Class');
+    const classIds = results
+      .filter((r: Record<string, unknown>) => r.studentClassId)
+      .map((r: Record<string, unknown>) => r.studentClassId);
+
+    const classMap = new Map<string, string>();
+    if (classIds.length > 0) {
+      const classes = await ClassModel.find({ _id: { $in: classIds }, schoolId })
+        .select('name')
+        .lean();
+      for (const c of classes) {
+        classMap.set(c._id.toString(), (c as unknown as { name: string }).name);
+      }
+    }
+
+    const summaries = results.map((r: Record<string, unknown>) => ({
+      studentId: r._id,
+      firstName: r.studentFirstName,
+      lastName: r.studentLastName,
+      level: r.studentLevel,
+      classId: r.studentClassId,
+      className: classMap.get((r.studentClassId as string)?.toString() ?? '') ?? '',
+      totalOwed: r.totalOwed,
+      feeCount: r.feeCount,
+      unpaidCount: r.unpaidCount,
+    }));
+
+    return apiSuccess({
+      summaries,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  } catch (error) {
+    console.error('GET /api/finance/fees/outstanding error:', error);
+    return apiServerError();
+  }
+}

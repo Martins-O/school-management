@@ -1,0 +1,103 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import FeeStructure from '@/lib/models/FeeStructure';
+import School from '@/lib/models/School';
+import { createFeeStructureSchema, feeStructureQuerySchema } from '@/lib/validation/feeStructure';
+import {
+  apiSuccess,
+  apiCreated,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    const { searchParams } = request.nextUrl;
+    const parsed = feeStructureQuerySchema.safeParse({
+      term: searchParams.get('term'),
+      academicYear: searchParams.get('academicYear'),
+      applicableTo: searchParams.get('applicableTo'),
+      page: searchParams.get('page'),
+      limit: searchParams.get('limit'),
+    });
+
+    if (!parsed.success) return apiBadRequest('Invalid query parameters');
+
+    const { term, academicYear, applicableTo, page, limit } = parsed.data;
+
+    await connectDB();
+
+    const filter: Record<string, unknown> = { schoolId, isActive: true };
+    if (term) filter.term = term;
+    if (academicYear) filter.academicYear = academicYear;
+    if (applicableTo) filter.applicableTo = applicableTo;
+
+    const skip = (page - 1) * limit;
+
+    const [structures, total] = await Promise.all([
+      FeeStructure.find(filter).sort({ name: 1 }).skip(skip).limit(limit).lean(),
+      FeeStructure.countDocuments(filter),
+    ]);
+
+    return apiSuccess({
+      structures,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  } catch (error) {
+    console.error('GET /api/finance/fee-structures error:', error);
+    return apiServerError();
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = createFeeStructureSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    await connectDB();
+
+    const school = await School.findById(schoolId).select('currency').lean();
+    if (!school) return apiBadRequest('School not found');
+
+    const data = parsed.data;
+
+    const structure = await FeeStructure.create({
+      schoolId,
+      name: data.name,
+      amount: data.amount,
+      currency: school.currency,
+      applicableTo: data.applicableTo,
+      classId: data.classId ?? undefined,
+      term: data.term,
+      academicYear: data.academicYear,
+    });
+
+    return apiCreated({ structure });
+  } catch (error) {
+    console.error('POST /api/finance/fee-structures error:', error);
+    return apiServerError();
+  }
+}
