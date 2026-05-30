@@ -7,7 +7,7 @@ interface ButtonProps {
   size?: 'sm' | 'default';
   loading?: boolean;
   disabled?: boolean;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   type?: 'button' | 'submit';
   children: React.ReactNode;
   className?: string;

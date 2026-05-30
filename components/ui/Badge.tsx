@@ -1,5 +1,5 @@
 interface BadgeProps {
-  variant: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+  variant: 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'primary';
   children: React.ReactNode;
 }
 
@@ -9,6 +9,7 @@ const variantStyles: Record<string, string> = {
   danger: 'bg-danger-light text-danger',
   info: 'bg-info-light text-info',
   neutral: 'bg-background text-text-secondary',
+  primary: 'bg-primary-light text-primary',
 };
 
 export function Badge({ variant, children }: BadgeProps) {
