@@ -1,0 +1,88 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Subject from '@/lib/models/Subject';
+import { createSubjectSchema, subjectQuerySchema } from '@/lib/validation/subject';
+import {
+  apiSuccess,
+  apiCreated,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+
+    const schoolId = session.user.schoolId;
+
+    const { searchParams } = request.nextUrl;
+    const parsed = subjectQuerySchema.safeParse({
+      page: searchParams.get('page'),
+      limit: searchParams.get('limit'),
+      level: searchParams.get('level'),
+    });
+
+    if (!parsed.success) return apiBadRequest('Invalid query parameters');
+
+    const { page, limit, level } = parsed.data;
+
+    await connectDB();
+
+    const filter: Record<string, unknown> = { schoolId, isActive: true };
+    if (level) filter.level = level;
+
+    const skip = (page - 1) * limit;
+
+    const [subjects, total] = await Promise.all([
+      Subject.find(filter).sort({ name: 1 }).skip(skip).limit(limit).lean(),
+      Subject.countDocuments(filter),
+    ]);
+
+    return apiSuccess({
+      subjects,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  } catch (error) {
+    console.error('GET /api/academic/subjects error:', error);
+    return apiServerError();
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can manage subjects');
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = createSubjectSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    await connectDB();
+
+    const existing = await Subject.findOne({ schoolId, code: parsed.data.code })
+      .select('_id')
+      .lean();
+    if (existing) return apiBadRequest('A subject with this code already exists');
+
+    const subject = await Subject.create({ schoolId, ...parsed.data });
+
+    return apiCreated({ subject });
+  } catch (error) {
+    console.error('POST /api/academic/subjects error:', error);
+    return apiServerError();
+  }
+}

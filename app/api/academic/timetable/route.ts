@@ -1,0 +1,115 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Timetable from '@/lib/models/Timetable';
+import User from '@/lib/models/User';
+import { createTimetableSchema, timetableQuerySchema } from '@/lib/validation/timetable';
+import {
+  apiSuccess,
+  apiCreated,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+import mongoose from 'mongoose';
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+
+    const schoolId = session.user.schoolId;
+
+    const { searchParams } = request.nextUrl;
+    const parsed = timetableQuerySchema.safeParse({
+      classId: searchParams.get('classId'),
+      teacherId: searchParams.get('teacherId'),
+      dayOfWeek: searchParams.get('dayOfWeek'),
+    });
+
+    if (!parsed.success) return apiBadRequest('Invalid query parameters');
+
+    const { classId, teacherId, dayOfWeek } = parsed.data;
+
+    await connectDB();
+
+    const filter: Record<string, unknown> = { schoolId };
+
+    if (session.user.role === 'TEACHER') {
+      filter.teacherId = new mongoose.Types.ObjectId(session.user.id);
+    }
+    if (classId) filter.classId = new mongoose.Types.ObjectId(classId);
+    if (teacherId && session.user.role === 'ADMIN')
+      filter.teacherId = new mongoose.Types.ObjectId(teacherId);
+    if (dayOfWeek !== undefined) filter.dayOfWeek = dayOfWeek;
+
+    const entries = await Timetable.find(filter)
+      .populate('subjectId', 'name code')
+      .populate('teacherId', 'firstName lastName')
+      .populate('classId', 'name level')
+      .sort({ dayOfWeek: 1, startTime: 1 })
+      .lean();
+
+    return apiSuccess({ entries });
+  } catch (error) {
+    console.error('GET /api/academic/timetable error:', error);
+    return apiServerError();
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can manage timetable');
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = createTimetableSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    await connectDB();
+
+    const data = parsed.data;
+
+    if (!data.teacherId) {
+      return apiBadRequest('teacherId is required');
+    }
+
+    const teacher = await User.findOne({
+      _id: data.teacherId,
+      schoolId,
+      role: 'TEACHER',
+      isActive: true,
+    })
+      .select('_id')
+      .lean();
+    if (!teacher) return apiBadRequest('Teacher not found or not active');
+
+    const entry = await Timetable.create({
+      schoolId,
+      classId: data.classId,
+      subjectId: data.subjectId,
+      teacherId: data.teacherId,
+      dayOfWeek: data.dayOfWeek,
+      startTime: data.startTime,
+      endTime: data.endTime,
+      term: data.term,
+      academicYear: data.academicYear,
+    });
+
+    return apiCreated({ entry });
+  } catch (error) {
+    console.error('POST /api/academic/timetable error:', error);
+    return apiServerError();
+  }
+}

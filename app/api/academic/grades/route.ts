@@ -1,0 +1,199 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Grade from '@/lib/models/Grade';
+import Subject from '@/lib/models/Subject';
+import Student from '@/lib/models/Student';
+import { bulkGradeSchema, gradeQuerySchema } from '@/lib/validation/grade';
+import {
+  apiSuccess,
+  apiCreated,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiServerError,
+} from '@/lib/api/response';
+import mongoose from 'mongoose';
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+
+    const schoolId = session.user.schoolId;
+
+    const { searchParams } = request.nextUrl;
+    const parsed = gradeQuerySchema.safeParse({
+      studentId: searchParams.get('studentId'),
+      classId: searchParams.get('classId'),
+      subjectId: searchParams.get('subjectId'),
+      term: searchParams.get('term'),
+      academicYear: searchParams.get('academicYear'),
+      page: searchParams.get('page'),
+      limit: searchParams.get('limit'),
+    });
+
+    if (!parsed.success) return apiBadRequest('Invalid query parameters');
+
+    const { studentId, classId, subjectId, term, academicYear, page, limit } =
+      parsed.data;
+
+    await connectDB();
+
+    const baseFilter: Record<string, unknown> = { schoolId };
+
+    if (session.user.role === 'TEACHER') {
+      const teacher = await mongoose.model('User').findById(session.user.id)
+        .select('assignedSubjectIds')
+        .lean() as { assignedSubjectIds: mongoose.Types.ObjectId[] } | null;
+
+      if (!teacher) return apiForbidden();
+
+      if (subjectId) {
+        const hasAccess = teacher.assignedSubjectIds.some(
+          (s: mongoose.Types.ObjectId) => s.toString() === subjectId
+        );
+        if (!hasAccess) return apiForbidden('You can only view grades for your assigned subjects');
+        baseFilter.subjectId = new mongoose.Types.ObjectId(subjectId);
+      } else {
+        baseFilter.subjectId = { $in: teacher.assignedSubjectIds };
+      }
+    }
+
+    if (studentId) baseFilter.studentId = new mongoose.Types.ObjectId(studentId);
+    if (classId) baseFilter.classId = new mongoose.Types.ObjectId(classId);
+    if (subjectId && session.user.role === 'ADMIN')
+      baseFilter.subjectId = new mongoose.Types.ObjectId(subjectId);
+    if (term) baseFilter.term = term;
+    if (academicYear) baseFilter.academicYear = academicYear;
+
+    const skip = (page - 1) * limit;
+
+    const [grades, total] = await Promise.all([
+      Grade.find(baseFilter)
+        .populate('studentId', 'firstName lastName')
+        .populate('subjectId', 'name code')
+        .populate('gradedBy', 'firstName lastName')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Grade.countDocuments(baseFilter),
+    ]);
+
+    return apiSuccess({
+      grades,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  } catch (error) {
+    console.error('GET /api/academic/grades error:', error);
+    return apiServerError();
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN' && session.user.role !== 'TEACHER')
+      return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = bulkGradeSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    const { subjectId, classId, term, academicYear, records } = parsed.data;
+
+    await connectDB();
+
+    const subject = await Subject.findOne({ _id: subjectId, schoolId, isActive: true })
+      .select('_id')
+      .lean();
+    if (!subject) return apiBadRequest('Subject not found or inactive');
+
+    if (session.user.role === 'TEACHER') {
+      const teacher = await mongoose
+        .model('User')
+        .findOne({
+          _id: session.user.id,
+          schoolId,
+          assignedSubjectIds: new mongoose.Types.ObjectId(subjectId),
+        })
+        .select('_id')
+        .lean();
+
+      if (!teacher)
+        return apiForbidden('You are not assigned to this subject');
+    }
+
+    const studentIds = records.map((r) => r.studentId);
+    const enrolledStudents = await Student.find({
+      _id: { $in: studentIds },
+      schoolId,
+      classId,
+      status: 'ACTIVE',
+    })
+      .select('_id')
+      .lean();
+    const enrolledIds = new Set(enrolledStudents.map((s) => s._id.toString()));
+
+    const userId = session.user.id;
+    const operations = records
+      .filter((r) => enrolledIds.has(r.studentId))
+      .map((r) => ({
+        updateOne: {
+          filter: {
+            schoolId,
+            studentId: new mongoose.Types.ObjectId(r.studentId),
+            subjectId: new mongoose.Types.ObjectId(subjectId),
+            term,
+            academicYear,
+          },
+          update: {
+            $set: {
+              schoolId,
+              studentId: new mongoose.Types.ObjectId(r.studentId),
+              subjectId: new mongoose.Types.ObjectId(subjectId),
+              classId: new mongoose.Types.ObjectId(classId),
+              term,
+              academicYear,
+              score: r.score,
+              maxScore: r.maxScore,
+              gradedBy: new mongoose.Types.ObjectId(userId),
+            },
+          },
+          upsert: true,
+        },
+      }));
+
+    if (operations.length === 0) return apiBadRequest('No valid student records provided');
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await Grade.bulkWrite(operations as any);
+
+    const createdGrades = await Grade.find({
+      schoolId,
+      subjectId,
+      classId,
+      term,
+      academicYear,
+    })
+      .populate('studentId', 'firstName lastName')
+      .populate('subjectId', 'name code')
+      .lean();
+
+    return apiCreated({ grades: createdGrades });
+  } catch (error) {
+    console.error('POST /api/academic/grades error:', error);
+    return apiServerError();
+  }
+}

@@ -1,0 +1,78 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Timetable from '@/lib/models/Timetable';
+import { updateTimetableSchema } from '@/lib/validation/timetable';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+    const { id } = await params;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = updateTimetableSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    await connectDB();
+
+    const entry = await Timetable.findOneAndUpdate(
+      { _id: id, schoolId },
+      { $set: parsed.data },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!entry) return apiNotFound('Timetable entry not found');
+
+    return apiSuccess({ entry });
+  } catch (error) {
+    console.error('PATCH /api/academic/timetable/[id] error:', error);
+    return apiServerError();
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+    const { id } = await params;
+
+    await connectDB();
+
+    const entry = await Timetable.findOneAndDelete({ _id: id, schoolId }).lean();
+
+    if (!entry) return apiNotFound('Timetable entry not found');
+
+    return apiSuccess({ deleted: true });
+  } catch (error) {
+    console.error('DELETE /api/academic/timetable/[id] error:', error);
+    return apiServerError();
+  }
+}

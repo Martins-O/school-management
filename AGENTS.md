@@ -444,7 +444,24 @@ a proxy. Document this in README.md.
 
 ---
 
-## 12. Remaining Open Questions
+## 12. Module Completion Status
+
+| Module | Status |
+|---|---|
+| Student Management | Complete |
+| Staff Management | Complete |
+| Class Management | Complete |
+| Attendance | Complete |
+| Academic (Subjects, Timetable, Grades) | Complete |
+| Finance | Pending |
+
+### Academic Module Details
+- **Subject**: Model with `schoolId`, `name`, `code`, `level`, `isActive`. Compound unique `{ schoolId, code }`. API: GET/POST list, PATCH/DELETE soft per ID. UI: list + inline create + deactivate.
+- **Timetable**: Model with `schoolId`, `classId`, `subjectId`, `teacherId`, `dayOfWeek`, `startTime`, `endTime`, `term`, `academicYear`. Teacher scoped to own entries. API: GET (filtered), POST, PATCH, DELETE. UI: filter by class, weekly list, create/delete.
+- **Grades**: Model with `schoolId`, `studentId`, `subjectId`, `classId`, `term`, `academicYear`, `score`, `maxScore`, `gradedBy`. Compound unique `{ schoolId, studentId, subjectId, term, academicYear }`. Score+maxScore only (raw) — letter grade derived at render via `utils/grading.ts:deriveLetterGrade()`. API: GET (filtered, paginated, teacher-scoped to `assignedSubjectIds`), POST bulk upsert, PATCH single. UI: class+subject+term selector → per-student score sheet with status badges.
+- **School Config API**: `GET /api/school` returns `academicYearConfig` and `gradingConfig`.
+
+## 13. Remaining Open Questions
 
 None at this time. All scoping decisions are resolved for V1.
 If new questions arise during module development, add them here before
@@ -454,3 +471,5 @@ making assumptions in code.
 
 Last updated: May 2026. Update this file whenever architecture, scope, or
 conventions change. An outdated AGENTS.md is worse than none.
+
+---

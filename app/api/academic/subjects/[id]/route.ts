@@ -1,0 +1,82 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import Subject from '@/lib/models/Subject';
+import { updateSubjectSchema } from '@/lib/validation/subject';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiForbidden,
+  apiNotFound,
+  apiServerError,
+} from '@/lib/api/response';
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+    const { id } = await params;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = updateSubjectSchema.safeParse(body);
+    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+    await connectDB();
+
+    const subject = await Subject.findOneAndUpdate(
+      { _id: id, schoolId },
+      { $set: parsed.data },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!subject) return apiNotFound('Subject not found');
+
+    return apiSuccess({ subject });
+  } catch (error) {
+    console.error('PATCH /api/academic/subjects/[id] error:', error);
+    return apiServerError();
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized();
+    if (session.user.role !== 'ADMIN') return apiForbidden();
+
+    const schoolId = session.user.schoolId;
+    const { id } = await params;
+
+    await connectDB();
+
+    const subject = await Subject.findOneAndUpdate(
+      { _id: id, schoolId },
+      { $set: { isActive: false } },
+      { new: true }
+    ).lean();
+
+    if (!subject) return apiNotFound('Subject not found');
+
+    return apiSuccess({ subject });
+  } catch (error) {
+    console.error('DELETE /api/academic/subjects/[id] error:', error);
+    return apiServerError();
+  }
+}
