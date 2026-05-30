@@ -1,0 +1,84 @@
+import mongoose from 'mongoose';
+import { NextAuthOptions } from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import bcrypt from 'bcryptjs';
+import connectDB from '@/lib/db/connect';
+import User from '@/lib/models/User';
+import School from '@/lib/models/School';
+import { parseSubdomain } from '@/lib/middleware/resolveTenant';
+
+export const authOptions: NextAuthOptions = {
+  providers: [
+    CredentialsProvider({
+      name: 'credentials',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
+      },
+      async authorize(credentials, req) {
+        const host = req?.headers?.host as string | undefined;
+        if (!host) return null;
+
+        const slug = parseSubdomain(host);
+        if (!slug) return null;
+
+        await connectDB();
+
+        const school = await School.findOne({ slug, isActive: true })
+          .select('_id')
+          .lean();
+        if (!school) return null;
+
+        const schoolId = school._id as unknown as mongoose.Types.ObjectId;
+
+        const user = await User.findOne({
+          email: credentials?.email,
+          schoolId,
+          isActive: true,
+        } as Record<string, unknown>);
+
+        if (!user) return null;
+
+        const valid = await bcrypt.compare(
+          credentials?.password ?? '',
+          user.passwordHash
+        );
+
+        if (!valid) return null;
+
+        return {
+          id: user._id.toString(),
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          schoolId: user.schoolId.toString(),
+          role: user.role,
+        };
+      },
+    }),
+  ],
+  session: { strategy: 'jwt' },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.userId = user.id;
+        token.schoolId = user.schoolId;
+        token.role = user.role;
+        token.firstName = user.firstName;
+        token.lastName = user.lastName;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      session.user.id = token.userId;
+      session.user.schoolId = token.schoolId;
+      session.user.role = token.role;
+      session.user.firstName = token.firstName;
+      session.user.lastName = token.lastName;
+      return session;
+    },
+  },
+  pages: {
+    signIn: '/auth/login',
+  },
+};
