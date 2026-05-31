@@ -7,8 +7,8 @@ import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
-import { deriveLetterGrade, getScorePercentage, getGradeColor } from '@/lib/utils/grading';
-import type { GradeBoundary } from '@/lib/utils/grading';
+import { deriveLetterGrade, getScorePercentage, getGradeColor } from '@/utils/grading';
+import type { IGradeBoundary as GradeBoundary } from '@/types/school';
 
 interface ClassOption {
   _id: string;

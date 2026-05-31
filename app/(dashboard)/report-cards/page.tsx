@@ -3,17 +3,29 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Download, Eye, FileDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Table } from '@/components/ui/Table';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ScrollText } from 'lucide-react';
+import { ReportCardPreviewModal } from '@/components/modules/reportCards/ReportCardPreviewModal';
 
 interface ClassOption {
   _id: string;
   name: string;
+  level: string;
 }
 
-interface StudentOption {
+interface StudentItem {
   _id: string;
   firstName: string;
   lastName: string;
+  gender: string;
+  level: string;
 }
 
 interface GradeEntry {
@@ -33,40 +45,25 @@ interface AttendanceSummary {
   total: number;
 }
 
-interface ReportCardData {
-  school: { name: string; address: string };
-  student: {
-    firstName: string;
-    lastName: string;
-    dateOfBirth: string;
-    gender: string;
-    level: string;
-    status: string;
-  };
-  className: string;
-  classTeacher: string;
-  term: string;
-  academicYear: string;
-  grades: GradeEntry[];
-  attendance: AttendanceSummary | null;
-}
-
 export default function ReportCardsPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const isAdmin = session?.user?.role === 'ADMIN';
 
   const [classes, setClasses] = useState<ClassOption[]>([]);
-  const [students, setStudents] = useState<StudentOption[]>([]);
+  const [students, setStudents] = useState<StudentItem[]>([]);
   const [selectedClass, setSelectedClass] = useState('');
-  const [selectedStudent, setSelectedStudent] = useState('');
   const [term, setTerm] = useState('Term 1');
   const [academicYear, setAcademicYear] = useState('2025/2026');
 
-  const [loading, setLoading] = useState(false);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [exportingRow, setExportingRow] = useState<string | null>(null);
+  const [exportingBulk, setExportingBulk] = useState(false);
+  const [bulkStatus, setBulkStatus] = useState('');
   const [error, setError] = useState('');
-  const [data, setData] = useState<ReportCardData | null>(null);
-  const [exporting, setExporting] = useState(false);
+
+  const [previewStudentId, setPreviewStudentId] = useState<string | null>(null);
+  const [previewStudentName, setPreviewStudentName] = useState('');
 
   useEffect(() => {
     async function loadClasses() {
@@ -82,7 +79,12 @@ export default function ReportCardsPage() {
   }, []);
 
   const loadStudents = useCallback(async () => {
-    if (!selectedClass) return;
+    if (!selectedClass) {
+      setStudents([]);
+      return;
+    }
+    setLoadingStudents(true);
+    setError('');
     try {
       const res = await fetch(`/api/classes/${selectedClass}/students`);
       const json = await res.json();
@@ -91,9 +93,13 @@ export default function ReportCardsPage() {
           (s: { status: string }) => s.status !== 'WITHDRAWN'
         );
         setStudents(active);
+      } else {
+        setError(json.error || 'Failed to load students');
       }
     } catch {
-      // non-critical
+      setError('Failed to load students');
+    } finally {
+      setLoadingStudents(false);
     }
   }, [selectedClass]);
 
@@ -101,225 +107,227 @@ export default function ReportCardsPage() {
     loadStudents();
   }, [loadStudents]);
 
-  async function loadReportCard() {
-    if (!selectedStudent || !term || !academicYear) return;
-    setLoading(true);
+  async function handleExportPdf(studentId: string, firstName: string, lastName: string) {
     setError('');
-    setData(null);
-
+    setExportingRow(studentId);
     try {
       const res = await fetch(
-        `/api/report-cards/${selectedStudent}?term=${encodeURIComponent(term)}&academicYear=${encodeURIComponent(academicYear)}`
-      );
-      const json = await res.json();
-      if (!json.success) {
-        setError(json.error || 'Failed to load report card');
-        return;
-      }
-      setData(json.data.reportCard);
-    } catch {
-      setError('Failed to load report card');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleExport() {
-    if (!selectedStudent || !term || !academicYear) return;
-    setExporting(true);
-    try {
-      const res = await fetch(
-        `/api/report-cards/${selectedStudent}/export?term=${encodeURIComponent(term)}&academicYear=${encodeURIComponent(academicYear)}`,
+        `/api/report-cards/${studentId}/export?term=${encodeURIComponent(term)}&academicYear=${encodeURIComponent(academicYear)}`,
         { method: 'POST' }
       );
       if (!res.ok) {
-        setError('Failed to export PDF');
+        const json = await res.json().catch(() => null);
+        setError(json?.error || 'Failed to export PDF');
         return;
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `report-card-${data?.student.firstName.toLowerCase()}-${data?.student.lastName.toLowerCase()}.pdf`;
+      a.download = `report-card-${firstName.toLowerCase()}-${lastName.toLowerCase()}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
       setError('Failed to export PDF');
     } finally {
-      setExporting(false);
+      setExportingRow(null);
     }
   }
+
+  async function handleBulkExport() {
+    if (!selectedClass || !term || !academicYear) return;
+    setError('');
+    setExportingBulk(true);
+    setBulkStatus(`Generating PDFs for ${students.length} student(s)...`);
+    try {
+      const res = await fetch('/api/report-cards/export/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classId: selectedClass, term, academicYear }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setError(json?.error || 'Failed to export report cards');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `report-cards-${selectedClass.slice(-6)}-${term.replace(/\s+/g, '-')}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBulkStatus('Downloaded successfully!');
+      setTimeout(() => setBulkStatus(''), 3000);
+    } catch {
+      setError('An unexpected error occurred');
+    } finally {
+      setExportingBulk(false);
+    }
+  }
+
+  const columns = [
+    {
+      key: 'name',
+      header: 'Student',
+      render: (s: StudentItem) => (
+        <span className="font-medium text-text-primary">{s.firstName} {s.lastName}</span>
+      ),
+    },
+    {
+      key: 'level',
+      header: 'Level',
+      render: (s: StudentItem) => (
+        <Badge variant={s.level === 'PRIMARY' ? 'success' : 'info'}>
+          {s.level === 'PRIMARY' ? 'Primary' : 'Secondary'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'gender',
+      header: 'Gender',
+      render: (s: StudentItem) => (
+        <span className="text-sm text-text-secondary">{s.gender === 'MALE' ? 'M' : s.gender === 'FEMALE' ? 'F' : s.gender}</span>
+      ),
+    },
+    {
+      key: 'pdf',
+      header: 'PDF',
+      className: 'text-center',
+      render: (s: StudentItem) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => handleExportPdf(s._id, s.firstName, s.lastName)}
+          loading={exportingRow === s._id}
+        >
+          <FileDown className="h-3.5 w-3.5" />
+        </Button>
+      ),
+    },
+    {
+      key: 'preview',
+      header: 'Preview',
+      className: 'text-center',
+      render: (s: StudentItem) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            setPreviewStudentId(s._id);
+            setPreviewStudentName(`${s.firstName} ${s.lastName}`);
+          }}
+        >
+          <Eye className="h-3.5 w-3.5" />
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Report Cards</h1>
-        <div className="flex gap-2">
-          {isAdmin && (
-            <Button
-              variant="secondary"
-              onClick={() => router.push('/report-cards/template')}
-            >
-              Edit Template
-            </Button>
-          )}
-          {isAdmin && (
-            <Button
-              variant="secondary"
-              onClick={() => router.push('/report-cards/bulk')}
-            >
-              Bulk Export
-            </Button>
-          )}
-        </div>
+        <h1 className="font-heading text-2xl font-bold text-text-primary">Report Cards</h1>
+        {isAdmin && (
+          <Button variant="secondary" onClick={() => router.push('/report-cards/template')}>
+            Edit Template
+          </Button>
+        )}
       </div>
 
       {error && (
         <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
       )}
 
-      <div className="mb-6 flex flex-wrap gap-4">
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
-          <select
+      <Card className="mb-6">
+        <div className="flex flex-wrap gap-4 items-end">
+          <Select
+            label="Class"
             value={selectedClass}
-            onChange={(e) => {
-              setSelectedClass(e.target.value);
-              setSelectedStudent('');
-              setData(null);
-            }}
-            className="rounded-md border border-border px-3 py-2 text-sm"
-          >
-            <option value="">Select class</option>
-            {classes.map((c) => (
-              <option key={c._id} value={c._id}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">Student</label>
-          <select
-            value={selectedStudent}
-            onChange={(e) => {
-              setSelectedStudent(e.target.value);
-              setData(null);
-            }}
-            className="rounded-md border border-border px-3 py-2 text-sm"
-          >
-            <option value="">Select student</option>
-            {students.map((s) => (
-              <option key={s._id} value={s._id}>{s.firstName} {s.lastName}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
-          <input
-            type="text"
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            className="rounded-md border border-border px-3 py-2 text-sm w-28"
+            onChange={(e) => setSelectedClass(e.target.value)}
+            options={[
+              { value: '', label: 'Select a class' },
+              ...classes.map((c) => ({
+                value: c._id,
+                label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+              })),
+            ]}
+            className="w-64"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
-          <input
-            type="text"
-            value={academicYear}
-            onChange={(e) => setAcademicYear(e.target.value)}
-            className="rounded-md border border-border px-3 py-2 text-sm w-28"
-          />
-        </div>
-        <div className="flex items-end">
-          <Button
-            onClick={loadReportCard}
-            disabled={!selectedStudent || loading}
-            loading={loading}
-          >
-            {loading ? 'Loading...' : 'View Report Card'}
-          </Button>
-        </div>
-      </div>
-
-      {data && (
-        <div className="rounded-lg border border-border bg-surface p-8 max-w-3xl">
-          <div className="text-center border-b border-border pb-4 mb-6">
-            <h2 className="text-xl font-bold text-primary">{data.school.name}</h2>
-            <p className="text-sm text-text-muted">{data.school.address}</p>
-            <h3 className="mt-2 text-lg font-semibold">{data.term} — {data.academicYear}</h3>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-text-primary">Term</label>
+            <input
+              type="text"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary w-28"
+              style={{ height: '40px' }}
+            />
           </div>
-
-          <div className="flex justify-between bg-background rounded p-4 mb-6 text-sm">
-            <div>
-              <p><span className="font-semibold">Student:</span> {data.student.firstName} {data.student.lastName}</p>
-              <p><span className="font-semibold">Class:</span> {data.className}</p>
-              <p><span className="font-semibold">Level:</span> {data.student.level === 'PRIMARY' ? 'Primary' : 'Secondary'}</p>
-            </div>
-            <div className="text-right">
-              <p><span className="font-semibold">DOB:</span> {data.student.dateOfBirth}</p>
-              <p><span className="font-semibold">Gender:</span> {data.student.gender.toLowerCase()}</p>
-              <p><span className="font-semibold">Class Teacher:</span> {data.classTeacher || 'N/A'}</p>
-            </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-text-primary">Academic Year</label>
+            <input
+              type="text"
+              value={academicYear}
+              onChange={(e) => setAcademicYear(e.target.value)}
+              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary w-28"
+              style={{ height: '40px' }}
+            />
           </div>
-
-          <h3 className="text-base font-semibold border-b-2 border-border pb-1 mb-2">Academic Performance</h3>
-
-          <table className="w-full border-collapse text-sm mb-6">
-            <thead>
-              <tr className="bg-primary text-white">
-                <th className="p-2 text-left">Subject</th>
-                <th className="p-2 text-center">Score</th>
-                <th className="p-2 text-center">Grade</th>
-                <th className="p-2 text-left">Remarks</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.grades.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="p-4 text-center text-text-muted">No grades recorded.</td>
-                </tr>
-              ) : (
-                data.grades.map((g, i) => (
-                  <tr key={i} className="border-b border-border">
-                    <td className="p-2">{g.subjectName} ({g.subjectCode})</td>
-                    <td className="p-2 text-center">{g.score} / {g.maxScore} ({g.percentage}%)</td>
-                    <td className="p-2 text-center font-bold">{g.letterGrade}</td>
-                    <td className="p-2"></td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-
-          {data.attendance && (
-            <div className="mb-6">
-              <h3 className="text-base font-semibold border-b-2 border-border pb-1 mb-2">Attendance Summary</h3>
-              <table className="w-full border-collapse text-sm">
-                <tbody>
-                  <tr>
-                    <td className="p-2 border border-border bg-background font-semibold">Present</td>
-                    <td className="p-2 border border-border text-center">{data.attendance.present}</td>
-                    <td className="p-2 border border-border bg-background font-semibold">Absent</td>
-                    <td className="p-2 border border-border text-center">{data.attendance.absent}</td>
-                    <td className="p-2 border border-border bg-background font-semibold">Late</td>
-                    <td className="p-2 border border-border text-center">{data.attendance.late}</td>
-                    <td className="p-2 border border-border bg-background font-semibold">Excused</td>
-                    <td className="p-2 border border-border text-center">{data.attendance.excused}</td>
-                    <td className="p-2 border border-border bg-background font-semibold">Total</td>
-                    <td className="p-2 border border-border text-center">{data.attendance.total}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          {selectedClass && students.length > 0 && (
+            <Button
+              onClick={handleBulkExport}
+              loading={exportingBulk}
+              disabled={!selectedClass || students.length === 0}
+            >
+              <Download className="h-4 w-4" /> Export All for Class
+            </Button>
           )}
-
-          <Button
-            onClick={handleExport}
-            loading={exporting}
-          >
-            {exporting ? 'Generating PDF...' : 'Download PDF'}
-          </Button>
         </div>
+      </Card>
+
+      {bulkStatus && (
+        <div className="mb-4 rounded-md bg-primary-light p-3 text-sm text-primary flex items-center gap-2">
+          {exportingBulk && <Loader2 className="h-4 w-4 animate-spin" />}
+          {bulkStatus}
+        </div>
+      )}
+
+      {loadingStudents ? (
+        <LoadingSkeleton lines={6} />
+      ) : !selectedClass ? (
+        <EmptyState
+          icon={ScrollText}
+          title="Select a class"
+          description="Choose a class above to view students and generate report cards."
+        />
+      ) : students.length === 0 ? (
+        <EmptyState
+          icon={ScrollText}
+          title="No students"
+          description="This class has no active students."
+          action={isAdmin ? { label: 'Enrol Students', onClick: () => router.push('/students/new') } : undefined}
+        />
+      ) : (
+        <Table
+          columns={columns}
+          data={students}
+          loading={false}
+          emptyMessage="No students found."
+        />
+      )}
+
+      {previewStudentId && (
+        <ReportCardPreviewModal
+          studentId={previewStudentId}
+          studentName={previewStudentName}
+          term={term}
+          academicYear={academicYear}
+          onClose={() => {
+            setPreviewStudentId(null);
+            setPreviewStudentName('');
+          }}
+        />
       )}
     </div>
   );

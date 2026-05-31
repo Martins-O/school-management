@@ -17,3 +17,14 @@ export function deriveLetterGrade(
 
   return 'F';
 }
+
+export function getScorePercentage(score: number, maxScore: number): number {
+  if (maxScore <= 0) return 0;
+  return Math.round((score / maxScore) * 100);
+}
+
+export function getGradeColor(pct: number): string {
+  if (pct >= 90) return 'text-success';
+  if (pct >= 75) return 'text-warning';
+  return 'text-danger';
+}
