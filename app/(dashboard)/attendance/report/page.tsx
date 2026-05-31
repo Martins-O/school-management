@@ -3,7 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
+import { Card } from '@/components/ui/Card';
 import { Table } from '@/components/ui/Table';
 
 interface ClassOption {
@@ -109,6 +112,31 @@ export default function AttendanceReportPage() {
     }
   }
 
+  function exportCSV() {
+    const rows = [['Student', 'Present', 'Absent', 'Late', 'Excused', 'Total', 'Attendance %']];
+    for (const r of report) {
+      const student = students[r._id];
+      const name = student ? `${student.firstName} ${student.lastName}` : r._id.slice(-6);
+      const pct = r.total > 0 ? Math.round((r.present / r.total) * 100) : 0;
+      rows.push([name, r.present.toString(), r.absent.toString(), r.late.toString(), r.excused.toString(), r.total.toString(), `${pct}%`]);
+    }
+
+    const csv = rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `attendance-report-${classId}-${dateFrom}-${dateTo}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function getPctColor(pct: number): string {
+    if (pct >= 90) return 'text-success';
+    if (pct >= 75) return 'text-warning';
+    return 'text-danger';
+  }
+
   if (!isAdmin) {
     return <p className="text-text-muted">Redirecting...</p>;
   }
@@ -166,50 +194,72 @@ export default function AttendanceReportPage() {
         <span className="font-semibold text-text-secondary">{row.total}</span>
       ),
     },
+    {
+      key: 'pct',
+      header: '%',
+      className: 'text-center',
+      render: (row: StudentReport) => {
+        const pct = row.total > 0 ? Math.round((row.present / row.total) * 100) : 0;
+        return (
+          <span className={`font-bold ${getPctColor(pct)}`}>
+            {row.total > 0 ? `${pct}%` : '-'}
+          </span>
+        );
+      },
+    },
   ];
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Attendance Report</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-heading text-2xl font-bold text-text-primary">Attendance Report</h1>
+        {report.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={exportCSV}>
+            <Download className="h-4 w-4" /> Export CSV
+          </Button>
+        )}
+      </div>
 
-      <div className="mb-6 flex flex-wrap gap-4 items-end">
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">Class</label>
-          <select
+      <Card className="mb-6">
+        <div className="flex flex-wrap gap-4 items-end">
+          <Select
+            label="Class"
             value={classId}
             onChange={(e) => setClassId(e.target.value)}
-            className="rounded-md border border-border px-3 py-2 text-sm w-64 text-text-primary"
-          >
-            <option value="">Select a class</option>
-            {classes.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name} ({c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">From</label>
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
+            options={[
+              { value: '', label: 'Select a class' },
+              ...classes.map((c) => ({
+                value: c._id,
+                label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+              })),
+            ]}
+            className="w-64"
           />
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-text-primary">From</label>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
+              style={{ height: '40px' }}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-text-primary">To</label>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
+              style={{ height: '40px' }}
+            />
+          </div>
+          <Button onClick={loadReport} disabled={loading}>
+            {loading ? 'Loading...' : 'Generate Report'}
+          </Button>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-1">To</label>
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
-          />
-        </div>
-        <Button onClick={loadReport} disabled={loading}>
-          {loading ? 'Loading...' : 'Generate Report'}
-        </Button>
-      </div>
+      </Card>
 
       {error && (
         <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
@@ -219,7 +269,7 @@ export default function AttendanceReportPage() {
         columns={columns}
         data={report}
         loading={loading}
-        emptyMessage="No data for the selected criteria."
+        emptyMessage="Select filters and generate a report."
       />
     </div>
   );
