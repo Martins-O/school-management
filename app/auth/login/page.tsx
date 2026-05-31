@@ -3,7 +3,7 @@
 import { useState, FormEvent } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Card } from '@/components/ui/Card';
+import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 
@@ -40,45 +40,47 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md page-enter">
-        <Card className="text-center">
-          <div className="mb-6">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-white text-xl font-bold mb-3">
-              E
+    <AuthSplitLayout>
+      <div className="w-full max-w-md mx-auto">
+        <h1 className="font-display text-2xl text-text-primary mb-1">Sign in</h1>
+        <p className="text-sm text-text-muted mb-8">Sign in to your school account</p>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {error && (
+            <div className="rounded-md bg-danger-light p-3 text-sm text-danger">
+              {error}
             </div>
-            <h1 className="font-display text-2xl text-text-primary">EduCore</h1>
-            <p className="mt-1 text-sm text-text-muted">Sign in to your school account</p>
+          )}
+
+          <Input
+            label="Email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@school.com"
+          />
+
+          <Input
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <div className="text-right">
+            <button
+              type="button"
+              className="text-xs text-text-muted hover:text-primary transition-colors"
+            >
+              Forgot password?
+            </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div className="rounded-md bg-danger-light p-3 text-sm text-danger">
-                {error}
-              </div>
-            )}
-
-            <Input
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@school.com"
-            />
-
-            <Input
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-
-            <Button type="submit" loading={loading} className="w-full">
-              Sign in
-            </Button>
-          </form>
-        </Card>
+          <Button type="submit" loading={loading} className="w-full">
+            Sign In
+          </Button>
+        </form>
       </div>
-    </div>
+    </AuthSplitLayout>
   );
 }
