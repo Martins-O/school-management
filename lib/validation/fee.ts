@@ -15,8 +15,10 @@ export const feeQuerySchema = z.object({
 export const generateFeesSchema = z.object({
   classId: z.string().regex(objectIdRegex).optional(),
   all: z.boolean().optional().default(false),
+  feeStructureIds: z.array(z.string().regex(objectIdRegex)).optional(),
   term: z.string().min(1, 'Term is required'),
   academicYear: z.string().min(1, 'Academic year is required'),
+  dueDate: z.string().optional(),
 });
 
 export const paymentSchema = z.object({

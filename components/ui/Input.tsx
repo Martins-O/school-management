@@ -11,6 +11,9 @@ interface InputProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   disabled?: boolean;
   className?: string;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
 }
 
 export function Input({
@@ -22,6 +25,9 @@ export function Input({
   onChange,
   disabled = false,
   className = '',
+  min,
+  max,
+  step,
 }: InputProps) {
   const id = useId();
 
@@ -39,6 +45,9 @@ export function Input({
         onChange={onChange}
         placeholder={placeholder}
         disabled={disabled}
+        min={min}
+        max={max}
+        step={step}
         className={`block w-full rounded-md border px-3 py-2 text-sm text-text-primary placeholder-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted ${
           error ? 'border-danger' : 'border-border'
         }`}

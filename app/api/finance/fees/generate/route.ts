@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const parsed = generateFeesSchema.safeParse(body);
     if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
 
-    const { classId, term, academicYear } = parsed.data;
+    const { classId, term, academicYear, feeStructureIds, dueDate } = parsed.data;
 
     await connectDB();
 
@@ -43,6 +43,11 @@ export async function POST(request: NextRequest) {
       term,
       academicYear,
     };
+    if (feeStructureIds && feeStructureIds.length > 0) {
+      structureFilter._id = {
+        $in: feeStructureIds.map((id: string) => new mongoose.Types.ObjectId(id)),
+      };
+    }
 
     const structures = await FeeStructure.find(structureFilter).lean();
     if (structures.length === 0) {
@@ -101,7 +106,7 @@ export async function POST(request: NextRequest) {
           description: structure.name,
           amount: structure.amount,
           currency: structure.currency,
-          dueDate: new Date(),
+          dueDate: dueDate ? new Date(dueDate) : new Date(),
           status: 'UNPAID',
           payments: [],
           term,

@@ -1,8 +1,14 @@
 'use client';
 
 import { useState, useEffect, FormEvent } from 'react';
+import { useSession } from 'next-auth/react';
+import { Plus, X, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Table } from '@/components/ui/Table';
+import { Badge } from '@/components/ui/Badge';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface FeeStructure {
   _id: string;
@@ -22,13 +28,16 @@ interface ClassOption {
 }
 
 export default function FeeStructuresPage() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'ADMIN';
+
   const [structures, setStructures] = useState<FeeStructure[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [showCreate, setShowCreate] = useState(false);
 
+  const [showSlideIn, setShowSlideIn] = useState(false);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [applicableTo, setApplicableTo] = useState<'ALL' | 'CLASS' | 'STUDENT'>('ALL');
@@ -57,12 +66,13 @@ export default function FeeStructuresPage() {
   }
 
   useEffect(() => {
+    if (!isAdmin) { setLoading(false); return; }
     fetchStructures();
     fetch('/api/classes?limit=100')
       .then((r) => r.json())
       .then((j) => { if (j.success) setClasses(j.data.classes); })
       .catch(() => {});
-  }, []);
+  }, [isAdmin]);
 
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
@@ -85,7 +95,9 @@ export default function FeeStructuresPage() {
       const json = await res.json();
       if (!json.success) { setError(json.error || 'Failed to create'); return; }
       setSuccess('Fee structure created');
-      setName(''); setAmount(''); setApplicableTo('ALL'); setClassId(''); setShowCreate(false);
+      setName(''); setAmount(''); setApplicableTo('ALL'); setClassId('');
+      setTerm('Term 1'); setAcademicYear('2025/2026');
+      setShowSlideIn(false);
       fetchStructures();
     } catch { setError('An error occurred'); }
     finally { setCreating(false); }
@@ -120,6 +132,16 @@ export default function FeeStructuresPage() {
     finally { setSaving(false); }
   }
 
+  if (!isAdmin) {
+    return (
+      <EmptyState
+        icon={ShieldAlert}
+        title="Access Restricted"
+        description="Finance management is available to administrators only."
+      />
+    );
+  }
+
   const columns = [
     {
       key: 'name',
@@ -138,13 +160,26 @@ export default function FeeStructuresPage() {
     {
       key: 'appliesTo',
       header: 'Applies To',
-      render: (s: FeeStructure) => <span className="text-text-secondary">{s.applicableTo}</span>,
+      render: (s: FeeStructure) => (
+        <span className="text-text-secondary">
+          {s.applicableTo === 'ALL' ? 'All Students' : s.applicableTo === 'CLASS' ? 'By Class' : 'Specific Student'}
+        </span>
+      ),
     },
     {
       key: 'term',
       header: 'Term',
       render: (s: FeeStructure) => (
         <span className="text-text-secondary">{s.term} {s.academicYear}</span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (s: FeeStructure) => (
+        <Badge variant={s.isActive ? 'success' : 'neutral'}>
+          {s.isActive ? 'Active' : 'Inactive'}
+        </Badge>
       ),
     },
     {
@@ -163,12 +198,14 @@ export default function FeeStructuresPage() {
           >
             Edit
           </button>
-          <button
-            onClick={() => handleDeactivate(s._id)}
-            className="text-danger hover:text-danger text-sm font-medium"
-          >
-            Deactivate
-          </button>
+          {s.isActive && (
+            <button
+              onClick={() => handleDeactivate(s._id)}
+              className="text-danger hover:text-danger text-sm font-medium"
+            >
+              Deactivate
+            </button>
+          )}
         </>
       ),
     },
@@ -177,60 +214,14 @@ export default function FeeStructuresPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Fee Structures</h1>
-        <Button
-          variant="primary"
-          onClick={() => setShowCreate(!showCreate)}
-        >
-          {showCreate ? 'Cancel' : 'Add Fee Structure'}
+        <h1 className="font-heading text-2xl font-bold text-text-primary">Fee Structures</h1>
+        <Button variant="primary" onClick={() => setShowSlideIn(true)}>
+          <Plus className="h-4 w-4" /> Add Fee Structure
         </Button>
       </div>
 
       {error && <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>}
       {success && <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">{success}</div>}
-
-      {showCreate && (
-        <form onSubmit={handleCreate} className="mb-6 rounded-lg border border-border bg-background p-4 max-w-lg">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Name</label>
-              <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className="block w-full rounded-md border border-border px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Amount</label>
-              <input type="number" step="0.01" min="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} className="block w-full rounded-md border border-border px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Applies To</label>
-              <select value={applicableTo} onChange={(e) => setApplicableTo(e.target.value as 'ALL' | 'CLASS' | 'STUDENT')} className="block w-full rounded-md border border-border px-3 py-2 text-sm">
-                <option value="ALL">All Students</option>
-                <option value="CLASS">Specific Class</option>
-                <option value="STUDENT">Specific Student</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Class (if applicable)</label>
-              <select value={classId} onChange={(e) => setClassId(e.target.value)} disabled={applicableTo !== 'CLASS'} className="block w-full rounded-md border border-border px-3 py-2 text-sm">
-                <option value="">Select class</option>
-                {classes.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Term</label>
-              <input type="text" required value={term} onChange={(e) => setTerm(e.target.value)} className="block w-full rounded-md border border-border px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Academic Year</label>
-              <input type="text" required value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} className="block w-full rounded-md border border-border px-3 py-2 text-sm" />
-            </div>
-            <div className="col-span-2 flex justify-end">
-              <Button type="submit" loading={creating}>
-                {creating ? 'Creating...' : 'Create'}
-              </Button>
-            </div>
-          </div>
-        </form>
-      )}
 
       <Table
         columns={columns}
@@ -239,22 +230,100 @@ export default function FeeStructuresPage() {
         emptyMessage="No fee structures defined."
       />
 
+      {/* Slide-in create panel */}
+      {showSlideIn && (
+        <div className="fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/30" onClick={() => setShowSlideIn(false)} />
+          <div className="absolute right-0 top-0 h-full w-[480px] max-w-full bg-surface shadow-xl translate-x-0 transition-transform">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+              <h2 className="text-lg font-semibold text-text-primary">Create Fee Structure</h2>
+              <button onClick={() => setShowSlideIn(false)} className="text-text-muted hover:text-text-primary">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleCreate} className="p-6 space-y-5 overflow-y-auto" style={{ height: 'calc(100% - 65px)' }}>
+              <Input
+                label="Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Tuition Fee"
+              />
+              <Input
+                label="Amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0.00"
+              />
+              <Select
+                label="Applicable To"
+                value={applicableTo}
+                onChange={(e) => setApplicableTo(e.target.value as 'ALL' | 'CLASS' | 'STUDENT')}
+                options={[
+                  { value: 'ALL', label: 'All Students' },
+                  { value: 'CLASS', label: 'By Class' },
+                  { value: 'STUDENT', label: 'Specific Student' },
+                ]}
+              />
+              {applicableTo === 'CLASS' && (
+                <Select
+                  label="Class"
+                  value={classId}
+                  onChange={(e) => setClassId(e.target.value)}
+                  options={[
+                    { value: '', label: 'Select class' },
+                    ...classes.map((c) => ({ value: c._id, label: c.name })),
+                  ]}
+                />
+              )}
+              <Input
+                label="Term"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Term 1"
+              />
+              <Input
+                label="Academic Year"
+                value={academicYear}
+                onChange={(e) => setAcademicYear(e.target.value)}
+                placeholder="2025/2026"
+              />
+              <div className="pt-4">
+                <Button type="submit" loading={creating} className="w-full">
+                  {creating ? 'Creating...' : 'Create Fee Structure'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit modal */}
       {editingId && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
           <div className="bg-surface rounded-lg p-6 max-w-sm w-full mx-4">
             <h3 className="text-lg font-semibold mb-4">Edit Fee Structure</h3>
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-text-secondary mb-1">Name</label>
-                <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="block w-full rounded-md border border-border px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-text-secondary mb-1">Amount</label>
-                <input type="number" step="0.01" min="0.01" value={editAmount} onChange={(e) => setEditAmount(e.target.value)} className="block w-full rounded-md border border-border px-3 py-2 text-sm" />
-              </div>
-              <div className="flex gap-3 justify-end">
+              <Input
+                label="Name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+              <Input
+                label="Amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={editAmount}
+                onChange={(e) => setEditAmount(e.target.value)}
+              />
+              <div className="flex gap-3 justify-end pt-2">
                 <Button variant="secondary" onClick={() => setEditingId(null)}>Cancel</Button>
-                <Button onClick={() => handleEdit(editingId)} loading={saving}>{saving ? 'Saving...' : 'Save'}</Button>
+                <Button onClick={() => handleEdit(editingId)} loading={saving}>
+                  {saving ? 'Saving...' : 'Save'}
+                </Button>
               </div>
             </div>
           </div>

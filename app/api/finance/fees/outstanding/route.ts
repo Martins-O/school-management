@@ -65,6 +65,16 @@ export async function GET(request: NextRequest) {
           studentLastName: { $first: '$student.lastName' },
           studentLevel: { $first: '$student.level' },
           studentClassId: { $first: '$student.classId' },
+          totalInvoiced: { $sum: '$amount' },
+          totalPaid: {
+            $sum: {
+              $reduce: {
+                input: '$payments',
+                initialValue: 0,
+                in: { $add: ['$$value', '$$this.amount'] },
+              },
+            },
+          },
           totalOwed: { $sum: { $subtract: ['$amount', { $reduce: { input: '$payments', initialValue: 0, in: { $add: ['$$value', '$$this.amount'] } } }] } },
           feeCount: { $sum: 1 },
           unpaidCount: { $sum: { $cond: [{ $ne: ['$status', 'PAID'] }, 1, 0] } },
@@ -108,7 +118,10 @@ export async function GET(request: NextRequest) {
       level: r.studentLevel,
       classId: r.studentClassId,
       className: classMap.get((r.studentClassId as string)?.toString() ?? '') ?? '',
+      totalInvoiced: r.totalInvoiced ?? 0,
+      totalPaid: r.totalPaid ?? 0,
       totalOwed: r.totalOwed,
+      balance: r.totalOwed as number,
       feeCount: r.feeCount,
       unpaidCount: r.unpaidCount,
     }));
