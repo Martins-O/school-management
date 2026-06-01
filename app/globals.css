@@ -86,6 +86,14 @@ body {
   .modal-enter {
     animation: modal-enter 180ms ease-out;
   }
+
+  .toast-enter {
+    animation: slide-in-right 250ms ease-out;
+  }
+
+  .toast-exit {
+    animation: fade-out 200ms ease-in forwards;
+  }
 }
 
 @keyframes shimmer {
@@ -112,6 +120,26 @@ body {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 

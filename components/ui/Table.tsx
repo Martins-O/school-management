@@ -1,10 +1,26 @@
 'use client';
 
+import type { LucideIcon } from 'lucide-react';
+import { EmptyState } from './EmptyState';
+import { Pagination } from './Pagination';
+import type { PaginationProps } from './Pagination';
+
+interface EmptyStateConfig {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+}
+
 interface Column<T> {
   key: string;
   header: string;
   render: (item: T) => React.ReactNode;
   className?: string;
+  width?: string;
 }
 
 interface TableProps<T> {
@@ -13,6 +29,11 @@ interface TableProps<T> {
   onRowClick?: (item: T) => void;
   loading?: boolean;
   emptyMessage?: string;
+  emptyState?: EmptyStateConfig;
+  page?: PaginationProps['page'];
+  pageSize?: PaginationProps['pageSize'];
+  total?: PaginationProps['total'];
+  onPageChange?: PaginationProps['onChange'];
 }
 
 function SkeletonRow({ columns }: { columns: number }) {
@@ -33,6 +54,11 @@ export function Table<T>({
   onRowClick,
   loading = false,
   emptyMessage = 'No data found.',
+  emptyState,
+  page,
+  pageSize,
+  total,
+  onPageChange,
 }: TableProps<T>) {
   return (
     <div className="overflow-hidden rounded-lg border border-border">
@@ -43,6 +69,7 @@ export function Table<T>({
               <th
                 key={col.key}
                 className={`px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider ${col.className ?? ''}`}
+                style={col.width ? { width: col.width } : undefined}
               >
                 {col.header}
               </th>
@@ -54,6 +81,17 @@ export function Table<T>({
             Array.from({ length: 5 }).map((_, i) => (
               <SkeletonRow key={i} columns={columns.length} />
             ))
+          ) : data.length === 0 && emptyState ? (
+            <tr>
+              <td colSpan={columns.length} className="px-6 py-8">
+                <EmptyState
+                  icon={emptyState.icon}
+                  title={emptyState.title}
+                  description={emptyState.description}
+                  action={emptyState.action}
+                />
+              </td>
+            </tr>
           ) : data.length === 0 ? (
             <tr>
               <td
@@ -74,6 +112,7 @@ export function Table<T>({
                   <td
                     key={col.key}
                     className={`px-6 py-3 text-sm text-text-primary whitespace-nowrap ${col.className ?? ''}`}
+                    style={col.width ? { width: col.width } : undefined}
                   >
                     {col.render(item)}
                   </td>
@@ -83,6 +122,9 @@ export function Table<T>({
           )}
         </tbody>
       </table>
+      {page !== undefined && pageSize !== undefined && total !== undefined && onPageChange && (
+        <Pagination page={page} pageSize={pageSize} total={total} onChange={onPageChange} />
+      )}
     </div>
   );
 }

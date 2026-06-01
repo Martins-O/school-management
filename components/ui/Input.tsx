@@ -1,10 +1,13 @@
 'use client';
 
 import { useId } from 'react';
+import { Search } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 interface InputProps {
   label?: string;
   error?: string;
+  helperText?: string;
   type?: string;
   placeholder?: string;
   value: string;
@@ -14,11 +17,14 @@ interface InputProps {
   min?: number | string;
   max?: number | string;
   step?: number | string;
+  iconLeft?: LucideIcon;
+  variant?: 'default' | 'search';
 }
 
 export function Input({
   label,
   error,
+  helperText,
   type = 'text',
   placeholder,
   value,
@@ -28,8 +34,12 @@ export function Input({
   min,
   max,
   step,
+  iconLeft: IconLeft,
+  variant = 'default',
 }: InputProps) {
   const id = useId();
+  const isSearch = variant === 'search';
+  const LeftIcon = IconLeft || (isSearch ? Search : undefined);
 
   return (
     <div className={className}>
@@ -38,21 +48,33 @@ export function Input({
           {label}
         </label>
       )}
-      <input
-        id={id}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        disabled={disabled}
-        min={min}
-        max={max}
-        step={step}
-        className={`block w-full rounded-md border px-3 py-2 text-sm text-text-primary placeholder-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted ${
-          error ? 'border-danger' : 'border-border'
-        }`}
-        style={{ height: '40px' }}
-      />
+      <div className="relative">
+        {LeftIcon && (
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+            <LeftIcon className="h-4 w-4 text-text-muted" />
+          </div>
+        )}
+        <input
+          id={id}
+          type={type}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          disabled={disabled}
+          min={min}
+          max={max}
+          step={step}
+          className={`block w-full rounded-md border px-3 py-2 text-sm text-text-primary placeholder-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted ${
+            LeftIcon ? 'pl-10' : ''
+          } ${
+            error ? 'border-danger' : 'border-border'
+          }`}
+          style={{ height: '40px' }}
+        />
+      </div>
+      {helperText && !error && (
+        <p className="mt-1 text-xs text-text-muted">{helperText}</p>
+      )}
       {error && (
         <p className="mt-1 text-xs text-danger">{error}</p>
       )}

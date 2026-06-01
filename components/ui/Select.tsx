@@ -15,6 +15,8 @@ interface SelectProps {
   options: Option[];
   disabled?: boolean;
   className?: string;
+  placeholder?: boolean;
+  placeholderText?: string;
 }
 
 export function Select({
@@ -25,6 +27,8 @@ export function Select({
   options,
   disabled = false,
   className = '',
+  placeholder = false,
+  placeholderText = 'Select...',
 }: SelectProps) {
   const id = useId();
 
@@ -45,6 +49,11 @@ export function Select({
         }`}
         style={{ height: '40px' }}
       >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholderText}
+          </option>
+        )}
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}
