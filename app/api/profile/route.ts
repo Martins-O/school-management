@@ -1,0 +1,119 @@
+import { NextRequest } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
+import connectDB from '@/lib/db/connect';
+import User from '@/lib/models/User';
+import bcrypt from 'bcryptjs';
+import { z } from 'zod';
+import {
+  apiSuccess,
+  apiBadRequest,
+  apiUnauthorized,
+  apiServerError,
+} from '@/lib/api/response';
+
+const updateProfileSchema = z.object({
+  firstName: z.string().min(1, 'First name is required').max(100),
+  lastName: z.string().min(1, 'Last name is required').max(100),
+  email: z.string().email('Invalid email address'),
+  currentPassword: z.string().optional(),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters').optional(),
+});
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+
+    const schoolId = session.user.schoolId;
+    const userId = session.user.id;
+
+    await connectDB();
+
+    // Query MUST include schoolId for tenant isolation
+    const user = await User.findOne({ _id: userId, schoolId })
+      .select('-passwordHash')
+      .populate('assignedClassIds', 'name level')
+      .populate('assignedSubjectIds', 'name code')
+      .lean();
+
+    if (!user) return apiBadRequest('User not found');
+
+    return apiSuccess({ user });
+  } catch (error) {
+    console.error('GET /api/profile error:', error);
+    return apiServerError();
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+
+    const schoolId = session.user.schoolId;
+    const userId = session.user.id;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return apiBadRequest('Invalid JSON body');
+    }
+
+    const parsed = updateProfileSchema.safeParse(body);
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0];
+      return apiBadRequest(firstError.message);
+    }
+
+    const { firstName, lastName, email, currentPassword, newPassword } = parsed.data;
+
+    await connectDB();
+
+    // Email check within same school
+    const existingEmailUser = await User.findOne({
+      _id: { $ne: userId },
+      schoolId,
+      email,
+    }).lean();
+
+    if (existingEmailUser) {
+      return apiBadRequest('A user with this email already exists in your school');
+    }
+
+    // Retrieve full user document, including password hash for verification
+    const user = await User.findOne({ _id: userId, schoolId });
+    if (!user) return apiBadRequest('User not found');
+
+    // Update basic fields
+    user.firstName = firstName;
+    user.lastName = lastName;
+    user.email = email;
+
+    // Handle password change if requested
+    if (currentPassword || newPassword) {
+      if (!currentPassword || !newPassword) {
+        return apiBadRequest('Both current and new password are required to change your password');
+      }
+
+      const isValidPassword = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!isValidPassword) {
+        return apiBadRequest('Incorrect current password');
+      }
+
+      const SALT_ROUNDS = 12;
+      user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    }
+
+    await user.save();
+
+    // Convert to object and omit passwordHash using destructuring
+    const { passwordHash, ...updatedUser } = user.toObject();
+
+    return apiSuccess({ user: updatedUser });
+  } catch (error) {
+    console.error('PATCH /api/profile error:', error);
+    return apiServerError();
+  }
+}
