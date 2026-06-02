@@ -9,10 +9,13 @@ const querySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
+  const token = request.headers.get('x-internal-token');
+  if (token !== process.env.INTERNAL_API_TOKEN) {
+    return apiForbidden('Unauthorized');
+  }
+
   const { searchParams } = request.nextUrl;
-  const parsed = querySchema.safeParse({
-    slug: searchParams.get('slug'),
-  });
+  const parsed = querySchema.safeParse({ slug: searchParams.get('slug') });
 
   if (!parsed.success) {
     return apiNotFound('Unknown tenant');
@@ -20,18 +23,11 @@ export async function GET(request: NextRequest) {
 
   try {
     await connectDB();
+    const school = await School.findOne({ slug: parsed.data.slug })
+      .select('_id isActive');
 
-    const school = await School.findOne({
-      slug: parsed.data.slug,
-    }).select('_id isActive');
-
-    if (!school) {
-      return apiNotFound('Unknown tenant');
-    }
-
-    if (!school.isActive) {
-      return apiForbidden('This school has been deactivated');
-    }
+    if (!school) return apiNotFound('Unknown tenant');
+    if (!school.isActive) return apiForbidden('This school has been deactivated');
 
     return NextResponse.json({ schoolId: school._id.toString() });
   } catch (error) {

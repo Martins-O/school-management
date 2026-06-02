@@ -1,10 +1,10 @@
-import { NextRequest } from 'next/server';
+
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
 import School from '@/lib/models/School';
-import mongoose from 'mongoose';
+
 import {
   apiSuccess,
   apiUnauthorized,
@@ -12,7 +12,7 @@ import {
   apiServerError,
 } from '@/lib/api/response';
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();

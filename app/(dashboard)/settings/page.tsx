@@ -166,7 +166,7 @@ export default function SettingsPage() {
 
   function handleModeSwitch() {
     const newMode = gradingForm.mode === 'PERCENTAGE' ? 'LETTER' : 'PERCENTAGE';
-    setGradingForm((prev) => ({
+    setGradingForm(() => ({
       mode: newMode,
       boundaries: newMode === 'LETTER'
         ? (school?.gradingConfig.boundaries || []).map((b) => ({ label: b.label, min: String(b.min), max: String(b.max) }))

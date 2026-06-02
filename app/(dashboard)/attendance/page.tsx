@@ -70,7 +70,6 @@ export default function AttendanceLandingPage() {
 
   const classSummary = useMemo(() => {
     const map = new Map<string, { present: number; absent: number; late: number; excused: number }>();
-    const classMap = new Map(classes.map((c) => [c._id, c]));
 
     records.forEach((r) => {
       const key = r.classId;

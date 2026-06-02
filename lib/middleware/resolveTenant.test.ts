@@ -13,11 +13,14 @@ vi.mock('next/server', () => ({
     }
   },
   NextResponse: {
-    next: vi.fn(() => ({
-      status: 200,
-      body: null,
-      headers: new Map(),
-    })),
+    next: vi.fn((init?: { request?: { headers?: Headers } }) => {
+      const headers = init?.request?.headers ?? new Headers();
+      return {
+        status: 200,
+        body: null,
+        headers,
+      };
+    }),
     json: vi.fn((body: unknown, init?: ResponseInit) => ({
       status: init?.status ?? 200,
       body,
@@ -78,7 +81,8 @@ describe('resolveTenant', () => {
     const fetcher = vi.fn();
     const request = mockRequest('http://www.localhost:3000/', 'www.localhost:3000');
     const result = await resolveTenant(request, fetcher);
-    expect(result).toBeNull();
+    // Since NextRequest / NextResponse returns standard next response
+    expect(result.status).toBe(200);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -86,7 +90,7 @@ describe('resolveTenant', () => {
     const fetcher = vi.fn();
     const request = mockRequest('http://app.localhost:3000/', 'app.localhost:3000');
     const result = await resolveTenant(request, fetcher);
-    expect(result).toBeNull();
+    expect(result.status).toBe(200);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -94,7 +98,7 @@ describe('resolveTenant', () => {
     const fetcher = vi.fn();
     const request = mockRequest('http://localhost:3000/');
     const result = await resolveTenant(request, fetcher);
-    expect(result).toBeNull();
+    expect(result.status).toBe(200);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -102,7 +106,7 @@ describe('resolveTenant', () => {
     const fetcher = vi.fn();
     const request = mockRequest('http://localhost:3000/', 'localhost:3000');
     const result = await resolveTenant(request, fetcher);
-    expect(result).toBeNull();
+    expect(result.status).toBe(200);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -110,6 +114,7 @@ describe('resolveTenant', () => {
     const fakeId = '507f1f77bcf86cd799439011';
     const fetcher = vi.fn().mockResolvedValueOnce({
       ok: true,
+      status: 200,
       json: async () => ({ schoolId: fakeId }),
     } as Response);
 

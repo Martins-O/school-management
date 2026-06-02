@@ -28,23 +28,6 @@ interface StudentItem {
   level: string;
 }
 
-interface GradeEntry {
-  subjectName: string;
-  subjectCode: string;
-  score: number;
-  maxScore: number;
-  percentage: number;
-  letterGrade: string;
-}
-
-interface AttendanceSummary {
-  present: number;
-  absent: number;
-  late: number;
-  excused: number;
-  total: number;
-}
-
 export default function ReportCardsPage() {
   const { data: session } = useSession();
   const router = useRouter();
