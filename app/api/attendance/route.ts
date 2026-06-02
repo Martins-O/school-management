@@ -22,13 +22,13 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = attendanceQuerySchema.safeParse({
-      classId: searchParams.get('classId'),
-      studentId: searchParams.get('studentId'),
-      dateFrom: searchParams.get('dateFrom'),
-      dateTo: searchParams.get('dateTo'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
-      report: searchParams.get('report'),
+      classId: searchParams.get('classId') || undefined,
+      studentId: searchParams.get('studentId') || undefined,
+      dateFrom: searchParams.get('dateFrom') || undefined,
+      dateTo: searchParams.get('dateTo') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
+      report: searchParams.get('report') || undefined,
     });
 
     if (!parsed.success) {

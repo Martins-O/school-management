@@ -23,12 +23,12 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = studentQuerySchema.safeParse({
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
-      search: searchParams.get('search'),
-      classId: searchParams.get('classId'),
-      level: searchParams.get('level'),
-      status: searchParams.get('status'),
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
+      search: searchParams.get('search') || undefined,
+      classId: searchParams.get('classId') || undefined,
+      level: searchParams.get('level') || undefined,
+      status: searchParams.get('status') || undefined,
     });
 
     if (!parsed.success) {

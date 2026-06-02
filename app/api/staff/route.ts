@@ -25,11 +25,11 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = staffQuerySchema.safeParse({
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
-      search: searchParams.get('search'),
-      role: searchParams.get('role'),
-      isActive: searchParams.get('isActive'),
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
+      search: searchParams.get('search') || undefined,
+      role: searchParams.get('role') || undefined,
+      isActive: searchParams.get('isActive') || undefined,
     });
 
     if (!parsed.success) {

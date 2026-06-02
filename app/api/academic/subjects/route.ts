@@ -22,9 +22,9 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = subjectQuerySchema.safeParse({
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
-      level: searchParams.get('level'),
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
+      level: searchParams.get('level') || undefined,
     });
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');

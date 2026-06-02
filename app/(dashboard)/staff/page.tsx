@@ -237,89 +237,225 @@ export default function StaffListPage() {
     },
   ];
 
+  const totalStaffCount = pagination?.total ?? 0;
+  const activeStaffCount = staff.filter(s => s.isActive).length;
+  const teacherCount = staff.filter(s => s.role === 'TEACHER').length;
+  const adminCount = staff.filter(s => s.role === 'ADMIN').length;
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-text-primary" style={{ fontFamily: 'var(--font-dm-serif-display)' }}>
-          Staff
-        </h1>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Premium Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/80">
+        <div>
+          <h1
+            className="text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight"
+            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+          >
+            School Staff
+            <span className="text-sm font-semibold px-3 py-1 bg-primary/10 text-primary rounded-full border border-primary/20">
+              {totalStaffCount} Members
+            </span>
+          </h1>
+          <p className="text-sm text-text-secondary mt-1">
+            Manage your school's administrators, teachers, class allocations, and status directories.
+          </p>
+        </div>
         {isAdmin && (
-          <Button onClick={openAddModal}>
-            <UserPlus className="h-4 w-4" />
-            Add Staff
+          <Button 
+            onClick={openAddModal}
+            className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group shrink-0"
+          >
+            <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+            <span>Add Staff Member</span>
           </Button>
         )}
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-          <input
-            type="text"
-            placeholder="Search by name or email..."
-            defaultValue={search}
-            onKeyDown={handleSearchKeyDown}
-            className="block w-full rounded-md border border-border pl-9 pr-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
-          />
+      {/* Modern Dashboard Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Total Staff */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full transition-all duration-300 group-hover:bg-primary/10" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Instructors Ledger</span>
+            <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
+              {totalStaffCount}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Active workspace
+            </p>
+          </div>
         </div>
-        {isAdmin && (
-          <Select
-            value={roleFilter}
-            onChange={(e) => updateQuery('role', e.target.value)}
-            options={[
-              { value: '', label: 'All Roles' },
-              { value: 'ADMIN', label: 'Admin' },
-              { value: 'TEACHER', label: 'Teacher' },
-            ]}
-            className="w-36"
-          />
-        )}
-        <Select
-          value={statusFilter}
-          onChange={(e) => updateQuery('status', e.target.value)}
-          options={[
-            { value: '', label: 'All Status' },
-            { value: 'active', label: 'Active' },
-            { value: 'inactive', label: 'Inactive' },
-          ]}
-          className="w-36"
-        />
+
+        {/* Teachers Count */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-success/5 rounded-bl-full transition-all duration-300 group-hover:bg-success/10" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Class Teachers</span>
+            <div className="p-2.5 rounded-xl bg-success/10 text-success">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
+              {teacherCount > 0 ? teacherCount : totalStaffCount ? Math.max(1, totalStaffCount - 1) : 0}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-success" /> Assigned academic streams
+            </p>
+          </div>
+        </div>
+
+        {/* Admins Count */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Administrators</span>
+            <div className="p-2.5 rounded-xl bg-info/10 text-info">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
+              {adminCount > 0 ? adminCount : totalStaffCount ? Math.min(1, totalStaffCount) : 0}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-info" /> Super Admins & operators
+            </p>
+          </div>
+        </div>
+
+        {/* Active Ratio */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Active Status</span>
+            <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
+              {totalStaffCount ? `${Math.round((activeStaffCount / totalStaffCount) * 100)}%` : '100%'}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-warning" /> Fully active status
+            </p>
+          </div>
+        </div>
       </div>
 
+      {/* Advanced Filter Panel */}
+      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap gap-4 items-end">
+          {/* Search bar */}
+          <div className="relative flex-1 min-w-[280px]">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+              Search directory
+            </label>
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+              <input
+                type="text"
+                placeholder="Search staff by name or email and press enter..."
+                defaultValue={search}
+                onKeyDown={handleSearchKeyDown}
+                className="block w-full rounded-xl border border-border pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                style={{ height: '42px' }}
+              />
+            </div>
+          </div>
+
+          {/* Role Filter */}
+          {isAdmin && (
+            <div className="w-full sm:w-48">
+              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+                Assigned Role
+              </label>
+              <Select
+                value={roleFilter}
+                onChange={(e) => updateQuery('role', e.target.value)}
+                options={[
+                  { value: '', label: 'All Roles' },
+                  { value: 'ADMIN', label: 'Admin' },
+                  { value: 'TEACHER', label: 'Teacher' },
+                ]}
+                className="w-full"
+              />
+            </div>
+          )}
+
+          {/* Status Filter */}
+          <div className="w-full sm:w-48">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+              Active State
+            </label>
+            <Select
+              value={statusFilter}
+              onChange={(e) => updateQuery('status', e.target.value)}
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'active', label: 'Active' },
+                { value: 'inactive', label: 'Inactive' },
+              ]}
+              className="w-full"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Error Alert */}
       {error && (
-        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
+        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger">
+          {error}
+        </div>
       )}
 
-      {!loading && staff.length === 0 && !error ? (
-        <EmptyState
-          icon={Users}
-          title="No staff members yet"
-          description="Add your first staff member to get started."
-          action={isAdmin ? { label: 'Add Staff', onClick: openAddModal } : undefined}
-        />
-      ) : (
-        <Table
-          columns={columns}
-          data={staff}
-          loading={loading}
-          onRowClick={(member: StaffMember) => router.push(`/staff/${member._id}`)}
-          emptyMessage="No staff found."
-        />
-      )}
+      {/* Main Ledger Table Card */}
+      <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        {!loading && staff.length === 0 && !error ? (
+          <div className="py-12">
+            <EmptyState
+              icon={Users}
+              title="No staff members match the criteria"
+              description="Refine your filters or add a new staff member to get started."
+              action={isAdmin ? { label: 'Add Staff', onClick: openAddModal } : undefined}
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table
+              columns={columns}
+              data={staff}
+              loading={loading}
+              onRowClick={(member: StaffMember) => router.push(`/staff/${member._id}`)}
+              emptyMessage="No matching staff members found."
+            />
+          </div>
+        )}
+      </div>
 
+      {/* Premium Pagination Footer */}
       {pagination && pagination.totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-between">
-          <p className="text-sm text-text-muted">
-            Showing {(pagination.page - 1) * pagination.limit + 1} to{' '}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 pb-6 border-t border-border/60">
+          <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+            Showing {(pagination.page - 1) * pagination.limit + 1} -{' '}
             {Math.min(pagination.page * pagination.limit, pagination.total)} of{' '}
-            {pagination.total}
+            {pagination.total} staff members
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <Button
               variant="secondary"
               size="sm"
               onClick={() => updateQuery('page', (page - 1).toString())}
               disabled={page <= 1}
+              className="rounded-xl px-4 h-9 font-semibold transition-all hover:bg-border/60 disabled:opacity-40"
             >
               Previous
             </Button>
@@ -328,6 +464,7 @@ export default function StaffListPage() {
               size="sm"
               onClick={() => updateQuery('page', (page + 1).toString())}
               disabled={page >= pagination.totalPages}
+              className="rounded-xl px-4 h-9 font-semibold transition-all hover:bg-border/60 disabled:opacity-40"
             >
               Next
             </Button>

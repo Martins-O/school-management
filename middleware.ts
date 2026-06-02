@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { resolveTenant } from './lib/middleware/resolveTenant'
+import { resolveTenant, parseSubdomain } from './lib/middleware/resolveTenant'
+
+const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin'])
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -11,6 +13,16 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/favicon')
   ) {
     return NextResponse.next()
+  }
+
+  // On school subdomains, redirect root '/' to '/dashboard'
+  // so users don't see the marketing landing page
+  const host = request.headers.get('host') ?? ''
+  const slug = parseSubdomain(host)
+  if (slug && !RESERVED_SUBDOMAINS.has(slug) && pathname === '/') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/dashboard'
+    return NextResponse.redirect(url)
   }
 
   return resolveTenant(request)

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Trash2, X, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
@@ -268,38 +268,56 @@ export default function TimetablePage() {
   }, [entries, classes]);
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-heading text-2xl font-bold text-text-primary">Timetable</h1>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Header */}
+      <div className="pb-6 border-b border-border/80">
+        <h1
+          className="text-3xl font-extrabold text-text-primary tracking-tight"
+          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+        >
+          Class Scheduling Timetable
+        </h1>
+        <p className="text-sm text-text-secondary mt-1">
+          Plan, view, and coordinate weekly subject slots, teacher assignments, and time grids.
+        </p>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
+        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger">
+          {error}
+        </div>
       )}
 
-      <div className="mb-4">
+      {/* Class Selector card */}
+      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between">
         {isAdmin ? (
-          <Select
-            value={selectedClass}
-            onChange={(e) => setSelectedClass(e.target.value)}
-            options={[
-              { value: '', label: 'All Classes' },
-              ...classes.map((c) => ({
-                value: c._id,
-                label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
-              })),
-            ]}
-            className="w-64"
-          />
+          <div className="w-72">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+              Active Class Roster
+            </label>
+            <Select
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
+              options={[
+                { value: '', label: 'Select class stream...' },
+                ...classes.map((c) => ({
+                  value: c._id,
+                  label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+                })),
+              ]}
+              className="w-full"
+            />
+          </div>
         ) : (
-          <div className="flex items-center gap-2 text-sm text-text-secondary">
-            <span>My Classes:</span>
+          <div className="flex items-center gap-3 text-sm text-text-secondary">
+            <span className="font-extrabold uppercase text-xs tracking-wider">My Instructed Classes:</span>
             {teacherClasses.length === 0 ? (
-              <span className="text-text-muted">No timetable entries found.</span>
+              <span className="text-xs text-text-muted italic">No active class entries.</span>
             ) : (
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-2">
                 {teacherClasses.map((c) => (
-                  <span key={c._id} className="rounded-md bg-background px-2 py-1 text-xs font-medium text-text-primary">
+                  <span key={c._id} className="rounded-xl bg-primary/5 text-primary border border-primary/10 px-3 py-1 text-xs font-bold font-sans">
                     {c.name}
                   </span>
                 ))}
@@ -310,102 +328,110 @@ export default function TimetablePage() {
       </div>
 
       {loading ? (
-        <LoadingSkeleton lines={8} />
+        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+          <LoadingSkeleton lines={8} />
+        </div>
       ) : entries.length === 0 ? (
-        <Card>
-          <p className="text-sm text-text-muted text-center py-8">
-            No timetable entries found.
-            {isAdmin && selectedClass && ' Click + on any cell to add an entry.'}
+        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
+          <Clock className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40 animate-pulse" />
+          <p className="text-sm font-bold text-text-secondary">No timetable records configured.</p>
+          <p className="text-xs text-text-muted mt-0.5">
+            {isAdmin && selectedClass 
+              ? 'Add weekly entries by clicking the placeholder slots.' 
+              : 'Select a class above to populate the weekly schedule.'}
           </p>
-        </Card>
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full border-collapse">
-            <thead>
-              <tr>
-                <th className="w-24 px-3 py-2 text-left text-xs font-medium text-text-secondary uppercase tracking-wider border border-border bg-background">
-                  Time
-                </th>
-                {DAY_LABELS.map((label, i) => (
-                  <th
-                    key={i}
-                    className="px-3 py-2 text-center text-xs font-medium text-text-secondary uppercase tracking-wider border border-border bg-background min-w-[140px]"
-                  >
-                    {label}
+        /* Table timetable ledger card */
+        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full border-collapse">
+              <thead>
+                <tr className="bg-background">
+                  <th className="w-28 px-4 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider border-b border-border">
+                    Time Interval
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {timeSlots.map((slot) => (
-                <tr key={`${slot.startTime}-${slot.endTime}`}>
-                  <td className="px-3 py-2 text-xs font-medium text-text-muted border border-border whitespace-nowrap bg-background/50">
-                    {slot.startTime} - {slot.endTime}
-                  </td>
-                  {DAY_INDICES.map((day) => {
-                    const entry = getEntry(day, slot.startTime, slot.endTime);
-                    const color = entry ? getSubjectColor(entry.subjectId._id) : null;
-
-                    return (
-                      <td
-                        key={day}
-                        className="px-2 py-1 border border-border relative group"
-                        style={{ height: '72px', minWidth: '140px' }}
-                      >
-                        {entry ? (
-                          <div
-                            className="flex flex-col gap-0.5 rounded-md px-2 py-1.5 h-full cursor-pointer transition-shadow hover:shadow-sm"
-                            style={{ backgroundColor: color?.bg, borderColor: color?.border || 'transparent', borderWidth: '1px' }}
-                            onClick={() => isAdmin && openEditModal(entry)}
-                          >
-                            <span
-                              className="text-xs font-semibold truncate leading-tight"
-                              style={{ color: color?.text }}
-                            >
-                              {entry.subjectId.name}
-                            </span>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <span
-                                className="inline-flex items-center justify-center rounded-full w-5 h-5 text-[10px] font-bold shrink-0"
-                                style={{ backgroundColor: color?.text, color: '#fff' }}
-                              >
-                                {getInitials(entry.teacherId.firstName, entry.teacherId.lastName)}
-                              </span>
-                              <span className="text-[10px] text-text-muted truncate">
-                                {entry.startTime}
-                              </span>
-                            </div>
-                          </div>
-                        ) : (
-                          isAdmin && selectedClass && (
-                            <button
-                              type="button"
-                              onClick={() => openCreateModal(day, slot.startTime, slot.endTime)}
-                              className="w-full h-full flex items-center justify-center rounded-md border-2 border-dashed border-border text-text-muted opacity-0 group-hover:opacity-100 hover:border-primary hover:text-primary transition-all"
-                            >
-                              <Plus className="h-4 w-4" />
-                            </button>
-                          )
-                        )}
-                      </td>
-                    );
-                  })}
+                  {DAY_LABELS.map((label, i) => (
+                    <th
+                      key={i}
+                      className="px-4 py-3.5 text-center text-xs font-extrabold text-text-secondary uppercase tracking-wider border-b border-border min-w-[150px]"
+                    >
+                      {label}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {timeSlots.map((slot) => (
+                  <tr key={`${slot.startTime}-${slot.endTime}`} className="hover:bg-slate-50/20">
+                    <td className="px-4 py-4 text-xs font-extrabold text-text-muted whitespace-nowrap bg-background/30 font-mono">
+                      {slot.startTime} - {slot.endTime}
+                    </td>
+                    {DAY_INDICES.map((day) => {
+                      const entry = getEntry(day, slot.startTime, slot.endTime);
+                      const color = entry ? getSubjectColor(entry.subjectId._id) : null;
+
+                      return (
+                        <td
+                          key={day}
+                          className="px-2 py-2 border-r border-border/50 relative group transition-colors"
+                          style={{ height: '80px', minWidth: '150px' }}
+                        >
+                          {entry ? (
+                            <div
+                              className="flex flex-col justify-between rounded-xl px-3 py-2 h-full cursor-pointer transition-all duration-300 hover:scale-[1.02] border"
+                              style={{ backgroundColor: color?.bg, borderColor: color?.border || 'transparent' }}
+                              onClick={() => isAdmin && openEditModal(entry)}
+                            >
+                              <span
+                                className="text-xs font-extrabold truncate leading-tight uppercase tracking-wide"
+                                style={{ color: color?.text }}
+                              >
+                                {entry.subjectId.name}
+                              </span>
+                              <div className="flex items-center justify-between gap-1.5 mt-1 pt-1 border-t border-black/5">
+                                <span
+                                  className="inline-flex items-center justify-center rounded-full w-5 h-5 text-[9px] font-black shrink-0 text-white shadow-xs"
+                                  style={{ backgroundColor: color?.text }}
+                                >
+                                  {getInitials(entry.teacherId.firstName, entry.teacherId.lastName)}
+                                </span>
+                                <span className="text-[10px] text-text-secondary font-bold font-mono">
+                                  {entry.startTime}
+                                </span>
+                              </div>
+                            </div>
+                          ) : (
+                            isAdmin && selectedClass && (
+                              <button
+                                type="button"
+                                onClick={() => openCreateModal(day, slot.startTime, slot.endTime)}
+                                className="w-full h-full flex items-center justify-center rounded-xl border border-dashed border-border text-text-muted opacity-0 group-hover:opacity-100 hover:border-primary hover:text-primary transition-all hover:bg-primary/5"
+                              >
+                                <Plus className="h-4 w-4" />
+                              </button>
+                            )
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Modal overlay */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-          <Card className="w-full max-w-lg mx-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-text-primary">
-                {modalMode === 'create' ? 'Add Entry' : 'Edit Entry'}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs">
+          <Card className="w-full max-w-lg mx-4 rounded-3xl shadow-xl border border-border/80 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 border-b border-border/60 mb-5">
+              <h3 className="text-md font-extrabold uppercase tracking-wider text-text-primary">
+                {modalMode === 'create' ? 'Add Scheduling block' : 'Edit Timetable Entry'}
               </h3>
-              <Button variant="ghost" size="sm" onClick={closeModal}>
+              <Button variant="ghost" size="sm" onClick={closeModal} className="h-8 w-8 p-0 rounded-lg">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -413,12 +439,12 @@ export default function TimetablePage() {
             <div className="grid grid-cols-2 gap-4">
               {isAdmin && modalMode === 'create' && (
                 <div className="col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-text-secondary">Class</label>
+                  <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Class</label>
                   <select
                     value={selectedClass}
                     disabled
-                    className="w-full rounded-md border border-border px-3 py-2 text-sm text-text-muted bg-background cursor-not-allowed"
-                    style={{ height: '40px' }}
+                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-text-muted bg-background cursor-not-allowed"
+                    style={{ height: '42px' }}
                   >
                     <option value="">Select</option>
                     {classes.map((c) => (

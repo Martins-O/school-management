@@ -25,13 +25,13 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = gradeQuerySchema.safeParse({
-      studentId: searchParams.get('studentId'),
-      classId: searchParams.get('classId'),
-      subjectId: searchParams.get('subjectId'),
-      term: searchParams.get('term'),
-      academicYear: searchParams.get('academicYear'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
+      studentId: searchParams.get('studentId') || undefined,
+      classId: searchParams.get('classId') || undefined,
+      subjectId: searchParams.get('subjectId') || undefined,
+      term: searchParams.get('term') || undefined,
+      academicYear: searchParams.get('academicYear') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
     });
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { X } from 'lucide-react';
+import { X, UserPlus, Info, Check, AlertTriangle, ShieldCheck, ClipboardList, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -165,88 +165,106 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-50 flex animate-in fade-in duration-200">
+      
+      {/* Dimmed overlay */}
       <div
-        className="fixed inset-0 bg-black/30 transition-opacity"
+        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
+      
+      {/* Side Drawer Container */}
       <div
-        className="relative ml-auto flex h-full w-full max-w-[480px] flex-col bg-surface shadow-xl animate-[slide-in_200ms_ease-out]"
+        className="relative ml-auto flex h-full w-full max-w-[480px] flex-col bg-surface shadow-2xl border-l border-border/80 animate-in slide-in-from-right duration-300"
       >
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 className="text-lg font-semibold text-text-primary">
-            {isEdit ? 'Edit Staff Member' : 'Add Staff Member'}
-          </h2>
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between border-b border-border/60 px-6 py-4.5 bg-white">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <UserPlus className="h-4.5 w-4.5" />
+            </div>
+            <h2 className="text-lg font-bold tracking-tight text-text-primary">
+              {isEdit ? 'Edit Staff Member' : 'Register Staff Member'}
+            </h2>
+          </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-text-muted hover:bg-background hover:text-text-primary transition-colors"
+            className="rounded-xl p-1.5 text-text-muted hover:bg-background hover:text-text-primary transition-all duration-200"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6">
+        {/* Drawer Form Content */}
+        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+          
           {errors.general && (
-            <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-danger/10 bg-danger/5 px-4 py-3 text-sm font-medium text-danger animate-in fade-in duration-200">
+              <AlertTriangle className="h-4.5 w-4.5 shrink-0" />
               {errors.general}
             </div>
           )}
 
           <div className="space-y-5">
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <Input
-                  label="First Name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  error={errors.firstName}
-                />
-              </div>
-              <div className="flex-1">
-                <Input
-                  label="Last Name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  error={errors.lastName}
-                />
-              </div>
+            
+            {/* First and Last name */}
+            <div className="grid grid-cols-2 gap-4">
+              <Input
+                label="First Name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                error={errors.firstName}
+                className="font-medium"
+              />
+              <Input
+                label="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                error={errors.lastName}
+                className="font-medium"
+              />
             </div>
 
             <Input
-              label="Email"
+              label="Email Address"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               error={errors.email}
+              className="font-medium"
             />
 
             <Select
-              label="Role"
+              label="System Authorization Role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
               options={[
-                { value: 'TEACHER', label: 'Teacher' },
-                { value: 'ADMIN', label: 'Admin' },
+                { value: 'TEACHER', label: 'Academic Teacher' },
+                { value: 'ADMIN', label: 'School Admin' },
               ]}
               error={errors.role}
+              className="font-medium"
             />
 
             {!isEdit && (
-              <div className="rounded-md bg-info-light border border-info p-3">
-                <p className="text-xs text-info">
-                  A temporary password will be generated and shown after saving.
+              <div className="rounded-2xl bg-info/5 border border-info/10 p-4 flex gap-3 items-start animate-in fade-in duration-300">
+                <Info className="h-4.5 w-4.5 text-info shrink-0 mt-0.5" />
+                <p className="text-[11px] font-semibold text-text-secondary leading-normal">
+                  A unique, secure temporary password key will be generated dynamically post-save. Share it securely with the staff member.
                 </p>
               </div>
             )}
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-text-primary">
-                Assigned Classes
-              </label>
+            {/* Assigned Classes */}
+            <div className="space-y-2.5 pt-3 border-t border-border/40">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-text-secondary">
+                <ClipboardList className="h-3.5 w-3.5 text-primary" />
+                <span>Assigned Class Cohorts</span>
+              </div>
               {optionsLoading ? (
-                <p className="text-sm text-text-muted">Loading classes...</p>
+                <p className="text-xs text-text-muted animate-pulse">Loading school classes...</p>
               ) : classes.length === 0 ? (
-                <p className="text-sm text-text-muted">No classes available.</p>
+                <p className="text-xs font-semibold text-text-muted bg-background border border-border/40 rounded-xl p-3 text-center">No classes configured.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {classes.map((cls) => {
@@ -254,10 +272,10 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
                     return (
                       <label
                         key={cls._id}
-                        className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors ${
+                        className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition-all duration-200 select-none ${
                           selected
-                            ? 'border-primary bg-primary-light text-primary'
-                            : 'border-border text-text-secondary hover:border-primary hover:text-primary'
+                            ? 'border-primary bg-primary/5 text-primary shadow-xs'
+                            : 'border-border/60 bg-white hover:bg-background text-text-secondary'
                         }`}
                       >
                         <input
@@ -274,14 +292,16 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
               )}
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-text-primary">
-                Assigned Subjects
-              </label>
+            {/* Assigned Subjects */}
+            <div className="space-y-2.5 pt-3 border-t border-border/40">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-text-secondary">
+                <BookOpen className="h-3.5 w-3.5 text-primary" />
+                <span>Authorized Subject Scope</span>
+              </div>
               {optionsLoading ? (
-                <p className="text-sm text-text-muted">Loading subjects...</p>
+                <p className="text-xs text-text-muted animate-pulse">Loading subjects...</p>
               ) : subjects.length === 0 ? (
-                <p className="text-sm text-text-muted">No subjects available.</p>
+                <p className="text-xs font-semibold text-text-muted bg-background border border-border/40 rounded-xl p-3 text-center">No subjects configured.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {subjects.map((sub) => {
@@ -289,10 +309,10 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
                     return (
                       <label
                         key={sub._id}
-                        className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors ${
+                        className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition-all duration-200 select-none ${
                           selected
-                            ? 'border-primary bg-primary-light text-primary'
-                            : 'border-border text-text-secondary hover:border-primary hover:text-primary'
+                            ? 'border-primary bg-primary/5 text-primary shadow-xs'
+                            : 'border-border/60 bg-white hover:bg-background text-text-secondary'
                         }`}
                       >
                         <input
@@ -308,15 +328,17 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
                 </div>
               )}
             </div>
+
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-border px-6 py-4">
-          <Button variant="secondary" onClick={onClose}>
+        {/* Drawer Action Controls */}
+        <div className="flex items-center justify-end gap-3 border-t border-border/60 px-6 py-4 bg-white">
+          <Button variant="secondary" onClick={onClose} className="rounded-xl font-bold border-border/80">
             Cancel
           </Button>
-          <Button onClick={handleSubmit} loading={loading}>
-            {loading ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Staff'}
+          <Button onClick={handleSubmit} loading={loading} className="rounded-xl font-bold shadow-md shadow-primary/10">
+            {loading ? 'Registering...' : isEdit ? 'Save Changes' : 'Register Member'}
           </Button>
         </div>
       </div>

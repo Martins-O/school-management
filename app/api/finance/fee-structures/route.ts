@@ -24,11 +24,11 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = feeStructureQuerySchema.safeParse({
-      term: searchParams.get('term'),
-      academicYear: searchParams.get('academicYear'),
-      applicableTo: searchParams.get('applicableTo'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
+      term: searchParams.get('term') || undefined,
+      academicYear: searchParams.get('academicYear') || undefined,
+      applicableTo: searchParams.get('applicableTo') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
     });
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');

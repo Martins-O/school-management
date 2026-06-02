@@ -23,13 +23,13 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = outstandingQuerySchema.safeParse({
-      classId: searchParams.get('classId'),
-      term: searchParams.get('term'),
-      academicYear: searchParams.get('academicYear'),
-      sortBy: searchParams.get('sortBy'),
-      sortDir: searchParams.get('sortDir'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
+      classId: searchParams.get('classId') || undefined,
+      term: searchParams.get('term') || undefined,
+      academicYear: searchParams.get('academicYear') || undefined,
+      sortBy: searchParams.get('sortBy') || undefined,
+      sortDir: searchParams.get('sortDir') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
     });
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');

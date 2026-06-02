@@ -157,141 +157,226 @@ export default function SubjectsPage() {
 
   const filteredSubjects = subjects;
 
+  const totalCount = subjects.length;
+  const primaryCount = subjects.filter(s => s.level === 'PRIMARY').length;
+  const secondaryCount = subjects.filter(s => s.level === 'SECONDARY').length;
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-heading text-2xl font-bold text-text-primary">Subjects</h1>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/80">
+        <div>
+          <h1
+            className="text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight"
+            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+          >
+            Subjects Directory
+            <span className="text-sm font-semibold px-3 py-1 bg-primary/10 text-primary rounded-full border border-primary/20">
+              {totalCount} Offered
+            </span>
+          </h1>
+          <p className="text-sm text-text-secondary mt-1">
+            Establish and manage course parameters, unique catalog codes, and active structures.
+          </p>
+        </div>
         {isAdmin && (
-          <Button onClick={() => setShowCreate(!showCreate)}>
-            <Plus className="h-4 w-4" /> {showCreate ? 'Cancel' : 'Add Subject'}
+          <Button 
+            onClick={() => setShowCreate(!showCreate)}
+            className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group shrink-0"
+          >
+            <Plus className={`h-4 w-4 transition-transform ${showCreate ? 'rotate-45' : ''}`} />
+            <span>{showCreate ? 'Close Drawer' : 'Add Subject'}</span>
           </Button>
         )}
       </div>
 
-      {error && (
-        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
-      )}
+      {/* Stats Counter */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
+          <div>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Catalog Size</span>
+            <h3 className="text-3xl font-black text-text-primary mt-1.5 font-mono">{totalCount}</h3>
+          </div>
+          <div className="p-3 rounded-xl bg-primary/10 text-primary">
+            <BookOpen className="h-5 w-5" />
+          </div>
+        </div>
 
-      <div className="mb-4">
-        <Select
-          value={levelFilter}
-          onChange={(e) => setLevelFilter(e.target.value)}
-          options={[
-            { value: '', label: 'All Levels' },
-            { value: 'PRIMARY', label: 'Primary' },
-            { value: 'SECONDARY', label: 'Secondary' },
-          ]}
-          className="w-48"
-        />
+        <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
+          <div>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Primary Subjects</span>
+            <h3 className="text-3xl font-black text-text-primary mt-1.5 font-mono">{primaryCount}</h3>
+          </div>
+          <div className="p-3 rounded-xl bg-success/10 text-success">
+            <BookOpen className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
+          <div>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Secondary Subjects</span>
+            <h3 className="text-3xl font-black text-text-primary mt-1.5 font-mono">{secondaryCount}</h3>
+          </div>
+          <div className="p-3 rounded-xl bg-info/10 text-info">
+            <BookOpen className="h-5 w-5" />
+          </div>
+        </div>
       </div>
 
+      {/* Create Subject Drawer */}
       {showCreate && isAdmin && (
-        <Card className="mb-6">
-          <h3 className="text-sm font-semibold text-text-primary mb-3">New Subject</h3>
-          <div className="flex flex-wrap gap-3 items-end">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-text-secondary">Name</label>
+        <Card className="border border-border/80 shadow-md rounded-2xl p-6 bg-slate-50/50">
+          <div className="pb-3 border-b border-border/40 mb-4">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-text-primary">
+              Register New Academic Subject
+            </h3>
+          </div>
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+                Subject Name
+              </label>
               <input
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Mathematics"
-                className="rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 w-48"
-                style={{ height: '40px' }}
+                placeholder="e.g. Mathematics"
+                className="block w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                style={{ height: '42px' }}
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-text-secondary">Code</label>
+            <div className="w-28">
+              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+                Catalog Code
+              </label>
               <input
                 type="text"
                 value={newCode}
                 onChange={(e) => setNewCode(e.target.value.toUpperCase())}
                 placeholder="MATH"
-                className="rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 w-24 font-mono"
-                style={{ height: '40px' }}
+                className="block w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono text-center"
+                style={{ height: '42px' }}
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-text-secondary">Level</label>
+            <div className="w-40">
+              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+                Target Stream
+              </label>
               <select
                 value={newLevel}
                 onChange={(e) => setNewLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-                className="rounded-md border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
-                style={{ height: '40px' }}
+                className="block w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white"
+                style={{ height: '42px' }}
               >
                 <option value="PRIMARY">Primary</option>
                 <option value="SECONDARY">Secondary</option>
               </select>
             </div>
-            <Button onClick={handleCreate} loading={creating} className="h-10">
-              {creating ? 'Creating...' : 'Create'}
+            <Button 
+              onClick={handleCreate} 
+              loading={creating} 
+              className="h-[42px] px-6 rounded-xl font-bold text-xs shadow-sm shadow-primary/10"
+            >
+              {creating ? 'Registering...' : 'Register Subject'}
             </Button>
           </div>
         </Card>
       )}
 
-      {loading ? (
-        <LoadingSkeleton lines={6} />
-      ) : filteredSubjects.length === 0 ? (
-        <EmptyState
-          icon={BookOpen}
-          title="No subjects found"
-          description={levelFilter ? 'Try changing the level filter.' : 'Add your first subject to get started.'}
-          action={isAdmin && !levelFilter ? { label: 'Add Subject', onClick: () => setShowCreate(true) } : undefined}
-        />
-      ) : (
-        <Card padding={false}>
+      {/* Filters bar */}
+      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex justify-between items-center">
+        <div className="w-48">
+          <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+            School level filter
+          </label>
+          <Select
+            value={levelFilter}
+            onChange={(e) => setLevelFilter(e.target.value)}
+            options={[
+              { value: '', label: 'All Levels' },
+              { value: 'PRIMARY', label: 'Primary' },
+              { value: 'SECONDARY', label: 'Secondary' },
+            ]}
+            className="w-full"
+          />
+        </div>
+      </div>
+
+      {/* Error Alert */}
+      {error && (
+        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger">
+          {error}
+        </div>
+      )}
+
+      {/* Table grid card */}
+      <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        {loading ? (
+          <div className="p-6">
+            <LoadingSkeleton lines={6} />
+          </div>
+        ) : filteredSubjects.length === 0 ? (
+          <div className="py-12">
+            <EmptyState
+              icon={BookOpen}
+              title="No subjects registered"
+              description={levelFilter ? 'Try changing the stream level filter.' : 'Add your first catalog subject to get started.'}
+              action={isAdmin && !levelFilter ? { label: 'Register Subject', onClick: () => setShowCreate(true) } : undefined}
+            />
+          </div>
+        ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
               <thead className="bg-background">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">#</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Code</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Level</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Status</th>
-                  {isAdmin && <th className="px-4 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">Actions</th>}
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">#</th>
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">Subject Name</th>
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">Code</th>
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">Target Stream</th>
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">Status</th>
+                  {isAdmin && <th className="px-6 py-3.5 text-right text-xs font-extrabold text-text-secondary uppercase tracking-wider">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/60">
                 {filteredSubjects.map((subject, index) => (
-                  <tr key={subject._id} className="hover:bg-background">
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-text-muted">{index + 1}</td>
+                  <tr key={subject._id} className="hover:bg-background/40 transition-colors">
+                    <td className="px-6 py-3.5 whitespace-nowrap text-sm font-bold text-text-muted font-mono">{index + 1}</td>
                     {editingId === subject._id ? (
                       <>
-                        <td className="px-4 py-3">
+                        <td className="px-6 py-3.5">
                           <input
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="rounded border border-border px-2 py-1 text-sm text-text-primary w-40"
+                            className="rounded-xl border border-border px-3 py-1.5 text-sm text-text-primary w-48 focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-6 py-3.5">
                           <input
                             type="text"
                             value={editCode}
                             onChange={(e) => setEditCode(e.target.value.toUpperCase())}
-                            className="rounded border border-border px-2 py-1 text-sm text-text-primary font-mono w-20"
+                            className="rounded-xl border border-border px-3 py-1.5 text-sm text-text-primary font-mono w-24 text-center focus:outline-none focus:ring-2 focus:ring-primary/20"
                           />
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-6 py-3.5">
                           <select
                             value={editLevel}
                             onChange={(e) => setEditLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-                            className="rounded border border-border px-2 py-1 text-sm text-text-primary"
+                            className="rounded-xl border border-border px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
                           >
                             <option value="PRIMARY">Primary</option>
                             <option value="SECONDARY">Secondary</option>
                           </select>
                         </td>
-                        <td className="px-4 py-3" />
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button size="sm" onClick={() => handleSaveEdit(subject._id)} loading={saving}>
-                              <Check className="h-3.5 w-3.5" /> Save
+                        <td className="px-6 py-3.5" />
+                        <td className="px-6 py-3.5 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button size="sm" onClick={() => handleSaveEdit(subject._id)} loading={saving} className="rounded-lg h-8 px-3 text-xs">
+                              <Check className="h-3.5 w-3.5 mr-1" /> Save
                             </Button>
-                            <Button variant="ghost" size="sm" onClick={cancelEdit}>
+                            <Button variant="ghost" size="sm" onClick={cancelEdit} className="rounded-lg h-8 px-2">
                               <X className="h-3.5 w-3.5" />
                             </Button>
                           </div>
@@ -299,34 +384,34 @@ export default function SubjectsPage() {
                       </>
                     ) : (
                       <>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-text-primary">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-sm font-bold text-text-primary">
                           {subject.name}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm font-mono text-text-secondary">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-sm font-bold font-mono text-text-secondary">
                           {subject.code}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
+                        <td className="px-6 py-3.5 whitespace-nowrap">
                           <Badge variant={subject.level === 'PRIMARY' ? 'success' : 'info'}>
                             {subject.level === 'PRIMARY' ? 'Primary' : 'Secondary'}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
+                        <td className="px-6 py-3.5 whitespace-nowrap">
                           <Badge variant={subject.isActive ? 'success' : 'neutral'}>
                             {subject.isActive ? 'Active' : 'Inactive'}
                           </Badge>
                         </td>
                         {isAdmin && (
-                          <td className="px-4 py-3 whitespace-nowrap text-right">
-                            <div className="flex items-center justify-end gap-1">
-                              <Button variant="ghost" size="sm" onClick={() => startEdit(subject)}>
-                                <Pencil className="h-3.5 w-3.5" />
+                          <td className="px-6 py-3.5 whitespace-nowrap text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <Button variant="ghost" size="sm" onClick={() => startEdit(subject)} className="rounded-lg h-8 w-8 p-0">
+                                <Pencil className="h-3.5 w-3.5 text-text-secondary" />
                               </Button>
                               {confirmDeactivate === subject._id ? (
-                                <div className="flex items-center gap-1">
-                                  <Button size="sm" variant="danger" onClick={() => handleToggleActive(subject._id, subject.isActive)} loading={deactivating}>
-                                    {subject.isActive ? 'Deactivate' : 'Reactivate'}
+                                <div className="flex items-center gap-1.5 animate-in slide-in-from-right-2 duration-200">
+                                  <Button size="sm" variant="danger" onClick={() => handleToggleActive(subject._id, subject.isActive)} loading={deactivating} className="rounded-lg h-8 px-3 text-xs">
+                                    {subject.isActive ? 'Confirm Deactivate' : 'Reactivate'}
                                   </Button>
-                                  <Button variant="ghost" size="sm" onClick={() => setConfirmDeactivate(null)}>
+                                  <Button variant="ghost" size="sm" onClick={() => setConfirmDeactivate(null)} className="rounded-lg h-8 w-8 p-0">
                                     <X className="h-3.5 w-3.5" />
                                   </Button>
                                 </div>
@@ -335,6 +420,7 @@ export default function SubjectsPage() {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => setConfirmDeactivate(subject._id)}
+                                  className="rounded-lg h-8 w-8 p-0 hover:bg-danger-light"
                                 >
                                   {subject.isActive ? <Trash2 className="h-3.5 w-3.5 text-danger" /> : <RotateCcw className="h-3.5 w-3.5" />}
                                 </Button>
@@ -349,8 +435,8 @@ export default function SubjectsPage() {
               </tbody>
             </table>
           </div>
-        </Card>
-      )}
+        )}
+      </div>
     </div>
   );
 }

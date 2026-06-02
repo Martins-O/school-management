@@ -65,6 +65,20 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   session: { strategy: 'jwt' },
+  cookies: {
+    sessionToken: {
+      name: 'next-auth.session-token',
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: process.env.NODE_ENV === 'production',
+        domain: process.env.NODE_ENV === 'production' && process.env.APP_DOMAIN
+          ? `.${process.env.APP_DOMAIN.split(':')[0]}`
+          : '.localhost',
+      },
+    },
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
@@ -83,6 +97,23 @@ export const authOptions: NextAuthOptions = {
       session.user.firstName = token.firstName;
       session.user.lastName = token.lastName;
       return session;
+    },
+    async redirect({ url, baseUrl }) {
+      try {
+        const parsedUrl = new URL(url);
+        const parsedBase = new URL(baseUrl);
+        const baseHost = parsedBase.host;
+        const baseDomain = baseHost.replace(/^(www|app|admin)\./, '').split(':')[0];
+        
+        if (parsedUrl.host === baseHost || parsedUrl.host.endsWith('.' + baseDomain) || parsedUrl.host.split(':')[0].endsWith('.localhost')) {
+          return url;
+        }
+      } catch {
+        if (url.startsWith('/')) {
+          return url;
+        }
+      }
+      return baseUrl;
     },
   },
   pages: {

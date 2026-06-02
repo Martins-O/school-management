@@ -23,13 +23,13 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = feeQuerySchema.safeParse({
-      studentId: searchParams.get('studentId'),
-      status: searchParams.get('status'),
-      term: searchParams.get('term'),
-      academicYear: searchParams.get('academicYear'),
-      classId: searchParams.get('classId'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
+      studentId: searchParams.get('studentId') || undefined,
+      status: searchParams.get('status') || undefined,
+      term: searchParams.get('term') || undefined,
+      academicYear: searchParams.get('academicYear') || undefined,
+      classId: searchParams.get('classId') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
     });
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');

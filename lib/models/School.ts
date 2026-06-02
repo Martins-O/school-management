@@ -75,7 +75,7 @@ const SchoolSchema = new Schema<SchoolDocument>(
 );
 
 SchoolSchema.pre('save', async function () {
-  if (this.isModified('slug')) {
+  if (!this.isNew && this.isModified('slug')) {
     throw new Error('Slug cannot be modified after creation');
   }
 });

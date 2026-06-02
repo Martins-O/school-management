@@ -170,73 +170,123 @@ export default function FinanceOverviewPage() {
   ];
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-text-primary mb-6">Finance Overview</h1>
-
-      {error && (
-        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
-      )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card>
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-light">
-              <Banknote className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm text-text-muted">Total Invoiced</p>
-              <p className="text-xl font-bold text-text-primary">
-                {data.currency} {data.totalInvoiced.toFixed(2)}
-              </p>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success-light">
-              <Landmark className="h-6 w-6 text-success" />
-            </div>
-            <div>
-              <p className="text-sm text-text-muted">Total Collected</p>
-              <p className="text-xl font-bold text-text-primary">
-                {data.currency} {data.totalCollected.toFixed(2)}
-              </p>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-warning-light">
-              <AlertTriangle className="h-6 w-6 text-warning" />
-            </div>
-            <div>
-              <p className="text-sm text-text-muted">Outstanding</p>
-              <p className="text-xl font-bold text-text-primary">
-                {data.currency} {data.outstandingAmount.toFixed(2)}
-              </p>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-light">
-              <Clock className="h-6 w-6 text-danger" />
-            </div>
-            <div>
-              <p className="text-sm text-text-muted">Overdue</p>
-              <p className="text-xl font-bold text-text-primary">{data.overdueCount}</p>
-            </div>
-          </div>
-        </Card>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Header */}
+      <div className="pb-6 border-b border-border/80">
+        <h1
+          className="text-3xl font-extrabold text-text-primary tracking-tight"
+          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+        >
+          Financial Overview Ledger
+        </h1>
+        <p className="text-sm text-text-secondary mt-1">
+          Monitor tuition collections, pending balance invoices, and record partial/full payments.
+        </p>
       </div>
 
-      <h2 className="font-heading text-lg font-semibold text-text-primary mb-4">Outstanding Fees</h2>
-      <Table
-        columns={columns}
-        data={data.recentOutstanding}
-        loading={false}
-        emptyMessage="No outstanding fees."
-      />
+      {error && (
+        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger">
+          {error}
+        </div>
+      )}
+
+      {/* Dynamic stats cards grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Total Invoiced */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full pointer-events-none" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Total Invoiced</span>
+            <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+              <Banknote className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-2xl font-black text-text-primary tracking-tight font-mono">
+              {data.currency} {data.totalInvoiced.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-primary" /> Term billing cycles
+            </p>
+          </div>
+        </div>
+
+        {/* Total Collected */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-success/5 rounded-bl-full pointer-events-none" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Total Collected</span>
+            <div className="p-2.5 rounded-xl bg-success/10 text-success">
+              <Landmark className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-2xl font-black text-text-primary tracking-tight font-mono">
+              {data.currency} {data.totalCollected.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-success" /> Received tuition payouts
+            </p>
+          </div>
+        </div>
+
+        {/* Outstanding */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-warning/5 rounded-bl-full pointer-events-none" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Outstanding</span>
+            <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-2xl font-black text-text-primary tracking-tight font-mono">
+              {data.currency} {data.outstandingAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-warning" /> Pending balance collection
+            </p>
+          </div>
+        </div>
+
+        {/* Overdue */}
+        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-danger/30 group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-danger/5 rounded-bl-full pointer-events-none" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Overdue Accounts</span>
+            <div className="p-2.5 rounded-xl bg-danger/10 text-danger">
+              <Clock className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <h3 className="text-2xl font-black text-text-primary tracking-tight font-mono">
+              {data.overdueCount}
+            </h3>
+            <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-danger animate-pulse" /> Past due invoices
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Outstanding list Table */}
+      <div className="space-y-4">
+        <div className="pb-2 border-b border-border/40">
+          <h2 className="text-lg font-bold text-text-primary uppercase tracking-wider">
+            Outstanding Tuition & Fees
+          </h2>
+        </div>
+        
+        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+          <Table
+            columns={columns}
+            data={data.recentOutstanding}
+            loading={false}
+            emptyMessage="No outstanding student fees."
+          />
+        </div>
+      </div>
 
       {payModal && (
         <RecordPaymentModal

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Download } from 'lucide-react';
+import { Download, FileText, Calendar, Filter, UserCheck, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
@@ -132,25 +132,37 @@ export default function AttendanceReportPage() {
   }
 
   function getPctColor(pct: number): string {
-    if (pct >= 90) return 'text-success';
-    if (pct >= 75) return 'text-warning';
-    return 'text-danger';
+    if (pct >= 90) return 'text-success bg-success/5 border-success/10';
+    if (pct >= 75) return 'text-warning bg-warning/5 border-warning/10';
+    return 'text-danger bg-danger/5 border-danger/10';
   }
 
   if (!isAdmin) {
-    return <p className="text-text-muted">Redirecting...</p>;
+    return (
+      <div className="flex h-72 items-center justify-center">
+        <div className="space-y-3 text-center">
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <p className="text-sm font-semibold text-text-secondary">Securing routing permissions...</p>
+        </div>
+      </div>
+    );
   }
 
   const columns = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'Student Name',
       render: (row: StudentReport) => {
         const student = students[row._id];
         return (
-          <span className="font-medium text-text-primary">
-            {student ? `${student.firstName} ${student.lastName}` : row._id.slice(-6)}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-xs font-black text-primary border border-primary/20">
+              {student ? `${student.firstName.charAt(0)}${student.lastName.charAt(0)}` : 'ST'}
+            </div>
+            <span className="font-bold text-text-primary text-sm tracking-tight">
+              {student ? `${student.firstName} ${student.lastName}` : row._id.slice(-6)}
+            </span>
+          </div>
         );
       },
     },
@@ -159,7 +171,9 @@ export default function AttendanceReportPage() {
       header: 'Present',
       className: 'text-center',
       render: (row: StudentReport) => (
-        <span className="font-semibold text-success">{row.present}</span>
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-success/10 text-success border border-success/20 font-mono">
+          {row.present}
+        </span>
       ),
     },
     {
@@ -167,7 +181,9 @@ export default function AttendanceReportPage() {
       header: 'Absent',
       className: 'text-center',
       render: (row: StudentReport) => (
-        <span className="font-semibold text-danger">{row.absent}</span>
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-danger/10 text-danger border border-danger/20 font-mono">
+          {row.absent}
+        </span>
       ),
     },
     {
@@ -175,7 +191,9 @@ export default function AttendanceReportPage() {
       header: 'Late',
       className: 'text-center',
       render: (row: StudentReport) => (
-        <span className="font-semibold text-warning">{row.late}</span>
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-warning/10 text-warning border border-warning/20 font-mono">
+          {row.late}
+        </span>
       ),
     },
     {
@@ -183,25 +201,27 @@ export default function AttendanceReportPage() {
       header: 'Excused',
       className: 'text-center',
       render: (row: StudentReport) => (
-        <span className="font-semibold text-info">{row.excused}</span>
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-info/10 text-info border border-info/20 font-mono">
+          {row.excused}
+        </span>
       ),
     },
     {
       key: 'total',
-      header: 'Total',
+      header: 'Total Tracked',
       className: 'text-center',
       render: (row: StudentReport) => (
-        <span className="font-semibold text-text-secondary">{row.total}</span>
+        <span className="font-bold text-text-secondary font-mono">{row.total}</span>
       ),
     },
     {
       key: 'pct',
-      header: '%',
+      header: 'Ratio %',
       className: 'text-center',
       render: (row: StudentReport) => {
         const pct = row.total > 0 ? Math.round((row.present / row.total) * 100) : 0;
         return (
-          <span className={`font-bold ${getPctColor(pct)}`}>
+          <span className={`inline-flex items-center px-3 py-1 border rounded-full text-xs font-black font-mono ${getPctColor(pct)}`}>
             {row.total > 0 ? `${pct}%` : '-'}
           </span>
         );
@@ -210,67 +230,105 @@ export default function AttendanceReportPage() {
   ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-heading text-2xl font-bold text-text-primary">Attendance Report</h1>
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Title */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <FileText className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="font-heading text-3xl font-black text-text-primary tracking-tight">Attendance Ledger Report</h1>
+            <p className="text-xs text-text-secondary">Export structured present/absent data ratios for any student cohort.</p>
+          </div>
+        </div>
         {report.length > 0 && (
-          <Button variant="secondary" size="sm" onClick={exportCSV}>
-            <Download className="h-4 w-4" /> Export CSV
+          <Button 
+            variant="secondary" 
+            size="sm" 
+            onClick={exportCSV} 
+            className="rounded-xl px-4 py-2 text-xs font-bold border-border/80 shadow-xs"
+          >
+            <Download className="mr-1.5 h-4 w-4" /> Export CSV Spreadsheet
           </Button>
         )}
       </div>
 
-      <Card className="mb-6">
-        <div className="flex flex-wrap gap-4 items-end">
-          <Select
-            label="Class"
-            value={classId}
-            onChange={(e) => setClassId(e.target.value)}
-            options={[
-              { value: '', label: 'Select a class' },
-              ...classes.map((c) => ({
-                value: c._id,
-                label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
-              })),
-            ]}
-            className="w-64"
-          />
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">From</label>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
-              style={{ height: '40px' }}
+      {/* Filter Board */}
+      <Card className="rounded-3xl p-6 hover:shadow-md transition-shadow duration-300">
+        <div className="flex flex-col lg:flex-row gap-5 items-end">
+          <div className="w-full lg:w-64">
+            <Select
+              label="Select Cohort Class"
+              value={classId}
+              onChange={(e) => setClassId(e.target.value)}
+              options={[
+                { value: '', label: 'Select class...' },
+                ...classes.map((c) => ({
+                  value: c._id,
+                  label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+                })),
+              ]}
+              className="font-medium"
             />
           </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">To</label>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary"
-              style={{ height: '40px' }}
-            />
+          
+          <div className="w-full lg:w-auto grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs uppercase font-extrabold tracking-wider text-text-secondary">From Date</label>
+              <div className="relative">
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="block w-full rounded-xl border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-medium"
+                  style={{ height: '40px' }}
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-1.5">
+              <label className="block text-xs uppercase font-extrabold tracking-wider text-text-secondary">To Date</label>
+              <div className="relative">
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="block w-full rounded-xl border border-border px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-medium"
+                  style={{ height: '40px' }}
+                />
+              </div>
+            </div>
           </div>
-          <Button onClick={loadReport} disabled={loading}>
-            {loading ? 'Loading...' : 'Generate Report'}
+
+          <Button 
+            onClick={loadReport} 
+            disabled={loading} 
+            className="w-full lg:w-auto rounded-xl px-5 font-bold shadow-md shadow-primary/10 h-[40px] flex items-center justify-center"
+          >
+            <Filter className="mr-1.5 h-4 w-4" />
+            {loading ? 'Compiling...' : 'Compile Ledger'}
           </Button>
         </div>
       </Card>
 
       {error && (
-        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
+        <div className="flex items-center gap-2.5 rounded-2xl border border-danger/10 bg-danger/5 px-4 py-3 text-sm font-medium text-danger animate-in fade-in duration-200">
+          <AlertTriangle className="h-4.5 w-4.5 shrink-0" />
+          {error}
+        </div>
       )}
 
-      <Table
-        columns={columns}
-        data={report}
-        loading={loading}
-        emptyMessage="Select filters and generate a report."
-      />
+      {/* Report Table Wrap */}
+      <div className="bg-white border border-border/80 rounded-3xl overflow-hidden shadow-xs">
+        <Table
+          columns={columns}
+          data={report}
+          loading={loading}
+          emptyMessage="Define cohort filters above and click Compile Ledger to generate report records."
+        />
+      </div>
     </div>
   );
 }

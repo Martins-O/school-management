@@ -24,9 +24,9 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl;
     const parsed = timetableQuerySchema.safeParse({
-      classId: searchParams.get('classId'),
-      teacherId: searchParams.get('teacherId'),
-      dayOfWeek: searchParams.get('dayOfWeek'),
+      classId: searchParams.get('classId') || undefined,
+      teacherId: searchParams.get('teacherId') || undefined,
+      dayOfWeek: searchParams.get('dayOfWeek') || undefined,
     });
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');

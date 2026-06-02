@@ -263,109 +263,134 @@ export default function GradesPage() {
   const showGrid = Boolean(selectedClass && selectedSubject && term && academicYear);
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-text-primary mb-6">Grade Entry</h1>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Header */}
+      <div className="pb-6 border-b border-border/80">
+        <h1
+          className="text-3xl font-extrabold text-text-primary tracking-tight"
+          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+        >
+          Continuous Assessment Grade Book
+        </h1>
+        <p className="text-sm text-text-secondary mt-1">
+          Access bulk score sheets, calculate percentage boundaries, and enter term marks.
+        </p>
+      </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
+        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger">
+          {error}
+        </div>
       )}
       {success && (
-        <div className="mb-4 rounded-md bg-success-light p-3 text-sm text-success">{success}</div>
-      )}
-
-      {subjects.length === 0 && !isAdmin && (
-        <div className="mb-4 rounded-md bg-warning-light p-3 text-sm text-warning">
-          You are not assigned to any subjects. Contact an admin to be assigned.
+        <div className="rounded-2xl bg-success/5 border border-success/25 p-4 text-sm font-medium text-success">
+          {success}
         </div>
       )}
 
-      <Card className="mb-6">
+      {subjects.length === 0 && !isAdmin && (
+        <div className="rounded-2xl bg-warning/5 border border-warning/25 p-4 text-sm font-medium text-warning">
+          You are not assigned to any subjects. Contact an administrator to map your subjects.
+        </div>
+      )}
+
+      {/* Filter Deck Card */}
+      <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
         <div className="flex flex-wrap gap-4 items-end">
-          <Select
-            label="Class"
-            value={selectedClass}
-            onChange={(e) => setSelectedClass(e.target.value)}
-            options={[
-              { value: '', label: 'Select class' },
-              ...classes.map((c) => ({
-                value: c._id,
-                label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
-              })),
-            ]}
-            className="w-48"
-          />
-          <Select
-            label="Subject"
-            value={selectedSubject}
-            onChange={(e) => setSelectedSubject(e.target.value)}
-            options={[
-              { value: '', label: 'Select subject' },
-              ...subjects.map((s) => ({
-                value: s._id,
-                label: `${s.name} (${s.code})`,
-              })),
-            ]}
-            className="w-48"
-          />
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">Term</label>
+          <div className="w-full sm:w-48">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Class</label>
+            <Select
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
+              options={[
+                { value: '', label: 'Select class' },
+                ...classes.map((c) => ({
+                  value: c._id,
+                  label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+                })),
+              ]}
+              className="w-full"
+            />
+          </div>
+          <div className="w-full sm:w-48">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Subject</label>
+            <Select
+              value={selectedSubject}
+              onChange={(e) => setSelectedSubject(e.target.value)}
+              options={[
+                { value: '', label: 'Select subject' },
+                ...subjects.map((s) => ({
+                  value: s._id,
+                  label: `${s.name} (${s.code})`,
+                })),
+              ]}
+              className="w-full"
+            />
+          </div>
+          <div className="w-full sm:w-28">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Term</label>
             <input
               type="text"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="Term 1"
-              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted w-28"
+              className="block w-full rounded-xl border border-border px-3.5 py-2 text-sm text-text-primary placeholder-text-muted text-center"
               style={{ height: '40px' }}
             />
           </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">Academic Year</label>
+          <div className="w-full sm:w-32">
+            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Academic Year</label>
             <input
               type="text"
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
               placeholder="2025/2026"
-              className="rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted w-28"
+              className="block w-full rounded-xl border border-border px-3.5 py-2 text-sm text-text-primary placeholder-text-muted text-center"
               style={{ height: '40px' }}
             />
           </div>
-          <Button onClick={loadStudents} disabled={!showGrid || loading}>
-            {loading ? 'Loading...' : 'Load'}
+          <Button 
+            onClick={loadStudents} 
+            disabled={!showGrid || loading}
+            className="w-full sm:w-auto h-10 px-6 rounded-xl font-bold text-xs shadow-sm shadow-primary/10 shrink-0"
+          >
+            {loading ? 'Syncing...' : 'Load Sheet'}
           </Button>
         </div>
-      </Card>
+      </div>
 
       {loading ? (
-        <LoadingSkeleton lines={6} />
+        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+          <LoadingSkeleton lines={6} />
+        </div>
       ) : !showGrid ? (
-        <Card>
-          <p className="text-sm text-text-muted text-center py-8">
-            Select a class, subject, term, and academic year to load the grade sheet.
-          </p>
-        </Card>
+        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
+          <p className="text-sm font-bold text-text-secondary">Grade Sheet Pending</p>
+          <p className="text-xs text-text-muted mt-0.5">Select a class, subject, term, and academic year to populate the ledger.</p>
+        </div>
       ) : students.length === 0 ? (
-        <Card>
-          <p className="text-sm text-text-muted text-center py-8">
-            No active students found in this class.
-          </p>
-        </Card>
+        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
+          <p className="text-sm font-bold text-text-secondary">No active students registered in this class.</p>
+        </div>
       ) : (
-        <Card padding={false}>
+        /* Ledger sheet card */
+        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
               <thead className="bg-background">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">#</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Student</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-text-secondary uppercase tracking-wider">Score</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-text-secondary uppercase tracking-wider">Max</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-text-secondary uppercase tracking-wider">
-                    {gradingConfig?.mode === 'LETTER' ? 'Grade' : '%'}
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">#</th>
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary uppercase tracking-wider">Student Profile</th>
+                  <th className="px-6 py-3.5 text-center text-xs font-extrabold text-text-secondary uppercase tracking-wider">Score</th>
+                  <th className="px-6 py-3.5 text-center text-xs font-extrabold text-text-secondary uppercase tracking-wider">Max Value</th>
+                  <th className="px-6 py-3.5 text-center text-xs font-extrabold text-text-secondary tracking-wider">
+                    {gradingConfig?.mode === 'LETTER' ? 'Derived Grade' : '% Score'}
                   </th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-text-secondary uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3.5 text-center text-xs font-extrabold text-text-secondary uppercase tracking-wider">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/60">
                 {grades.map((g, index) => {
                   const scoreNum = parseFloat(g.score);
                   const maxNum = parseFloat(g.maxScore);
@@ -379,12 +404,12 @@ export default function GradesPage() {
                   const displayGrade = gradingConfig?.mode === 'LETTER' ? letterGrade : pct !== null ? `${pct}%` : '-';
 
                   return (
-                    <tr key={g.studentId} className="hover:bg-background">
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-text-muted">{index + 1}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-text-primary">
+                    <tr key={g.studentId} className="hover:bg-background/40 transition-colors">
+                      <td className="px-6 py-3.5 whitespace-nowrap text-sm font-bold text-text-muted font-mono">{index + 1}</td>
+                      <td className="px-6 py-3.5 whitespace-nowrap text-sm font-bold text-text-primary">
                         {g.firstName} {g.lastName}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-6 py-3.5 text-center">
                         <input
                           ref={(el) => {
                             if (el) scoreRefs.current.set(g.studentId, el);
@@ -396,38 +421,40 @@ export default function GradesPage() {
                           value={g.score}
                           onChange={(e) => updateGrade(g.studentId, 'score', e.target.value)}
                           onKeyDown={(e) => handleScoreKeyDown(e, index)}
-                          className={`w-20 rounded-md border px-3 py-1.5 text-sm text-center text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 ${
-                            invalid ? 'border-danger bg-danger-light' : 'border-border'
+                          className={`w-24 rounded-xl border px-3 py-1.5 text-sm text-center text-text-primary transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                            invalid ? 'border-danger bg-danger/10 text-danger focus:ring-danger/20' : 'border-border'
                           }`}
+                          style={{ height: '36px' }}
                         />
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-6 py-3.5 text-center">
                         <input
                           type="number"
                           min="1"
                           step="1"
                           value={g.maxScore}
                           onChange={(e) => updateGrade(g.studentId, 'maxScore', e.target.value)}
-                          className="w-20 rounded-md border border-border px-3 py-1.5 text-sm text-center text-text-muted bg-background"
+                          className="w-20 rounded-xl border border-border px-3 py-1.5 text-sm text-center text-text-muted bg-background cursor-not-allowed"
                           disabled
+                          style={{ height: '36px' }}
                         />
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-6 py-3.5 text-center">
                         {pct !== null ? (
-                          <span className={`text-sm font-bold ${getGradeColor(pct)}`}>
+                          <span className={`text-sm font-black ${getGradeColor(pct)} font-mono`}>
                             {displayGrade}
                           </span>
                         ) : (
-                          <span className="text-sm text-text-muted">-</span>
+                          <span className="text-xs text-text-muted italic">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-6 py-3.5 text-center">
                         {existingSet.has(g.studentId) && g.score ? (
                           <Badge variant="success">Saved</Badge>
                         ) : g.score ? (
                           <Badge variant="neutral">Pending</Badge>
                         ) : (
-                          <span className="text-xs text-text-muted">-</span>
+                          <span className="text-xs text-text-muted italic">—</span>
                         )}
                       </td>
                     </tr>
@@ -436,13 +463,17 @@ export default function GradesPage() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
       )}
 
       {showGrid && students.length > 0 && (
-        <div className="mt-4 flex gap-3">
-          <Button onClick={handleSubmit} loading={submitting}>
-            {submitting ? 'Saving...' : 'Save Grades'}
+        <div className="flex gap-3">
+          <Button 
+            onClick={handleSubmit} 
+            loading={submitting}
+            className="rounded-xl font-bold text-xs h-10 px-6 shadow-md shadow-primary/10"
+          >
+            {submitting ? 'Saving Ledger...' : 'Save Continuous assessment'}
           </Button>
         </div>
       )}
