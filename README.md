@@ -146,8 +146,7 @@ lib/
 types/                        # TypeScript interfaces
 utils/                        # Pure utility functions
 scripts/
-├── seed.ts                   # Database seeder
-└── drop-tenant.ts            # Delete tenant data (dev only)
+├── seed-full.ts              # Database seeder
 ```
 
 ---
