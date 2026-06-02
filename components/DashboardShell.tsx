@@ -8,13 +8,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex h-screen bg-background overflow-hidden">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex flex-1 flex-col min-w-0 lg:ml-0">
+      <div className="flex flex-1 flex-col min-w-0 h-screen overflow-hidden">
         <Topbar onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-auto px-8 py-7" style={{ marginTop: '60px' }}>
+        <main className="flex-1 overflow-y-auto px-8 py-7">
           <div className="page-enter">{children}</div>
         </main>
       </div>

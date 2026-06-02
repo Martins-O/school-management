@@ -175,8 +175,8 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
   return (
     <header
-      className="flex items-center justify-between border-b border-border bg-surface px-6 z-20"
-      style={{ height: '60px', position: 'fixed', left: 0, right: 0, top: 0 }}
+      className="sticky top-0 z-20 flex w-full shrink-0 items-center justify-between border-b border-border bg-surface px-6"
+      style={{ height: '60px' }}
     >
       <div className="flex items-center gap-4">
         <button
