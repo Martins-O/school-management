@@ -6,6 +6,7 @@ import Attendance from '@/lib/models/Attendance';
 import School from '@/lib/models/School';
 import Class from '@/lib/models/Class';
 import User from '@/lib/models/User';
+import '@/lib/models/Subject';
 import { deriveLetterGrade } from '@/utils/grading';
 
 export interface GradeEntry {

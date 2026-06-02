@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
@@ -8,6 +9,8 @@ import Attendance from '@/lib/models/Attendance';
 import Fee from '@/lib/models/Fee';
 import Timetable from '@/lib/models/Timetable';
 import School from '@/lib/models/School';
+import '@/lib/models/Subject';
+import '@/lib/models/Class';
 
 export async function GET() {
   try {
@@ -49,7 +52,7 @@ export async function GET() {
         date: dateFilter,
       } as Record<string, unknown>),
       Fee.aggregate([
-        { $match: { schoolId: schoolId, status: { $ne: 'PAID' } } },
+        { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' } } },
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
       ]),
       School.findById(schoolId).select('currency name').lean(),
@@ -109,7 +112,8 @@ export async function GET() {
         upcomingTimetable,
       },
     });
-  } catch {
-    return NextResponse.json({ success: false, error: 'Failed to load dashboard' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Dashboard Error:', error);
+    return NextResponse.json({ success: false, error: 'Failed to load dashboard', details: error?.message || String(error) }, { status: 500 });
   }
 }
