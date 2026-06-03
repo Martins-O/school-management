@@ -18,7 +18,7 @@ export const updateClassSchema = z.object({
 
 export const classQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
-  limit: z.coerce.number().int().positive().max(100).optional().default(20),
+  limit: z.coerce.number().int().positive().max(200).optional().default(20),
   level: z.enum(['PRIMARY', 'SECONDARY']).optional(),
   academicYear: z.string().optional(),
 });
