@@ -13,6 +13,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 import { attendanceFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     const { searchParams } = request.nextUrl;
     const parsed = attendanceQuerySchema.safeParse({

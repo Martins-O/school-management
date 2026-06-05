@@ -18,6 +18,7 @@ import {
   apiNotFound,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
 export async function POST(
   request: NextRequest,
@@ -27,7 +28,7 @@ export async function POST(
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
     const { studentId } = await params;
 
     const { searchParams } = request.nextUrl;

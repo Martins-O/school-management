@@ -18,13 +18,14 @@ import {
   apiNotFound,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     await connectDB();
 
@@ -47,7 +48,7 @@ export async function PATCH(request: NextRequest) {
     if (!session) return apiUnauthorized();
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update school settings');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     let body: unknown;
     try {

@@ -15,6 +15,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     if (!session) return apiUnauthorized();
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     let body: unknown;
     try {

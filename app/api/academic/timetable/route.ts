@@ -14,6 +14,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 import { timetableFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     const { searchParams } = request.nextUrl;
     const parsed = timetableQuerySchema.safeParse({
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
     if (!session) return apiUnauthorized();
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can manage timetable');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     let body: unknown;
     try {

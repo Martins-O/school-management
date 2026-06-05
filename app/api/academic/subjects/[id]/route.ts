@@ -13,6 +13,7 @@ import {
   apiNotFound,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
 export async function PATCH(
   request: NextRequest,
@@ -23,7 +24,7 @@ export async function PATCH(
     if (!session) return apiUnauthorized();
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
     const { id } = await params;
 
     let body: unknown;
@@ -54,7 +55,7 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -62,7 +63,7 @@ export async function DELETE(
     if (!session) return apiUnauthorized();
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
     const { id } = await params;
 
     await connectDB();

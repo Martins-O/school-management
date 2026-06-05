@@ -12,9 +12,10 @@ import {
   apiNotFound,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -22,7 +23,7 @@ export async function GET(
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     await connectDB();
 

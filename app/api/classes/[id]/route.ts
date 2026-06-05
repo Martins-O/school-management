@@ -13,6 +13,7 @@ import {
   apiNotFound,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
 export async function PATCH(
   request: NextRequest,
@@ -24,7 +25,7 @@ export async function PATCH(
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update classes');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
 
     let body: unknown;
     try {

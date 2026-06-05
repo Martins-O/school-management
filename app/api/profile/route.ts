@@ -12,6 +12,7 @@ import {
   apiUnauthorized,
   apiServerError,
 } from '@/lib/api/response';
+import { getSchoolId } from '@/lib/api/tenant';
 
 const updateProfileSchema = z.object({
   firstName: z.string().min(1, 'First name is required').max(100),
@@ -21,12 +22,12 @@ const updateProfileSchema = z.object({
   newPassword: z.string().min(6, 'New password must be at least 6 characters').optional(),
 });
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
     const userId = session.user.id;
 
     await connectDB();
@@ -52,7 +53,7 @@ export async function PATCH(request: NextRequest) {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
-    const schoolId = session.user.schoolId;
+    const schoolId = getSchoolId(request, session.user.schoolId);
     const userId = session.user.id;
 
     let body: unknown;
