@@ -14,9 +14,10 @@ import {
 
 export async function POST(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can withdraw students');
@@ -26,7 +27,7 @@ export async function POST(
     await connectDB();
 
     const student = await Student.findOneAndUpdate(
-      { _id: params.id, schoolId, status: 'ACTIVE' },
+      { _id: id, schoolId, status: 'ACTIVE' },
       { $set: { status: 'WITHDRAWN' } },
       { new: true }
     ).lean();

@@ -19,9 +19,10 @@ import {
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
@@ -29,7 +30,7 @@ export async function GET(
 
     await connectDB();
 
-    const student = await Student.findOne({ _id: params.id, schoolId }).lean();
+    const student = await Student.findOne({ _id: id, schoolId }).lean();
 
     if (!student) return apiNotFound('Student not found');
 
@@ -109,9 +110,10 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update students');
@@ -157,7 +159,7 @@ export async function PATCH(
     await connectDB();
 
     const student = await Student.findOneAndUpdate(
-      { _id: params.id, schoolId },
+      { _id: id, schoolId },
       { $set: updates },
       { new: true, runValidators: true }
     ).lean();

@@ -17,9 +17,10 @@ const SALT_ROUNDS = 12;
 
 export async function POST(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can reset passwords');
@@ -28,7 +29,7 @@ export async function POST(
 
     await connectDB();
 
-    const user = await User.findOne({ _id: params.id, schoolId })
+    const user = await User.findOne({ _id: id, schoolId })
       .select('_id firstName lastName email')
       .lean();
 
@@ -38,7 +39,7 @@ export async function POST(
     const passwordHash = await bcrypt.hash(tempPassword, SALT_ROUNDS);
 
     await User.updateOne(
-      { _id: params.id, schoolId },
+      { _id: id, schoolId },
       { $set: { passwordHash } }
     );
 

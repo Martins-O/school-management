@@ -16,9 +16,10 @@ import {
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update classes');
@@ -55,7 +56,7 @@ export async function PATCH(
 
     if (updates.name || updates.academicYear) {
       const existing = await Class.findOne({
-        _id: { $ne: params.id },
+        _id: { $ne: id },
         schoolId,
         name: updates.name ?? undefined,
         academicYear: updates.academicYear ?? undefined,
@@ -69,7 +70,7 @@ export async function PATCH(
     }
 
     const cls = await Class.findOneAndUpdate(
-      { _id: params.id, schoolId },
+      { _id: id, schoolId },
       { $set: updates },
       { new: true, runValidators: true }
     ).lean();

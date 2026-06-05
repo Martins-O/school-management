@@ -15,9 +15,10 @@ import {
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
@@ -25,7 +26,7 @@ export async function GET(
 
     await connectDB();
 
-    const cls = await Class.findOne({ _id: params.id, schoolId }).lean();
+    const cls = await Class.findOne({ _id: id, schoolId }).lean();
 
     if (!cls) return apiNotFound('Class not found');
 
@@ -37,7 +38,7 @@ export async function GET(
 
     const students = await Student.find({
       schoolId,
-      classId: params.id,
+      classId: id,
       status: 'ACTIVE',
     })
       .sort({ firstName: 1, lastName: 1 })

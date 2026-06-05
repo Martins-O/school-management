@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
@@ -12,13 +11,12 @@ import Timetable from '@/lib/models/Timetable';
 import School from '@/lib/models/School';
 import '@/lib/models/Subject';
 import '@/lib/models/Class';
+import { apiSuccess, apiUnauthorized, apiServerError } from '@/lib/api/response';
 
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
+    if (!session) return apiUnauthorized();
 
     const schoolId = session.user.schoolId;
 
@@ -141,27 +139,24 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        totalStudents: studentCount,
-        totalStaff: staffCount,
-        attendanceToday: attendanceToday,
-        attendanceTotal: attendanceTotal,
-        outstandingFees,
-        currency,
-        recentAttendance,
-        upcomingTimetable,
-        trends: {
-          students: studentTrend,
-          staff: staffTrend,
-          attendance: attendanceTrend,
-          fees: feeTrend,
-        },
+    return apiSuccess({
+      totalStudents: studentCount,
+      totalStaff: staffCount,
+      attendanceToday: attendanceToday,
+      attendanceTotal: attendanceTotal,
+      outstandingFees,
+      currency,
+      recentAttendance,
+      upcomingTimetable,
+      trends: {
+        students: studentTrend,
+        staff: staffTrend,
+        attendance: attendanceTrend,
+        fees: feeTrend,
       },
     });
   } catch (error: unknown) {
     logger.error('dashboard', 'Dashboard GET failed', error);
-    return NextResponse.json({ success: false, error: 'Failed to load dashboard' }, { status: 500 });
+    return apiServerError('Failed to load dashboard');
   }
 }

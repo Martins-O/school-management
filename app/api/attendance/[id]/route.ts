@@ -16,9 +16,10 @@ import {
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can correct attendance records');
@@ -48,7 +49,7 @@ export async function PATCH(
     }
 
     const record = await Attendance.findOneAndUpdate(
-      { _id: params.id, schoolId },
+      { _id: id, schoolId },
       { $set: update },
       { new: true, runValidators: true }
     ).lean();

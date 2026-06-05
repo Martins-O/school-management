@@ -16,9 +16,10 @@ import {
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
@@ -27,7 +28,7 @@ export async function GET(
     await connectDB();
 
     const filter: Record<string, unknown> = {
-      _id: params.id,
+      _id: id,
       schoolId,
     };
 
@@ -48,9 +49,10 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update staff');
@@ -94,7 +96,7 @@ export async function PATCH(
 
     if (updates.email) {
       const existing = await User.findOne({
-        _id: { $ne: params.id },
+        _id: { $ne: id },
         schoolId,
         email: updates.email,
       })
@@ -107,7 +109,7 @@ export async function PATCH(
     }
 
     const user = await User.findOneAndUpdate(
-      { _id: params.id, schoolId },
+      { _id: id, schoolId },
       { $set: updates },
       { new: true, runValidators: true }
     )
@@ -125,9 +127,10 @@ export async function PATCH(
 
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can deactivate staff');
@@ -137,7 +140,7 @@ export async function DELETE(
     await connectDB();
 
     const user = await User.findOneAndUpdate(
-      { _id: params.id, schoolId },
+      { _id: id, schoolId },
       { $set: { isActive: false } },
       { new: true }
     )
