@@ -1,5 +1,4 @@
 import { NextRequest } from 'next/server';
-import bcrypt from 'bcryptjs';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
@@ -73,8 +72,6 @@ export async function POST(request: NextRequest) {
       return apiConflict('This subdomain is already taken');
     }
 
-    const passwordHash = await bcrypt.hash(admin.password, 12);
-
     const school = await School.create({
       name,
       type,
@@ -104,7 +101,7 @@ export async function POST(request: NextRequest) {
       firstName: admin.firstName,
       lastName: admin.lastName,
       email: admin.email,
-      passwordHash,
+      passwordHash: admin.password,
       role: 'ADMIN',
       isActive: true,
     } as Record<string, unknown>);

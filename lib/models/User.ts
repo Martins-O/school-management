@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import type { IUser, UserRole } from '@/types/user';
+import bcrypt from 'bcryptjs';
 
 export interface UserDocument extends Omit<IUser, '_id'>, Document {}
 
@@ -38,6 +39,18 @@ const UserSchema = new Schema(
 );
 
 UserSchema.index({ schoolId: 1, email: 1 }, { unique: true });
+
+const SALT_ROUNDS = 12;
+
+UserSchema.pre('save', async function (next) {
+  if (!this.isModified('passwordHash')) return next();
+  try {
+    this.passwordHash = await bcrypt.hash(this.passwordHash, SALT_ROUNDS);
+    return next();
+  } catch (err) {
+    return next(err as Error);
+  }
+});
 
 const User =
   (mongoose.models.User as mongoose.Model<UserDocument>) ||

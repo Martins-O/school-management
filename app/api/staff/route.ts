@@ -4,7 +4,6 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
-import bcrypt from 'bcryptjs';
 import { createStaffSchema, staffQuerySchema } from '@/lib/validation/staff';
 import {
   apiSuccess,
@@ -16,8 +15,6 @@ import {
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { staffFilter } from '@/lib/api/filters';
-
-const SALT_ROUNDS = 12;
 
 export async function GET(request: NextRequest) {
   try {
@@ -109,14 +106,13 @@ export async function POST(request: NextRequest) {
     }
 
     const tempPassword = crypto.randomUUID().slice(0, 12);
-    const passwordHash = await bcrypt.hash(tempPassword, SALT_ROUNDS);
 
     const user = await User.create({
       schoolId,
       firstName,
       lastName,
       email,
-      passwordHash,
+      passwordHash: tempPassword,
       role,
       assignedClassIds: assignedClassIds ?? [],
       assignedSubjectIds: assignedSubjectIds ?? [],
