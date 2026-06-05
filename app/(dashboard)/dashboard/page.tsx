@@ -20,6 +20,12 @@ interface DashboardStats {
   currency: string;
   recentAttendance: { name: string; status: string; date: string }[];
   upcomingTimetable: { day: string; time: string; subject: string; class: string }[];
+  trends: {
+    students: number;
+    staff: number;
+    attendance: number;
+    fees: number;
+  };
 }
 
 function StatCardSkeleton() {
@@ -76,6 +82,17 @@ export default function DashboardPage() {
       ? Math.round((stats.attendanceToday / stats.attendanceTotal) * 100)
       : 0;
 
+  function TrendBadge({ value }: { value: number }) {
+    if (value === 0) return null;
+    const isPositive = value > 0;
+    return (
+      <span className={`flex items-center text-xs font-bold ${isPositive ? 'text-success' : 'text-danger'}`}>
+        {isPositive ? <TrendingUp className="h-3 w-3 mr-0.5" /> : <TrendingDown className="h-3 w-3 mr-0.5" />}
+        {Math.abs(value)}%
+      </span>
+    );
+  }
+
   const userName = session?.user?.firstName || 'Principal';
 
   return (
@@ -124,9 +141,7 @@ export default function DashboardPage() {
                   <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
                     {stats?.totalStudents ?? 0}
                   </h3>
-                  <span className="flex items-center text-xs font-bold text-success">
-                    <TrendingUp className="h-3 w-3 mr-0.5" /> 12%
-                  </span>
+                  <TrendBadge value={stats?.trends?.students ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Live cohorts
@@ -150,9 +165,7 @@ export default function DashboardPage() {
                   <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
                     {stats?.totalStaff ?? 0}
                   </h3>
-                  <span className="flex items-center text-xs font-bold text-success">
-                    <TrendingUp className="h-3 w-3 mr-0.5" /> 4%
-                  </span>
+                  <TrendBadge value={stats?.trends?.staff ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-info" /> Active instructors
@@ -174,9 +187,7 @@ export default function DashboardPage() {
                   <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
                     {attendanceRate}%
                   </h3>
-                  <span className="flex items-center text-xs font-bold text-success">
-                    <TrendingUp className="h-3 w-3 mr-0.5" /> 3%
-                  </span>
+                  <TrendBadge value={stats?.trends?.attendance ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-success" /> Present today
@@ -198,9 +209,7 @@ export default function DashboardPage() {
                   <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
                     {stats?.currency ?? 'NGN'} {stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
                   </h3>
-                  <span className="flex items-center text-xs font-bold text-danger">
-                    <TrendingDown className="h-3 w-3 mr-0.5" /> 8%
-                  </span>
+                  <TrendBadge value={stats?.trends?.fees ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-danger" /> Pending collections

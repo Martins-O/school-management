@@ -28,21 +28,36 @@ export async function GET() {
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
 
     const dateFilter = { $gte: today, $lt: tomorrow } as Record<string, unknown>;
+    const yesterdayFilter = { $gte: yesterday, $lt: today } as Record<string, unknown>;
+
+    const thirtyDaysAgo = new Date(today);
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const sixtyDaysAgo = new Date(today);
+    sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
 
     const [
       studentCount,
+      previousStudentCount,
       staffCount,
+      previousStaffCount,
       attendanceToday,
       attendanceTotal,
+      attendanceYesterday,
+      attendanceYesterdayTotal,
       feeAggregation,
+      previousFeeAggregation,
       schoolData,
       recentAttendanceRaw,
       timetableEntries,
     ] = await Promise.all([
       Student.countDocuments({ schoolId, status: 'ACTIVE' }),
+      Student.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, status: 'ACTIVE' }),
       User.countDocuments({ schoolId, isActive: true }),
+      User.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, isActive: true }),
       Attendance.countDocuments({
         schoolId,
         date: dateFilter,
@@ -52,8 +67,21 @@ export async function GET() {
         schoolId,
         date: dateFilter,
       } as Record<string, unknown>),
+      Attendance.countDocuments({
+        schoolId,
+        date: yesterdayFilter,
+        status: 'PRESENT',
+      } as Record<string, unknown>),
+      Attendance.countDocuments({
+        schoolId,
+        date: yesterdayFilter,
+      } as Record<string, unknown>),
       Fee.aggregate([
         { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' } } },
+        { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
+      ]),
+      Fee.aggregate([
+        { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' }, createdAt: { $lte: thirtyDaysAgo } } },
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
       ]),
       School.findById(schoolId).select('currency name').lean(),
@@ -77,7 +105,20 @@ export async function GET() {
     ]);
 
     const outstandingFees = feeAggregation.length > 0 ? feeAggregation[0].totalOwed : 0;
+    const previousOutstandingFees = previousFeeAggregation.length > 0 ? previousFeeAggregation[0].totalOwed : 0;
     const currency = (schoolData as unknown as Record<string, unknown>)?.currency as string ?? 'USD';
+
+    function computeTrend(current: number, previous: number): number {
+      if (previous === 0) return current > 0 ? 100 : 0;
+      return Math.round(((current - previous) / previous) * 100);
+    }
+
+    const studentTrend = computeTrend(studentCount, previousStudentCount);
+    const staffTrend = computeTrend(staffCount, previousStaffCount);
+    const attendanceTodayRate = attendanceTotal > 0 ? attendanceToday / attendanceTotal : 0;
+    const attendanceYesterdayRate = attendanceYesterdayTotal > 0 ? attendanceYesterday / attendanceYesterdayTotal : 0;
+    const attendanceTrend = Math.round((attendanceTodayRate - attendanceYesterdayRate) * 100);
+    const feeTrend = computeTrend(outstandingFees, previousOutstandingFees);
 
     const recentAttendance = (recentAttendanceRaw as unknown as Record<string, unknown>[]).map((a) => {
       const student = a.studentId as Record<string, unknown> | null;
@@ -111,6 +152,12 @@ export async function GET() {
         currency,
         recentAttendance,
         upcomingTimetable,
+        trends: {
+          students: studentTrend,
+          staff: staffTrend,
+          attendance: attendanceTrend,
+          fees: feeTrend,
+        },
       },
     });
   } catch (error: unknown) {
