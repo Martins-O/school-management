@@ -158,6 +158,13 @@ export async function PATCH(
       }
     }
 
+    const dateFields = ['dateOfBirth', 'enrollmentDate'] as const;
+    for (const field of dateFields) {
+      if (typeof updates[field] === 'string') {
+        updates[field] = new Date(updates[field] as string);
+      }
+    }
+
     if (Object.keys(updates).length === 0) {
       return apiBadRequest('No valid fields to update');
     }
