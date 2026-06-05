@@ -41,6 +41,11 @@ interface GradingConfig {
   boundaries?: GradeBoundary[];
 }
 
+interface AcademicYearConfig {
+  currentYear: string;
+  terms: { name: string }[];
+}
+
 export default function GradesPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
@@ -49,11 +54,12 @@ export default function GradesPage() {
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [subjects, setSubjects] = useState<SubjectOption[]>([]);
   const [gradingConfig, setGradingConfig] = useState<GradingConfig | null>(null);
+  const [academicYearConfig, setAcademicYearConfig] = useState<AcademicYearConfig | null>(null);
 
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('');
-  const [term, setTerm] = useState('Term 1');
-  const [academicYear, setAcademicYear] = useState('2025/2026');
+  const [term, setTerm] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
 
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [grades, setGrades] = useState<GradeRecord[]>([]);
@@ -86,7 +92,14 @@ export default function GradesPage() {
         }
 
         if (schoolJson.success && schoolJson.data.school) {
-          setGradingConfig(schoolJson.data.school.gradingConfig ?? { mode: 'PERCENTAGE' });
+          const school = schoolJson.data.school;
+          setGradingConfig(school.gradingConfig ?? { mode: 'PERCENTAGE' });
+          const acConfig = school.academicYearConfig as AcademicYearConfig | undefined;
+          if (acConfig) {
+            setAcademicYearConfig(acConfig);
+            setAcademicYear(acConfig.currentYear || '');
+            setTerm(acConfig.terms?.[0]?.name || '');
+          }
         }
 
         // Teacher filtering of subjects
@@ -328,16 +341,31 @@ export default function GradesPage() {
               className="w-full"
             />
           </div>
-          <div className="w-full sm:w-28">
+          <div className="w-full sm:w-40">
             <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Term</label>
-            <input
-              type="text"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder="Term 1"
-              className="block w-full rounded-xl border border-border px-3.5 py-2 text-sm text-text-primary placeholder-text-muted text-center"
-              style={{ height: '40px' }}
-            />
+            {academicYearConfig?.terms?.length ? (
+              <Select
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                options={[
+                  { value: '', label: 'Select term' },
+                  ...academicYearConfig.terms.map((t) => ({
+                    value: t.name,
+                    label: t.name,
+                  })),
+                ]}
+                className="w-full"
+              />
+            ) : (
+              <input
+                type="text"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Term 1"
+                className="block w-full rounded-xl border border-border px-3.5 py-2 text-sm text-text-primary placeholder-text-muted text-center"
+                style={{ height: '40px' }}
+              />
+            )}
           </div>
           <div className="w-full sm:w-32">
             <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Academic Year</label>
