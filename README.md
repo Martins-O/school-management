@@ -7,14 +7,14 @@ schools. Built with **Next.js 14**, **MongoDB**, **TypeScript**, and **Tailwind 
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18 + TypeScript |
-| Backend | Node.js + Next.js (App Router) + TypeScript |
-| Database | MongoDB (via Mongoose) |
-| Auth | NextAuth.js (JWT, role-based) |
-| Licensing | SaaS — single deployment, multiple tenants |
-| Styling | Tailwind CSS |
+| Layer     | Technology                                  |
+|-----------|---------------------------------------------|
+| Frontend  | React 18 + TypeScript                       |
+| Backend   | Node.js + Next.js (App Router) + TypeScript |
+| Database  | MongoDB (via Mongoose)                      |
+| Auth      | NextAuth.js (JWT, role-based)               |
+| Licensing | SaaS — single deployment, multiple tenants  |
+| Styling   | Tailwind CSS                                |
 
 ---
 
@@ -83,12 +83,12 @@ npm run seed
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `MONGODB_URI` | Yes | — | MongoDB connection string |
-| `NEXTAUTH_SECRET` | Yes | — | JWT signing secret (`openssl rand -base64 32`) |
-| `NEXTAUTH_URL` | Yes | `http://localhost:3000` | Canonical URL for auth callbacks |
-| `APP_DOMAIN` | Yes | `localhost:3000` | Domain used for subdomain routing |
+| Variable          | Required | Default                 | Description                                    |
+|-------------------|----------|-------------------------|------------------------------------------------|
+| `MONGODB_URI`     | Yes      | —                       | MongoDB connection string                      |
+| `NEXTAUTH_SECRET` | Yes      | —                       | JWT signing secret (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL`    | Yes      | `http://localhost:3000` | Canonical URL for auth callbacks               |
+| `APP_DOMAIN`      | Yes      | `localhost:3000`        | Domain used for subdomain routing              |
 
 All variables are documented in `.env.example`.
 
@@ -96,15 +96,15 @@ All variables are documented in `.env.example`.
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Create a production build |
-| `npm start` | Start the production server |
-| `npm run lint` | Run ESLint across the codebase |
-| `npm test` | Run Vitest test suite |
-| `npm run seed` | Seed the database with two demo schools |
-| `npx tsx --env-file .env.local scripts/drop-tenant.ts <schoolId>` | Delete all data for a specific tenant |
+| Command                                                           | Description                             |
+|-------------------------------------------------------------------|-----------------------------------------|
+| `npm run dev`                                                     | Start the Next.js development server    |
+| `npm run build`                                                   | Create a production build               |
+| `npm start`                                                       | Start the production server             |
+| `npm run lint`                                                    | Run ESLint across the codebase          |
+| `npm test`                                                        | Run Vitest test suite                   |
+| `npm run seed`                                                    | Seed the database with two demo schools |
+| `npx tsx --env-file .env.local scripts/drop-tenant.ts <schoolId>` | Delete all data for a specific tenant   |
 
 ---
 
@@ -170,7 +170,7 @@ Fee structure setup (per class or school-wide), invoice generation per student,
 payment recording and tracking, outstanding balance reporting.
 
 ### School Onboarding & Settings
-Multi-step onboarding wizard (school details, subdomain, currency, academic year,
+Multistep onboarding wizard (school details, subdomain, currency, academic year,
 grading config, admin account creation). Settings panel for school profile, academic year
 configuration, grading mode/boundaries, and tenant deactivation (danger zone).
 
