@@ -74,15 +74,13 @@ export async function POST(request: NextRequest) {
     let skipped = 0;
 
     for (const structure of structures) {
-      const applicableStudents = students.filter((s) => {
-        if (structure.applicableTo === 'ALL') return true;
-        if (structure.applicableTo === 'CLASS') {
-          return structure.classId
-            ? (s as unknown as Record<string, unknown>).classId?.toString() === structure.classId.toString()
-            : false;
-        }
-        return false;
-      });
+      const applicableStudents = structure.applicableTo === 'ALL'
+        ? students
+        : students.filter((s) =>
+            structure.classId
+              ? (s as unknown as Record<string, unknown>).classId?.toString() === structure.classId.toString()
+              : false
+          );
 
       for (const student of applicableStudents) {
         const feeFilter: Record<string, unknown> = {

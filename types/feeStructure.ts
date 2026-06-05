@@ -1,4 +1,4 @@
-export type FeeApplicableTo = 'ALL' | 'CLASS' | 'STUDENT';
+export type FeeApplicableTo = 'ALL' | 'CLASS';
 
 export interface IFeeStructure {
   _id: string;

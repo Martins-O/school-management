@@ -5,7 +5,7 @@ const objectIdRegex = /^[a-f0-9]{24}$/i;
 export const createFeeStructureSchema = z.object({
   name: z.string().min(1, 'Name is required').max(200),
   amount: z.coerce.number().min(0.01, 'Amount must be greater than 0'),
-  applicableTo: z.enum(['ALL', 'CLASS', 'STUDENT']),
+  applicableTo: z.enum(['ALL', 'CLASS']),
   classId: z.string().regex(objectIdRegex).optional().nullable(),
   term: z.string().min(1, 'Term is required'),
   academicYear: z.string().min(1, 'Academic year is required'),
@@ -14,7 +14,7 @@ export const createFeeStructureSchema = z.object({
 export const updateFeeStructureSchema = z.object({
   name: z.string().min(1).max(200).optional(),
   amount: z.coerce.number().min(0.01).optional(),
-  applicableTo: z.enum(['ALL', 'CLASS', 'STUDENT']).optional(),
+  applicableTo: z.enum(['ALL', 'CLASS']).optional(),
   classId: z.string().regex(objectIdRegex).optional().nullable(),
   term: z.string().optional(),
   academicYear: z.string().optional(),
@@ -24,7 +24,7 @@ export const updateFeeStructureSchema = z.object({
 export const feeStructureQuerySchema = z.object({
   term: z.string().optional(),
   academicYear: z.string().optional(),
-  applicableTo: z.enum(['ALL', 'CLASS', 'STUDENT']).optional(),
+  applicableTo: z.enum(['ALL', 'CLASS']).optional(),
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(100).optional().default(50),
 });

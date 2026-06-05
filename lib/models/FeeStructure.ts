@@ -19,7 +19,7 @@ const FeeStructureSchema = new Schema(
     applicableTo: {
       type: String,
       required: true,
-      enum: ['ALL', 'CLASS', 'STUDENT'] satisfies FeeApplicableTo[],
+      enum: ['ALL', 'CLASS'] satisfies FeeApplicableTo[],
     },
     classId: {
       type: mongoose.Schema.Types.ObjectId,
