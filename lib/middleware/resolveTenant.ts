@@ -4,12 +4,27 @@ import { logger } from '@/lib/logger';
 
 const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin']);
 
+// Domains where a 3-part hostname is the base app, not a tenant subdomain.
+const BASE_DOMAINS = ['vercel.app', 'onrender.com', 'localhost'];
+
 export function parseSubdomain(host: string): string | null {
   if (!host) return null;
   const hostname = host.split(':')[0];
   const parts = hostname.split('.');
-  if (parts.length >= 3) return parts[0];
+
+  // Local dev: slug.localhost is a subdomain
   if (parts.length === 2 && parts[1] === 'localhost') return parts[0];
+
+  // For *.vercel.app, *.onrender.com — the first part is the project name,
+  // not a school slug. No subdomain detected.
+  if (parts.length >= 3) {
+    const tld = parts.slice(-2).join('.');
+    if (BASE_DOMAINS.includes(tld)) return null;
+  }
+
+  // 3+ parts on a custom domain: treat first part as tenant slug
+  if (parts.length >= 3) return parts[0];
+
   return null;
 }
 
