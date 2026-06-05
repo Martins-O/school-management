@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     const dateObj = new Date(date);
     const now = new Date();
 
-    const bulkOps: AnyBulkWriteOperation<AttendanceDocument>[] = records.map((record) => ({
+    const bulkOps = records.map((record) => ({
       updateOne: {
         filter: {
           schoolId,
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
       },
     }));
 
-    await Attendance.bulkWrite(bulkOps);
+    await Attendance.bulkWrite(bulkOps as unknown as AnyBulkWriteOperation<AttendanceDocument>[]);
 
     const saved = await Attendance.find({
       schoolId,

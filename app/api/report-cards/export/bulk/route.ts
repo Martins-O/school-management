@@ -8,7 +8,7 @@ import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
 import { bulkExportSchema } from '@/lib/validation/reportCard';
 import { aggregateReportCard } from '@/lib/reportCard/aggregateData';
 import { buildReportCardHtml } from '@/lib/reportCard/pdfTemplate';
-import { generatePdf } from '@/lib/reportCard/generatePdf';
+import { proxyToRender } from '@/lib/reportCard/proxyToRender';
 import { generateZip, type PdfEntry } from '@/lib/reportCard/generateZip';
 import type { IReportCardTemplate } from '@/types/reportCardTemplate';
 import {
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
           footerText: rawTemplate.footerText ?? '',
           columnLabels: rawTemplate.columnLabels,
           showAttendanceSummary: rawTemplate.showAttendanceSummary,
-          updatedAt: rawTemplate.updatedAt?.toISOString?.() ?? new Date().toISOString(),
+          updatedAt: rawTemplate.updatedAt?.toString?.() ?? new Date().toISOString(),
         }
       : {
           _id: '',
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
         const studentId = s._id.toString();
         const data = await aggregateReportCard(schoolId, studentId, term, academicYear);
         const html = buildReportCardHtml(data, tpl);
-        const pdf = await generatePdf(html);
+        const pdf = await proxyToRender(html);
         const filename = `report-card-${data.student.firstName.toLowerCase()}-${data.student.lastName.toLowerCase()}-${term.replace(/\s+/g, '-')}-${academicYear.replace('/', '-')}.pdf`;
         return { filename, buffer: pdf };
       })

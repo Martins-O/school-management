@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { useToast } from '@/components/ui/Toast';
 
 interface FeeStructure {
   _id: string;
@@ -28,6 +30,7 @@ interface ClassOption {
 }
 
 export default function FeeStructuresPage() {
+  const toast = useToast();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
 
@@ -36,6 +39,7 @@ export default function FeeStructuresPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [deactivateId, setDeactivateId] = useState<string | null>(null);
 
   const [showSlideIn, setShowSlideIn] = useState(false);
   const [name, setName] = useState('');
@@ -93,8 +97,8 @@ export default function FeeStructuresPage() {
         }),
       });
       const json = await res.json();
-      if (!json.success) { setError(json.error || 'Failed to create'); return; }
-      setSuccess('Fee structure created');
+      if (!json.success) { toast.error(json.error || 'Failed to create'); return; }
+      toast.success('Fee structure created');
       setName(''); setAmount(''); setApplicableTo('ALL'); setClassId('');
       setTerm('Term 1'); setAcademicYear('2025/2026');
       setShowSlideIn(false);
@@ -104,13 +108,23 @@ export default function FeeStructuresPage() {
   }
 
   async function handleDeactivate(id: string) {
-    if (!confirm('Deactivate this fee structure?')) return;
+    setDeactivateId(id);
+  }
+
+  async function confirmDeactivate() {
+    if (!deactivateId) return;
+    const id = deactivateId;
+    setDeactivateId(null);
     try {
       const res = await fetch(`/api/finance/fee-structures/${id}`, { method: 'DELETE' });
       const json = await res.json();
-      if (json.success) fetchStructures();
-      else setError(json.error || 'Failed to deactivate');
-    } catch { setError('An error occurred'); }
+      if (json.success) {
+        toast.success('Fee structure deactivated');
+        fetchStructures();
+      } else {
+        toast.error(json.error || 'Failed to deactivate');
+      }
+    } catch { toast.error('An error occurred'); }
   }
 
   async function handleEdit(id: string) {
@@ -329,6 +343,16 @@ export default function FeeStructuresPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={!!deactivateId}
+        onClose={() => setDeactivateId(null)}
+        title="Deactivate Fee Structure"
+        message="Are you sure you want to deactivate this fee structure? It will no longer be available for invoice generation."
+        confirmLabel="Deactivate"
+        variant="danger"
+        onConfirm={confirmDeactivate}
+      />
     </div>
   );
 }

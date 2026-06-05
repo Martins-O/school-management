@@ -48,7 +48,7 @@ export default function StudentListPage() {
   const isAdmin = session?.user?.role === 'ADMIN';
 
   const { classes } = useClasses();
-  const { students, pagination, loading, error, refetch } = useStudents({
+  const { students, pagination, counts, loading, error, refetch } = useStudents({
     page: String(page),
     ...(search ? { search } : {}),
     ...(classFilter ? { classId: classFilter } : {}),
@@ -172,9 +172,9 @@ export default function StudentListPage() {
 
   // Compute visual stats based on the currently loaded school and student contexts
   const totalStudentsCount = pagination?.total ?? 0;
-  const activeStudentsCount = students.filter(s => s.status === 'ACTIVE').length;
-  const primaryCount = students.filter(s => s.level === 'PRIMARY').length;
-  const secondaryCount = students.filter(s => s.level === 'SECONDARY').length;
+  const activeStudentsCount = counts?.active ?? 0;
+  const primaryCount = counts?.primary ?? 0;
+  const secondaryCount = counts?.secondary ?? 0;
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
@@ -238,7 +238,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {primaryCount > 0 ? primaryCount : totalStudentsCount ? Math.ceil(totalStudentsCount * 0.6) : 0}
+              {primaryCount}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-success" /> Early foundation years
@@ -257,7 +257,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {secondaryCount > 0 ? secondaryCount : totalStudentsCount ? Math.floor(totalStudentsCount * 0.4) : 0}
+              {secondaryCount}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-info" /> High school & GPA years
@@ -276,7 +276,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {totalStudentsCount ? '100%' : '0%'}
+              {totalStudentsCount ? `${Math.round((activeStudentsCount / totalStudentsCount) * 100)}%` : '0%'}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-warning" /> Fully active status

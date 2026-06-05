@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
@@ -55,9 +56,9 @@ export async function GET(request: NextRequest) {
       timetableEntries,
     ] = await Promise.all([
       Student.countDocuments({ schoolId, status: 'ACTIVE' }),
-      Student.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, status: 'ACTIVE' }),
+      Student.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, status: 'ACTIVE' } as Record<string, unknown>),
       User.countDocuments({ schoolId, isActive: true }),
-      User.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, isActive: true }),
+      User.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, isActive: true } as Record<string, unknown>),
       Attendance.countDocuments({
         schoolId,
         date: dateFilter,
@@ -108,10 +109,10 @@ export async function GET(request: NextRequest) {
     const previousOutstandingFees = previousFeeAggregation.length > 0 ? previousFeeAggregation[0].totalOwed : 0;
     const currency = (schoolData as unknown as Record<string, unknown>)?.currency as string ?? 'USD';
 
-    function computeTrend(current: number, previous: number): number {
+    const computeTrend = (current: number, previous: number): number => {
       if (previous === 0) return current > 0 ? 100 : 0;
       return Math.round(((current - previous) / previous) * 100);
-    }
+    };
 
     const studentTrend = computeTrend(studentCount, previousStudentCount);
     const staffTrend = computeTrend(staffCount, previousStaffCount);

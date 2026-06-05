@@ -16,6 +16,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StaffModal } from '@/components/modules/staff/StaffModal';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { useToast } from '@/components/ui/Toast';
 import { useStaff } from '@/hooks/useStaff';
 
 interface StaffMember {
@@ -35,8 +37,11 @@ export default function StaffListPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const toast = useToast();
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<StaffMember | null>(null);
 
   const search = searchParams.get('search') || '';
   const roleFilter = searchParams.get('role') || '';
@@ -48,7 +53,7 @@ export default function StaffListPage() {
   const isActiveParam =
     statusFilter === 'active' ? 'true' : statusFilter === 'inactive' ? 'false' : undefined;
 
-  const { staff, pagination, loading, error, refetch } = useStaff({
+  const { staff, pagination, counts, loading, error, refetch } = useStaff({
     page: String(page),
     ...(search ? { search } : {}),
     ...(roleFilter ? { role: roleFilter } : {}),
@@ -83,18 +88,25 @@ export default function StaffListPage() {
   }
 
   async function handleDeactivate(staffMember: StaffMember) {
-    if (!confirm(`Deactivate ${staffMember.firstName} ${staffMember.lastName}?`)) return;
+    setDeactivateTarget(staffMember);
+  }
+
+  async function confirmDeactivate() {
+    if (!deactivateTarget) return;
+    const target = deactivateTarget;
+    setDeactivateTarget(null);
 
     try {
-      const res = await fetch(`/api/staff/${staffMember._id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/staff/${target._id}`, { method: 'DELETE' });
       const json = await res.json();
       if (!json.success) {
-        alert(json.error || 'Failed to deactivate');
+        toast.error(json.error || 'Failed to deactivate');
         return;
       }
+      toast.success(`${target.firstName} ${target.lastName} deactivated`);
       refetch();
     } catch {
-      alert('Failed to deactivate');
+      toast.error('Failed to deactivate');
     }
   }
 
@@ -204,9 +216,9 @@ export default function StaffListPage() {
   ];
 
   const totalStaffCount = pagination?.total ?? 0;
-  const activeStaffCount = staff.filter(s => s.isActive).length;
-  const teacherCount = staff.filter(s => s.role === 'TEACHER').length;
-  const adminCount = staff.filter(s => s.role === 'ADMIN').length;
+  const activeStaffCount = counts?.active ?? 0;
+  const teacherCount = counts?.teachers ?? 0;
+  const adminCount = counts?.admins ?? 0;
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
@@ -443,6 +455,20 @@ export default function StaffListPage() {
         onClose={() => setModalOpen(false)}
         staff={editingStaff}
         onSaved={refetch}
+      />
+
+      <ConfirmModal
+        open={!!deactivateTarget}
+        onClose={() => setDeactivateTarget(null)}
+        title="Deactivate Staff Member"
+        message={
+          deactivateTarget
+            ? `Are you sure you want to deactivate ${deactivateTarget.firstName} ${deactivateTarget.lastName}? They will no longer be able to access the system.`
+            : ''
+        }
+        confirmLabel="Deactivate"
+        variant="danger"
+        onConfirm={confirmDeactivate}
       />
     </div>
   );

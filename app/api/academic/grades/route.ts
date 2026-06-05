@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
     const enrolledIds = new Set(enrolledStudents.map((s) => s._id.toString()));
 
     const userId = session.user.id;
-    const operations: AnyBulkWriteOperation<GradeDocument>[] = records
+    const operations = records
       .filter((r) => enrolledIds.has(r.studentId))
       .map((r) => ({
         updateOne: {
@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
           },
           upsert: true,
         },
-      }));
+      })) as unknown as AnyBulkWriteOperation<GradeDocument>[];
 
     if (operations.length === 0) return apiBadRequest('No valid student records provided');
 

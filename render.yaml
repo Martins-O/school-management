@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: school-mgmt-pdf
+    env: docker
+    dockerfilePath: ./render.Dockerfile
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGIN
+        value: https://school-mgmt.vercel.app
+      - key: PDF_CONVERTER_PORT
+        value: "3001"

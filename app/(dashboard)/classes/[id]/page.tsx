@@ -190,7 +190,7 @@ export default function ClassDetailPage() {
               <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100/50 hover:bg-gray-100/50 transition-colors">
                 <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Level</dt>
                 <dd className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                  <Badge variant={isPrimary ? 'success' : 'info'} className="px-2.5 py-0.5 rounded-md">
+                  <Badge variant={isPrimary ? 'success' : 'info'}>
                     {isPrimary ? 'Primary' : 'Secondary'}
                   </Badge>
                 </dd>
@@ -233,7 +233,7 @@ export default function ClassDetailPage() {
               </p>
               <Button
                 onClick={() => router.push(`/classes/${cls._id}/edit`)}
-                variant="outline"
+                variant="secondary"
                 className="w-full relative z-10 bg-white hover:bg-amber-100 border-amber-200 text-amber-800 hover:text-amber-900 transition-colors"
               >
                 Assign Teacher

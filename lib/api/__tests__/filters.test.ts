@@ -47,7 +47,7 @@ describe('studentFilter', () => {
   it('adds search $or', () => {
     const f = studentFilter(schoolId, { search: 'alice' });
     expect(f.$or).toHaveLength(2);
-    expect(f.$or![0]).toEqual({ firstName: { $regex: 'alice', $options: 'i' } });
+    expect((f.$or as Record<string, unknown>[])[0]).toEqual({ firstName: { $regex: 'alice', $options: 'i' } });
   });
 });
 

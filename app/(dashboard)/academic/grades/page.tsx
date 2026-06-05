@@ -2,10 +2,12 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import { FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { deriveLetterGrade, getScorePercentage, getGradeColor } from '@/utils/grading';
 import { useClasses } from '@/hooks/useClasses';
@@ -378,14 +380,17 @@ export default function GradesPage() {
           <LoadingSkeleton lines={6} />
         </div>
       ) : !showGrid ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
-          <p className="text-sm font-bold text-text-secondary">Grade Sheet Pending</p>
-          <p className="text-xs text-text-muted mt-0.5">Select a class, subject, term, and academic year to populate the ledger.</p>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="Grade Sheet Pending"
+          description="Select a class, subject, term, and academic year to populate the ledger."
+        />
       ) : students.length === 0 ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
-          <p className="text-sm font-bold text-text-secondary">No active students registered in this class.</p>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="No active students in this class"
+          description="Add students to this class to begin recording grades."
+        />
       ) : (
         /* Ledger sheet card */
         <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">

@@ -16,9 +16,16 @@ interface StaffMember {
   createdAt: string;
 }
 
+export interface StaffCounts {
+  active: number;
+  teachers: number;
+  admins: number;
+}
+
 interface StaffResponse {
   staff: StaffMember[];
   pagination: PaginationInfo;
+  counts?: StaffCounts;
 }
 
 export function useStaff(params: Record<string, string | undefined>) {
@@ -34,6 +41,7 @@ export function useStaff(params: Record<string, string | undefined>) {
   return {
     staff: data?.staff ?? [],
     pagination: data?.pagination ?? null,
+    counts: data?.counts ?? null,
     loading,
     error,
     refetch,

@@ -9,7 +9,7 @@ import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
 import { reportCardQuerySchema } from '@/lib/validation/reportCard';
 import { aggregateReportCard } from '@/lib/reportCard/aggregateData';
 import { buildReportCardHtml } from '@/lib/reportCard/pdfTemplate';
-import { generatePdf } from '@/lib/reportCard/generatePdf';
+import { proxyToRender } from '@/lib/reportCard/proxyToRender';
 import type { IReportCardTemplate } from '@/types/reportCardTemplate';
 import {
   apiBadRequest,
@@ -75,7 +75,7 @@ export async function POST(
           footerText: rawTemplate.footerText ?? '',
           columnLabels: rawTemplate.columnLabels,
           showAttendanceSummary: rawTemplate.showAttendanceSummary,
-          updatedAt: rawTemplate.updatedAt?.toISOString?.() ?? new Date().toISOString(),
+          updatedAt: rawTemplate.updatedAt?.toString?.() ?? new Date().toISOString(),
         }
       : {
           _id: '',
@@ -89,7 +89,7 @@ export async function POST(
         };
 
     const html = buildReportCardHtml(data, tmpl);
-    const pdf = await generatePdf(html);
+    const pdf = await proxyToRender(html);
 
     const filename = `report-card-${data.student.firstName.toLowerCase()}-${data.student.lastName.toLowerCase()}-${term.replace(/\s+/g, '-')}-${academicYear.replace('/', '-')}.pdf`;
 

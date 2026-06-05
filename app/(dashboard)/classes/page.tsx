@@ -2,9 +2,10 @@
 
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { GraduationCap, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useClasses } from '@/hooks/useClasses';
 import { useApi } from '@/hooks/useApi';
@@ -66,10 +67,11 @@ export default function ClassListPage() {
         </div>
 
         {items.length === 0 ? (
-          <div className="bg-white border border-border/80 rounded-2xl p-8 text-center">
-            <p className="text-sm font-semibold text-text-secondary">No classes registered in this stream.</p>
-            <p className="text-xs text-text-muted mt-0.5">Create a class to get started.</p>
-          </div>
+          <EmptyState
+            icon={GraduationCap}
+            title={`No ${title.toLowerCase()} classes registered`}
+            description="Create a class to get started."
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {items.map((c) => {

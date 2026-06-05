@@ -69,8 +69,7 @@ describe('createStaffSchema', () => {
   });
 
   it('defaults assignedClassIds to empty array', () => {
-    const { assignedClassIds, ...rest } = validStaff;
-    const result = createStaffSchema.safeParse(rest);
+    const result = createStaffSchema.safeParse(validStaff);
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.assignedClassIds).toEqual([]);

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Download, Eye, FileDown, Loader2 } from 'lucide-react';
+import { Download, Eye, FileDown, Loader2, ScrollText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
@@ -11,7 +11,6 @@ import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ScrollText } from 'lucide-react';
 import { ReportCardPreviewModal } from '@/components/modules/reportCards/ReportCardPreviewModal';
 
 interface ClassOption {

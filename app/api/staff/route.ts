@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit;
 
-    const [users, total] = await Promise.all([
+    const [users, total, activeCount, teacherCount, adminCount] = await Promise.all([
       User.find(filter)
         .select('-passwordHash')
         .sort({ createdAt: -1 })
@@ -59,6 +59,9 @@ export async function GET(request: NextRequest) {
         .limit(limit)
         .lean(),
       User.countDocuments(filter),
+      User.countDocuments({ schoolId, isActive: true }),
+      User.countDocuments({ schoolId, role: 'TEACHER' }),
+      User.countDocuments({ schoolId, role: 'ADMIN' }),
     ]);
 
     return apiSuccess({
@@ -68,6 +71,11 @@ export async function GET(request: NextRequest) {
         limit,
         total,
         totalPages: Math.ceil(total / limit),
+      },
+      counts: {
+        active: activeCount,
+        teachers: teacherCount,
+        admins: adminCount,
       },
     });
   } catch (error) {

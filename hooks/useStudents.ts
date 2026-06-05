@@ -22,9 +22,16 @@ interface Student {
   guardians: Guardian[];
 }
 
+export interface StudentCounts {
+  active: number;
+  primary: number;
+  secondary: number;
+}
+
 interface StudentsResponse {
   students: Student[];
   pagination: PaginationInfo;
+  counts?: StudentCounts;
 }
 
 export function useStudents(params: Record<string, string | undefined>) {
@@ -40,6 +47,7 @@ export function useStudents(params: Record<string, string | undefined>) {
   return {
     students: data?.students ?? [],
     pagination: data?.pagination ?? null,
+    counts: data?.counts ?? null,
     loading,
     error,
     refetch,

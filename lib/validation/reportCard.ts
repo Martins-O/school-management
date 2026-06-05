@@ -11,7 +11,7 @@ export const reportCardTemplateSchema = z.object({
     score: z.string().min(1).max(50).default('Score'),
     grade: z.string().min(1).max(50).default('Grade'),
     remarks: z.string().min(1).max(50).default('Remarks'),
-  }),
+  }).default({ subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' }),
   showAttendanceSummary: z.boolean().default(true),
 });
 

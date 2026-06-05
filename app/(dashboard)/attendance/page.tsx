@@ -3,10 +3,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { UserCheck, UserX, UserMinus, Clock, ChevronRight } from 'lucide-react';
+import { UserCheck, UserX, UserMinus, Clock, ChevronRight, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useClasses } from '@/hooks/useClasses';
 import { useAttendance } from '@/hooks/useAttendance';
@@ -318,10 +319,11 @@ function TeacherView({ classes: allClasses }: { classes: ClassItem[] }) {
       </div>
 
       {myClasses.length === 0 ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-8 text-center">
-          <p className="text-sm font-semibold text-text-secondary">You are not assigned to any classes yet.</p>
-          <p className="text-xs text-text-muted mt-0.5">Please contact the administrator for workspace enrollment.</p>
-        </div>
+        <EmptyState
+          icon={BookOpen}
+          title="You are not assigned to any classes yet"
+          description="Please contact the administrator for workspace enrollment."
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {myClasses.map((c) => (

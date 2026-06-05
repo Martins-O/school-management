@@ -72,13 +72,16 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit;
 
-    const [students, total] = await Promise.all([
+    const [students, total, activeCount, primaryCount, secondaryCount] = await Promise.all([
       Student.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
       Student.countDocuments(filter),
+      Student.countDocuments({ schoolId, status: 'ACTIVE' }),
+      Student.countDocuments({ schoolId, level: 'PRIMARY' }),
+      Student.countDocuments({ schoolId, level: 'SECONDARY' }),
     ]);
 
     return apiSuccess({
@@ -88,6 +91,11 @@ export async function GET(request: NextRequest) {
         limit,
         total,
         totalPages: Math.ceil(total / limit),
+      },
+      counts: {
+        active: activeCount,
+        primary: primaryCount,
+        secondary: secondaryCount,
       },
     });
   } catch (error) {
