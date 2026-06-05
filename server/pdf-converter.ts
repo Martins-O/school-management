@@ -1,7 +1,7 @@
 import express from 'express';
 
 const app = express();
-const PORT = parseInt(process.env.PDF_CONVERTER_PORT || '3001', 10);
+const PORT = parseInt(process.env.PORT || process.env.PDF_CONVERTER_PORT || '3001', 10);
 
 app.use(express.json({ limit: '10mb' }));
 

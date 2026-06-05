@@ -8,5 +8,4 @@ services:
         value: production
       - key: ALLOWED_ORIGIN
         value: https://school-mgmt.vercel.app
-      - key: PDF_CONVERTER_PORT
-        value: "3001"
+
