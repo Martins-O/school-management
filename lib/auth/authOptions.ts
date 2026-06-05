@@ -14,6 +14,7 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
+        slug: { label: 'School Slug', type: 'text' },
       },
       async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
@@ -31,7 +32,7 @@ export const authOptions: NextAuthOptions = {
         // On base-domain deployments (e.g. project.vercel.app), no subdomain
         // is detected. Fall back to the slug passed from the login form.
         if (!slug) {
-          slug = (credentials as Record<string, string>).slug || null;
+          slug = credentials.slug || null;
         }
 
         if (!slug) return null;
