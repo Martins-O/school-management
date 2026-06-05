@@ -12,12 +12,15 @@ import {
   apiServerError,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
+import { rateLimit } from '@/lib/api/rateLimit';
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const rateLimited = rateLimit(request);
+    if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');

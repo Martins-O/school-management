@@ -16,6 +16,7 @@ import {
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { feeStructureFilter } from '@/lib/api/filters';
+import { rateLimit } from '@/lib/api/rateLimit';
 
 export async function GET(request: NextRequest) {
   try {
@@ -62,6 +63,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const rateLimited = rateLimit(request);
+    if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
     if (session.user.role !== 'ADMIN') return apiForbidden();

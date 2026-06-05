@@ -13,6 +13,7 @@ import {
   apiServerError,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
+import { rateLimit } from '@/lib/api/rateLimit';
 
 const SALT_ROUNDS = 12;
 
@@ -21,6 +22,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const rateLimited = rateLimit(request);
+    if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
