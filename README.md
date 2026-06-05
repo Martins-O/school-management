@@ -79,12 +79,62 @@ npm run dev
 
 ### 5. Seed the database (optional)
 
-Creates two test schools with sample data including students, classes, subjects,
-attendance records, grades, fee structures, and invoices.
+Creates two demo schools with comprehensive sample data. Run this to get started
+quickly with realistic test data.
 
 ```bash
 npm run seed
 ```
+
+The seeder creates:
+- **Greenfield Primary** (`greenfield.localhost:3000`) — A primary school with:
+  - Admin account: `admin@greenfield.sch` / `password123`
+  - 3 classes (Year 1A, Year 2A, Year 3A)
+  - 10 students per class
+  - Subjects (Mathematics, English, Science, etc.)
+  - Timetable entries, attendance records, grades, fee structures, and invoices
+- **Summit Secondary** (`summit.localhost:3000`) — A secondary school with:
+  - Admin account: `admin@summit.sch` / `password123`
+  - 4 classes (Year 7A, Year 8A, Year 9A, Year 10A)  
+  - 10 students per class
+  - Subjects (Mathematics, English, Biology, Chemistry, Physics, etc.)
+  - Staff members (teachers assigned to classes/subjects)
+  - Timetable, attendance, grades, fee structures, and invoices
+
+> **Note**: Ensure your MongoDB instance is running before seeding. The seed script
+> reads `MONGODB_URI` from `.env.local`.
+
+---
+
+### 6. Onboard a new school (optional web UI)
+
+You can also create a new school via the web onboarding wizard at:
+
+```
+http://localhost:3000/onboarding
+```
+
+The wizard guides you through:
+1. **School profile** — Name, address, type (PRIMARY / SECONDARY / BOTH), contact email
+2. **Subdomain** — Choose a unique slug for your school (e.g. `my-school` → `my-school.localhost:3000`)
+3. **Configuration** — Currency, academic year/terms setup, grading mode (percentage or letter grades with boundaries)
+4. **Admin account** — Create the initial administrator
+
+After submission, the school is provisioned and you can log in at the chosen subdomain.
+
+> **Note**: The onboarding endpoint is rate-limited to 3 attempts per IP per minute
+> to prevent abuse.
+
+---
+
+### 7. Demo login credentials (after seeding)
+
+| School               | URL                                   | Email                   | Password     | Role  |
+|----------------------|---------------------------------------|-------------------------|--------------|-------|
+| Greenfield Primary   | `http://greenfield.localhost:3000`    | `admin@greenfield.sch`  | `password123`| ADMIN |
+| Greenfield Primary   | `http://greenfield.localhost:3000`    | `teacher1@greenfield.sch` | `password123` | TEACHER |
+| Summit Secondary     | `http://summit.localhost:3000`        | `admin@summit.sch`      | `password123`| ADMIN |
+| Summit Secondary     | `http://summit.localhost:3000`        | `teacher1@summit.sch`   | `password123`| TEACHER |
 
 ---
 
