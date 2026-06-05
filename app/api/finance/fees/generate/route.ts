@@ -103,6 +103,7 @@ export async function POST(request: NextRequest) {
 
         await Fee.create({
           schoolId,
+          classId: (student as unknown as Record<string, unknown>).classId,
           studentId: student._id,
           feeStructureId: structure._id,
           description: structure.name,

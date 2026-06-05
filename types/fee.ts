@@ -10,6 +10,7 @@ export interface IPayment {
 export interface IFee {
   _id: string;
   schoolId: string;
+  classId?: string;
   studentId: string;
   feeStructureId: string;
   description: string;
