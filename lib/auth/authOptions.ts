@@ -90,12 +90,16 @@ export const authOptions: NextAuthOptions = {
         const parsedBase = new URL(baseUrl);
         const baseHost = parsedBase.host;
         const baseDomain = baseHost.replace(/^(www|app|admin)\./, '').split(':')[0];
-        
-        if (parsedUrl.host === baseHost || parsedUrl.host.endsWith('.' + baseDomain) || parsedUrl.host.split(':')[0].endsWith('.localhost')) {
+
+        if (
+          parsedUrl.host === baseHost ||
+          parsedUrl.host.endsWith('.' + baseDomain) ||
+          parsedUrl.host.split(':')[0].endsWith('.localhost')
+        ) {
           return url;
         }
       } catch {
-        if (url.startsWith('/')) {
+        if (url.startsWith('/') && !url.startsWith('//')) {
           return url;
         }
       }
