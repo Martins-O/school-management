@@ -10,6 +10,7 @@ import { reportCardQuerySchema } from '@/lib/validation/reportCard';
 import { aggregateReportCard } from '@/lib/reportCard/aggregateData';
 import { buildReportCardHtml } from '@/lib/reportCard/pdfTemplate';
 import { generatePdf } from '@/lib/reportCard/generatePdf';
+import type { IReportCardTemplate } from '@/types/reportCardTemplate';
 import {
   apiBadRequest,
   apiUnauthorized,
@@ -59,17 +60,30 @@ export async function POST(
 
     const data = await aggregateReportCard(schoolId, studentId, term, academicYear);
 
-    const template = await ReportCardTemplate.findOne({ schoolId }).lean();
-    const defaultTemplate = {
-      logoUrl: '',
-      headerText: 'School Report Card',
-      footerText: '',
-      columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
-      showAttendanceSummary: true,
-    };
+    const rawTemplate = await ReportCardTemplate.findOne({ schoolId }).lean();
+    const tmpl: IReportCardTemplate = rawTemplate
+      ? {
+          _id: rawTemplate._id.toString(),
+          schoolId: rawTemplate.schoolId.toString(),
+          logoUrl: rawTemplate.logoUrl ?? '',
+          headerText: rawTemplate.headerText,
+          footerText: rawTemplate.footerText ?? '',
+          columnLabels: rawTemplate.columnLabels,
+          showAttendanceSummary: rawTemplate.showAttendanceSummary,
+          updatedAt: rawTemplate.updatedAt?.toISOString?.() ?? new Date().toISOString(),
+        }
+      : {
+          _id: '',
+          schoolId,
+          logoUrl: '',
+          headerText: 'School Report Card',
+          footerText: '',
+          columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
+          showAttendanceSummary: true,
+          updatedAt: new Date().toISOString(),
+        };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const html = buildReportCardHtml(data, (template ?? defaultTemplate) as any);
+    const html = buildReportCardHtml(data, tmpl);
     const pdf = await generatePdf(html);
 
     const filename = `report-card-${data.student.firstName.toLowerCase()}-${data.student.lastName.toLowerCase()}-${term.replace(/\s+/g, '-')}-${academicYear.replace('/', '-')}.pdf`;

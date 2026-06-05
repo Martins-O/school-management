@@ -10,6 +10,7 @@ import { aggregateReportCard } from '@/lib/reportCard/aggregateData';
 import { buildReportCardHtml } from '@/lib/reportCard/pdfTemplate';
 import { generatePdf } from '@/lib/reportCard/generatePdf';
 import { generateZip, type PdfEntry } from '@/lib/reportCard/generateZip';
+import type { IReportCardTemplate } from '@/types/reportCardTemplate';
 import {
   apiBadRequest,
   apiUnauthorized,
@@ -47,16 +48,28 @@ export async function POST(request: NextRequest) {
 
     if (students.length === 0) return apiNotFound('No active students in this class');
 
-    const template = await ReportCardTemplate.findOne({ schoolId }).lean();
-    const defaultTemplate = {
-      logoUrl: '',
-      headerText: 'School Report Card',
-      footerText: '',
-      columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
-      showAttendanceSummary: true,
-    };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const tpl = (template ?? defaultTemplate) as any;
+    const rawTemplate = await ReportCardTemplate.findOne({ schoolId }).lean();
+    const tpl: IReportCardTemplate = rawTemplate
+      ? {
+          _id: rawTemplate._id.toString(),
+          schoolId: rawTemplate.schoolId.toString(),
+          logoUrl: rawTemplate.logoUrl ?? '',
+          headerText: rawTemplate.headerText,
+          footerText: rawTemplate.footerText ?? '',
+          columnLabels: rawTemplate.columnLabels,
+          showAttendanceSummary: rawTemplate.showAttendanceSummary,
+          updatedAt: rawTemplate.updatedAt?.toISOString?.() ?? new Date().toISOString(),
+        }
+      : {
+          _id: '',
+          schoolId,
+          logoUrl: '',
+          headerText: 'School Report Card',
+          footerText: '',
+          columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
+          showAttendanceSummary: true,
+          updatedAt: new Date().toISOString(),
+        };
 
     const results = await Promise.allSettled(
       students.map(async (s) => {

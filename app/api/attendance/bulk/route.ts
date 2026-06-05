@@ -3,9 +3,10 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
-import Attendance from '@/lib/models/Attendance';
+import Attendance, { type AttendanceDocument } from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
 import { bulkAttendanceSchema } from '@/lib/validation/attendance';
+import mongoose, { type AnyBulkWriteOperation } from 'mongoose';
 import {
   apiCreated,
   apiBadRequest,
@@ -62,14 +63,14 @@ export async function POST(request: NextRequest) {
     const dateObj = new Date(date);
     const now = new Date();
 
-    const bulkOps = records.map((record) => ({
+    const bulkOps: AnyBulkWriteOperation<AttendanceDocument>[] = records.map((record) => ({
       updateOne: {
         filter: {
           schoolId,
           studentId: record.studentId,
           classId,
           date: dateObj,
-        } as Record<string, unknown>,
+        },
         update: {
           $set: {
             schoolId,
@@ -84,13 +85,12 @@ export async function POST(request: NextRequest) {
           $setOnInsert: {
             createdAt: now,
           },
-        } as Record<string, unknown>,
+        },
         upsert: true,
       },
     }));
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Mongoose v9 strict types incompatible with dynamic bulk ops
-    await Attendance.bulkWrite(bulkOps as any);
+    await Attendance.bulkWrite(bulkOps);
 
     const saved = await Attendance.find({
       schoolId,

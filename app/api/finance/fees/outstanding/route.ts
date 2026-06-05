@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
-import mongoose from 'mongoose';
+import mongoose, { type PipelineStage } from 'mongoose';
 import { outstandingQuerySchema } from '@/lib/validation/fee';
 import {
   apiSuccess,
@@ -48,8 +48,8 @@ export async function GET(request: NextRequest) {
     const sortStage: Record<string, 1 | -1> =
       sortBy === 'name' ? { 'student.firstName': sortDir === 'desc' ? -1 : 1 } : { totalOwed: sortDir === 'desc' ? -1 : 1 };
 
-    const pipeline = [
-      { $match: matchFilter },
+    const pipeline: PipelineStage[] = [
+      { $match: matchFilter as Record<string, unknown> },
       {
         $lookup: {
           from: 'students',
@@ -81,20 +81,18 @@ export async function GET(request: NextRequest) {
           unpaidCount: { $sum: { $cond: [{ $ne: ['$status', 'PAID'] }, 1, 0] } },
         },
       },
-      { $match: { totalOwed: { $gt: 0 } } },
+      { $match: { totalOwed: { $gt: 0 } } as Record<string, unknown> },
       { $sort: sortStage },
     ];
 
-    const countPipeline = [...pipeline, { $count: 'total' }];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const countResult = await Fee.aggregate(countPipeline as any);
+    const countPipeline: PipelineStage[] = [...pipeline, { $count: 'total' }];
+    const countResult = await Fee.aggregate(countPipeline);
     const total = countResult.length > 0 ? countResult[0].total : 0;
 
     const skip = (page - 1) * limit;
 
-    const resultsPipeline = [...pipeline, { $skip: skip }, { $limit: limit }];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const results = await Fee.aggregate(resultsPipeline as any);
+    const resultsPipeline: PipelineStage[] = [...pipeline, { $skip: skip }, { $limit: limit }];
+    const results = await Fee.aggregate(resultsPipeline);
 
     // Populate class name for each summary
     const ClassModel = mongoose.model('Class');
