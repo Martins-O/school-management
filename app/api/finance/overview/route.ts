@@ -1,6 +1,7 @@
 
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
 import School from '@/lib/models/School';
@@ -126,7 +127,7 @@ export async function GET() {
       recentOutstanding,
     });
   } catch (error) {
-    console.error('GET /api/finance/overview error:', error);
+    logger.error('finance/overview', 'GET /api/finance/overview failed', error);
     return apiServerError();
   }
 }

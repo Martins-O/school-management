@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import FeeStructure from '@/lib/models/FeeStructure';
 import { updateFeeStructureSchema } from '@/lib/validation/feeStructure';
@@ -47,7 +48,7 @@ export async function PATCH(
 
     return apiSuccess({ structure });
   } catch (error) {
-    console.error('PATCH /api/finance/fee-structures/[id] error:', error);
+    logger.error('finance/fee-structures', 'PATCH /api/finance/fee-structures/[id] failed', error);
     return apiServerError();
   }
 }
@@ -76,7 +77,7 @@ export async function DELETE(
 
     return apiSuccess({ structure });
   } catch (error) {
-    console.error('DELETE /api/finance/fee-structures/[id] error:', error);
+    logger.error('finance/fee-structures', 'DELETE /api/finance/fee-structures/[id] failed', error);
     return apiServerError();
   }
 }

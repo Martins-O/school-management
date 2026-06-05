@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
 import User from '@/lib/models/User';
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
 
     return apiCreated({ slug });
   } catch (error) {
-    console.error('POST /api/onboarding error:', error);
+    logger.error('onboarding', 'POST /api/onboarding failed', error);
     return apiServerError();
   }
 }

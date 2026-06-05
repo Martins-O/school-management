@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Attendance from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
 
     return apiCreated({ attendance: saved, count: saved.length });
   } catch (error) {
-    console.error('POST /api/attendance/bulk error:', error);
+    logger.error('attendance', 'POST /api/attendance/bulk failed', error);
     return apiServerError();
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Subject from '@/lib/models/Subject';
 import { updateSubjectSchema } from '@/lib/validation/subject';
@@ -47,7 +48,7 @@ export async function PATCH(
 
     return apiSuccess({ subject });
   } catch (error) {
-    console.error('PATCH /api/academic/subjects/[id] error:', error);
+    logger.error('academic/subjects', 'PATCH /api/academic/subjects/[id] failed', error);
     return apiServerError();
   }
 }
@@ -76,7 +77,7 @@ export async function DELETE(
 
     return apiSuccess({ subject });
   } catch (error) {
-    console.error('DELETE /api/academic/subjects/[id] error:', error);
+    logger.error('academic/subjects', 'DELETE /api/academic/subjects/[id] failed', error);
     return apiServerError();
   }
 }

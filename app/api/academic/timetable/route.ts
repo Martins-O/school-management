@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
 import User from '@/lib/models/User';
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
 
     return apiSuccess({ entries });
   } catch (error) {
-    console.error('GET /api/academic/timetable error:', error);
+    logger.error('academic/timetable', 'GET /api/academic/timetable failed', error);
     return apiServerError();
   }
 }
@@ -109,7 +110,7 @@ export async function POST(request: NextRequest) {
 
     return apiCreated({ entry });
   } catch (error) {
-    console.error('POST /api/academic/timetable error:', error);
+    logger.error('academic/timetable', 'POST /api/academic/timetable failed', error);
     return apiServerError();
   }
 }

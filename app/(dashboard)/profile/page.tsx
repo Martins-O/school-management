@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { logger } from '@/lib/logger';
 import {
   User,
   Mail,
@@ -92,7 +93,7 @@ export default function ProfilePage() {
           setSchoolName(schoolJson.data.school.name);
         }
       } catch (err) {
-        console.error(err);
+        logger.error('profile', 'Failed to load profile page data', err);
         setErrorMsg('An error occurred while loading profile.');
       } finally {
         setLoading(false);
@@ -138,7 +139,7 @@ export default function ProfilePage() {
         setErrorMsg(json.error || 'Failed to update profile.');
       }
     } catch (err) {
-      console.error(err);
+      logger.error('profile', 'Failed to update profile', err);
       setErrorMsg('An unexpected error occurred.');
     } finally {
       setSaving(false);
@@ -182,7 +183,7 @@ export default function ProfilePage() {
         setErrorMsg(json.error || 'Failed to change password.');
       }
     } catch (err) {
-      console.error(err);
+      logger.error('profile', 'Failed to update password', err);
       setErrorMsg('An unexpected error occurred.');
     } finally {
       setSaving(false);

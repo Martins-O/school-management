@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
 import {
@@ -35,7 +36,7 @@ export async function GET() {
 
     return apiSuccess({ school });
   } catch (error) {
-    console.error('GET /api/school error:', error);
+    logger.error('school', 'GET /api/school failed', error);
     return apiServerError();
   }
 }
@@ -125,7 +126,7 @@ export async function PATCH(request: NextRequest) {
 
     return apiSuccess({ school });
   } catch (error) {
-    console.error('PATCH /api/school error:', error);
+    logger.error('school', 'PATCH /api/school failed', error);
     return apiServerError();
   }
 }

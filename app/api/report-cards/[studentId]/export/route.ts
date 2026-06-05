@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import User from '@/lib/models/User';
@@ -81,7 +82,7 @@ export async function POST(
       },
     });
   } catch (error) {
-    console.error('POST /api/report-cards/[studentId]/export error:', error);
+    logger.error('report-cards', 'POST /api/report-cards/[studentId]/export failed', error);
     return apiServerError();
   }
 }

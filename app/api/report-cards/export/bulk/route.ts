@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('POST /api/report-cards/export/bulk error:', error);
+    logger.error('report-cards', 'POST /api/report-cards/export/bulk failed', error);
     return apiServerError();
   }
 }

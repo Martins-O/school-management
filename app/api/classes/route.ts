@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Class from '@/lib/models/Class';
 import { createClassSchema, classQuerySchema } from '@/lib/validation/class';
@@ -71,7 +72,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('GET /api/classes error:', error);
+    logger.error('classes', 'GET /api/classes failed', error);
     return apiServerError();
   }
 }
@@ -133,7 +134,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('POST /api/classes error:', error);
+    logger.error('classes', 'POST /api/classes failed', error);
     return apiServerError();
   }
 }

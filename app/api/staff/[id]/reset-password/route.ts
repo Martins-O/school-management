@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import bcrypt from 'bcryptjs';
@@ -52,7 +53,7 @@ export async function POST(
       },
     });
   } catch (error) {
-    console.error('POST /api/staff/[id]/reset-password error:', error);
+    logger.error('staff', 'POST /api/staff/[id]/reset-password failed', error);
     return apiServerError();
   }
 }

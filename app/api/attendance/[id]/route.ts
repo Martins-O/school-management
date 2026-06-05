@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Attendance from '@/lib/models/Attendance';
 import { updateAttendanceSchema } from '@/lib/validation/attendance';
@@ -56,7 +57,7 @@ export async function PATCH(
 
     return apiSuccess({ attendance: record });
   } catch (error) {
-    console.error('PATCH /api/attendance/[id] error:', error);
+    logger.error('attendance', 'PATCH /api/attendance/[id] failed', error);
     return apiServerError();
   }
 }

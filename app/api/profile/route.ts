@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import bcrypt from 'bcryptjs';
@@ -41,7 +42,7 @@ export async function GET() {
 
     return apiSuccess({ user });
   } catch (error) {
-    console.error('GET /api/profile error:', error);
+    logger.error('profile', 'GET /api/profile failed', error);
     return apiServerError();
   }
 }
@@ -113,7 +114,7 @@ export async function PATCH(request: NextRequest) {
 
     return apiSuccess({ user: updatedUser });
   } catch (error) {
-    console.error('PATCH /api/profile error:', error);
+    logger.error('profile', 'PATCH /api/profile failed', error);
     return apiServerError();
   }
 }

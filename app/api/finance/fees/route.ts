@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
 import mongoose from 'mongoose';
@@ -64,7 +65,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    console.error('GET /api/finance/fees error:', error);
+    logger.error('finance/fees', 'GET /api/finance/fees failed', error);
     return apiServerError();
   }
 }

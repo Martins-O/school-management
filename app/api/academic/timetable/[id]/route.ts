@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
 import { updateTimetableSchema } from '@/lib/validation/timetable';
@@ -47,7 +48,7 @@ export async function PATCH(
 
     return apiSuccess({ entry });
   } catch (error) {
-    console.error('PATCH /api/academic/timetable/[id] error:', error);
+    logger.error('academic/timetable', 'PATCH /api/academic/timetable/[id] failed', error);
     return apiServerError();
   }
 }
@@ -72,7 +73,7 @@ export async function DELETE(
 
     return apiSuccess({ deleted: true });
   } catch (error) {
-    console.error('DELETE /api/academic/timetable/[id] error:', error);
+    logger.error('academic/timetable', 'DELETE /api/academic/timetable/[id] failed', error);
     return apiServerError();
   }
 }

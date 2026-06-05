@@ -3,6 +3,7 @@ import { z } from 'zod';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
 import { apiNotFound, apiForbidden, apiServerError } from '@/lib/api/response';
+import { logger } from '@/lib/logger';
 
 const querySchema = z.object({
   slug: z.string().min(1, 'Slug is required'),
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ schoolId: school._id.toString() });
   } catch (error) {
-    console.error('resolve-school error:', error);
+    logger.error('internal', 'resolve-school failed', error);
     return apiServerError();
   }
 }

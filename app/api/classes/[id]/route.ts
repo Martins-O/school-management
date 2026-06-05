@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Class from '@/lib/models/Class';
 import { updateClassSchema } from '@/lib/validation/class';
@@ -77,7 +78,7 @@ export async function PATCH(
 
     return apiSuccess({ class: cls });
   } catch (error) {
-    console.error('PATCH /api/classes/[id] error:', error);
+    logger.error('classes', 'PATCH /api/classes/[id] failed', error);
     return apiServerError();
   }
 }

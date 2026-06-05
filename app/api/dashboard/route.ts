@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import User from '@/lib/models/User';
@@ -112,8 +113,8 @@ export async function GET() {
         upcomingTimetable,
       },
     });
-  } catch (error: any) {
-    console.error('Dashboard Error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to load dashboard', details: error?.message || String(error) }, { status: 500 });
+  } catch (error: unknown) {
+    logger.error('dashboard', 'Dashboard GET failed', error);
+    return NextResponse.json({ success: false, error: 'Failed to load dashboard' }, { status: 500 });
   }
 }

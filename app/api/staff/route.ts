@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import bcrypt from 'bcryptjs';
@@ -84,7 +85,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('GET /api/staff error:', error);
+    logger.error('staff', 'GET /api/staff failed', error);
     return apiServerError();
   }
 }
@@ -150,7 +151,7 @@ export async function POST(request: NextRequest) {
       temporaryPassword: tempPassword,
     });
   } catch (error) {
-    console.error('POST /api/staff error:', error);
+    logger.error('staff', 'POST /api/staff failed', error);
     return apiServerError();
   }
 }

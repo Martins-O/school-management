@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
 import { paymentSchema } from '@/lib/validation/fee';
@@ -85,7 +86,7 @@ export async function POST(
 
     return apiSuccess({ fee: updated });
   } catch (error) {
-    console.error('POST /api/finance/fees/[id]/payment error:', error);
+    logger.error('finance/fees', 'POST /api/finance/fees/[id]/payment failed', error);
     return apiServerError();
   }
 }

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
 import { apiSuccess, apiBadRequest, apiServerError } from '@/lib/api/response';
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
 
     return apiSuccess({ available: !existing });
   } catch (error) {
-    console.error('GET /api/onboarding/check-slug error:', error);
+    logger.error('onboarding', 'GET /api/onboarding/check-slug failed', error);
     return apiServerError();
   }
 }

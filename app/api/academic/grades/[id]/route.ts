@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Grade from '@/lib/models/Grade';
 import mongoose from 'mongoose';
@@ -69,7 +70,7 @@ export async function PATCH(
 
     return apiSuccess({ grade });
   } catch (error) {
-    console.error('PATCH /api/academic/grades/[id] error:', error);
+    logger.error('academic/grades', 'PATCH /api/academic/grades/[id] failed', error);
     return apiServerError();
   }
 }

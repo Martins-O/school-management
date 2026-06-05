@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
 import { reportCardTemplateSchema } from '@/lib/validation/reportCard';
@@ -38,7 +39,7 @@ export async function GET() {
 
     return apiSuccess({ template });
   } catch (error) {
-    console.error('GET /api/report-cards/template error:', error);
+    logger.error('report-cards', 'GET /api/report-cards/template failed', error);
     return apiServerError();
   }
 }
@@ -81,7 +82,7 @@ export async function PUT(request: NextRequest) {
 
     return apiSuccess({ template });
   } catch (error) {
-    console.error('PUT /api/report-cards/template error:', error);
+    logger.error('report-cards', 'PUT /api/report-cards/template failed', error);
     return apiServerError();
   }
 }

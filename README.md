@@ -129,12 +129,12 @@ After submission, the school is provisioned and you can log in at the chosen sub
 
 ### 7. Demo login credentials (after seeding)
 
-| School               | URL                                   | Email                   | Password     | Role  |
-|----------------------|---------------------------------------|-------------------------|--------------|-------|
-| Greenfield Primary   | `http://greenfield.localhost:3000`    | `admin@greenfield.sch`  | `password123`| ADMIN |
-| Greenfield Primary   | `http://greenfield.localhost:3000`    | `teacher1@greenfield.sch` | `password123` | TEACHER |
-| Summit Secondary     | `http://summit.localhost:3000`        | `admin@summit.sch`      | `password123`| ADMIN |
-| Summit Secondary     | `http://summit.localhost:3000`        | `teacher1@summit.sch`   | `password123`| TEACHER |
+| School             | URL                                | Email                     | Password      | Role    |
+|--------------------|------------------------------------|---------------------------|---------------|---------|
+| Greenfield Primary | `http://greenfield.localhost:3000` | `admin@greenfield.sch`    | `password123` | ADMIN   |
+| Greenfield Primary | `http://greenfield.localhost:3000` | `teacher1@greenfield.sch` | `password123` | TEACHER |
+| Summit Secondary   | `http://summit.localhost:3000`     | `admin@summit.sch`        | `password123` | ADMIN   |
+| Summit Secondary   | `http://summit.localhost:3000`     | `teacher1@summit.sch`     | `password123` | TEACHER |
 
 ---
 

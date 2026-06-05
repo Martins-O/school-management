@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import User from '@/lib/models/User';
@@ -58,7 +59,7 @@ export async function GET(
 
     return apiSuccess({ reportCard: data });
   } catch (error) {
-    console.error('GET /api/report-cards/[studentId] error:', error);
+    logger.error('report-cards', 'GET /api/report-cards/[studentId] failed', error);
     return apiServerError();
   }
 }

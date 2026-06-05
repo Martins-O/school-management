@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { apiNotFound, apiForbidden } from '@/lib/api/response';
+import { logger } from '@/lib/logger';
 
 const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin']);
 
@@ -46,7 +47,8 @@ export async function resolveTenant(
     requestHeaders.set('x-school-id', data.schoolId);
 
     return NextResponse.next({ request: { headers: requestHeaders } });
-  } catch {
+  } catch (e) {
+    logger.error('middleware', 'resolveTenant failed', e);
     return apiNotFound('Unknown tenant');
   }
 }

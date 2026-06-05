@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import {
@@ -34,7 +35,7 @@ export async function POST(
 
     return apiSuccess({ student });
   } catch (error) {
-    console.error('POST /api/students/[id]/withdraw error:', error);
+    logger.error('students', 'POST /api/students/[id]/withdraw failed', error);
     return apiServerError();
   }
 }

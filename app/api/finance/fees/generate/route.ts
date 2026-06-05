@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import FeeStructure from '@/lib/models/FeeStructure';
 import Student from '@/lib/models/Student';
@@ -119,7 +120,7 @@ export async function POST(request: NextRequest) {
 
     return apiSuccess({ created, skipped, totalStructures: structures.length, totalStudents: students.length });
   } catch (error) {
-    console.error('POST /api/finance/fees/generate error:', error);
+    logger.error('finance/fees', 'POST /api/finance/fees/generate failed', error);
     return apiServerError();
   }
 }

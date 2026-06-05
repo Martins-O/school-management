@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
+import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import { updateStaffSchema } from '@/lib/validation/staff';
@@ -40,7 +41,7 @@ export async function GET(
 
     return apiSuccess({ staff: user });
   } catch (error) {
-    console.error('GET /api/staff/[id] error:', error);
+    logger.error('staff', 'GET /api/staff/[id] failed', error);
     return apiServerError();
   }
 }
@@ -117,7 +118,7 @@ export async function PATCH(
 
     return apiSuccess({ staff: user });
   } catch (error) {
-    console.error('PATCH /api/staff/[id] error:', error);
+    logger.error('staff', 'PATCH /api/staff/[id] failed', error);
     return apiServerError();
   }
 }
@@ -147,7 +148,7 @@ export async function DELETE(
 
     return apiSuccess({ staff: user });
   } catch (error) {
-    console.error('DELETE /api/staff/[id] error:', error);
+    logger.error('staff', 'DELETE /api/staff/[id] failed', error);
     return apiServerError();
   }
 }
