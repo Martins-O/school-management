@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { escapeRegex } from '@/lib/utils/escapeRegex';
 
 export function studentFilter(schoolId: string, params: {
   classId?: string;
@@ -25,9 +26,10 @@ export function studentFilter(schoolId: string, params: {
   }
 
   if (params.search) {
+    const escaped = escapeRegex(params.search);
     filter.$or = [
-      { firstName: { $regex: params.search, $options: 'i' } },
-      { lastName: { $regex: params.search, $options: 'i' } },
+      { firstName: { $regex: escaped, $options: 'i' } },
+      { lastName: { $regex: escaped, $options: 'i' } },
     ];
   }
 
@@ -50,10 +52,11 @@ export function staffFilter(schoolId: string, params: {
   if (params.isActive !== undefined) filter.isActive = params.isActive;
 
   if (params.search) {
+    const escaped = escapeRegex(params.search);
     filter.$or = [
-      { firstName: { $regex: params.search, $options: 'i' } },
-      { lastName: { $regex: params.search, $options: 'i' } },
-      { email: { $regex: params.search, $options: 'i' } },
+      { firstName: { $regex: escaped, $options: 'i' } },
+      { lastName: { $regex: escaped, $options: 'i' } },
+      { email: { $regex: escaped, $options: 'i' } },
     ];
   }
 
