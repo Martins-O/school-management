@@ -120,7 +120,7 @@ The wizard guides you through:
 3. **Configuration** — Currency, academic year/terms setup, grading mode (percentage or letter grades with boundaries)
 4. **Admin account** — Create the initial administrator
 
-After submission, the school is provisioned and you can log in at the chosen subdomain.
+After submission, the school is provisioned, and you can log in at the chosen subdomain.
 
 > **Note**: The onboarding endpoint is rate-limited to 3 attempts per IP per minute
 > to prevent abuse.
@@ -140,13 +140,13 @@ After submission, the school is provisioned and you can log in at the chosen sub
 
 ## Environment Variables
 
-| Variable                  | Required | Default                 | Description                                                  |
-|---------------------------|----------|-------------------------|--------------------------------------------------------------|
-| `MONGODB_URI`             | Yes      | —                       | MongoDB connection string                                    |
-| `NEXTAUTH_SECRET`         | Yes      | —                       | JWT signing secret (`openssl rand -base64 32`)               |
-| `NEXTAUTH_URL`            | Yes      | `http://localhost:3000` | Canonical URL for auth callbacks                             |
-| `NEXT_PUBLIC_APP_DOMAIN`  | Yes      | `localhost:3000`        | Domain exposed to client (used for subdomain routing in UI)  |
-| `INTERNAL_API_TOKEN`      | Yes      | —                       | Shared secret for internal API calls (`openssl rand -base64 32`) |
+| Variable                 | Required | Default                 | Description                                                      |
+|--------------------------|----------|-------------------------|------------------------------------------------------------------|
+| `MONGODB_URI`            | Yes      | —                       | MongoDB connection string                                        |
+| `NEXTAUTH_SECRET`        | Yes      | —                       | JWT signing secret (`openssl rand -base64 32`)                   |
+| `NEXTAUTH_URL`           | Yes      | `http://localhost:3000` | Canonical URL for auth callbacks                                 |
+| `NEXT_PUBLIC_APP_DOMAIN` | Yes      | `localhost:3000`        | Domain exposed to client (used for subdomain routing in UI)      |
+| `INTERNAL_API_TOKEN`     | Yes      | —                       | Shared secret for internal API calls (`openssl rand -base64 32`) |
 
 All variables are documented in `.env.example`.
 
