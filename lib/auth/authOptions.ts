@@ -17,61 +17,67 @@ export const authOptions: NextAuthOptions = {
         slug: { label: 'School Slug', type: 'text' },
       },
       async authorize(credentials, req) {
-        if (!credentials?.email || !credentials?.password) return null;
+        try {
+          if (!credentials?.email || !credentials?.password) return null;
 
-        let host: string | undefined;
-        if (req?.headers && typeof (req.headers as Record<string, unknown>).get === 'function') {
-          host = (req.headers as Headers).get('host') ?? undefined;
-        } else {
-          host = (req?.headers as Record<string, string | undefined>)?.host;
-        }
+          await connectDB();
 
-        await connectDB();
+          // Determine tenant: try subdomain first, then credentials slug
+          let host: string | undefined;
+          if (req?.headers && typeof (req.headers as Record<string, unknown>).get === 'function') {
+            host = (req.headers as Headers).get('host') ?? undefined;
+          } else {
+            host = (req?.headers as Record<string, string | undefined>)?.host;
+          }
+          const slug = (host ? parseSubdomain(host) : null) ?? credentials.slug ?? null;
 
-        // Determine tenant: try subdomain first, then credentials slug
-        const slug = (host ? parseSubdomain(host) : null) ?? credentials.slug ?? null;
-
-        if (slug) {
-          const school = await School.findOne({ slug, isActive: true })
-            .select('_id')
-            .lean();
-          if (school) {
-            const schoolId = school._id as unknown as mongoose.Types.ObjectId;
-            const user = await User.findOne({
-              email: credentials.email,
-              schoolId,
-              isActive: true,
-            } as Record<string, unknown>);
-            if (user) {
-              const valid = await bcrypt.compare(credentials.password, user.passwordHash);
-              if (!valid) return null;
-              return {
-                id: user._id.toString(),
-                email: user.email,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                schoolId: user.schoolId.toString(),
-                role: user.role,
-              };
+          // Try slug-based lookup first
+          if (slug) {
+            const school = await School.findOne({ slug, isActive: true }).select('_id').lean();
+            if (school) {
+              const schoolId = school._id as unknown as mongoose.Types.ObjectId;
+              const user = await User.findOne({
+                email: credentials.email,
+                schoolId,
+                isActive: true,
+              } as Record<string, unknown>);
+              if (user) {
+                const valid = await bcrypt.compare(credentials.password, user.passwordHash);
+                if (!valid) return null;
+                return {
+                  id: user._id.toString(),
+                  email: user.email,
+                  firstName: user.firstName,
+                  lastName: user.lastName,
+                  schoolId: user.schoolId.toString(),
+                  role: user.role,
+                };
+              }
             }
           }
+
+          // Fallback to email-only across all schools
+          const user = await User.findOne({ email: credentials.email, isActive: true })
+            .select('passwordHash schoolId role firstName lastName email')
+            .lean();
+          if (user) {
+            const valid = await bcrypt.compare(credentials.password, user.passwordHash as string);
+            if (!valid) return null;
+            return {
+              id: (user._id as mongoose.Types.ObjectId).toString(),
+              email: user.email,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              schoolId: user.schoolId.toString(),
+              role: user.role as string,
+            };
+          }
+        } catch (e) {
+          // If anything fails (connectDB, query, bcrypt), deny access
+          return null;
         }
 
-        // Fallback: look up user by email across all schools
-        const user = await User.findOne({ email: credentials.email, isActive: true })
-          .select('passwordHash schoolId role firstName lastName email')
-          .lean();
-        if (!user) return null;
-        const valid = await bcrypt.compare(credentials.password, user.passwordHash);
-        if (!valid) return null;
-        return {
-          id: (user._id as mongoose.Types.ObjectId).toString(),
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          schoolId: user.schoolId.toString(),
-          role: user.role,
-        };
+        return null;
       },
     }),
   ],
