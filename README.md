@@ -46,12 +46,16 @@ Edit `.env.local` and set:
 - `MONGODB_URI` — your MongoDB connection string (e.g. `mongodb://localhost:27017/school-management`)
 - `NEXTAUTH_SECRET` — generate one with `openssl rand -base64 32`
 - `NEXTAUTH_URL` — `http://localhost:3000`
-- `APP_DOMAIN` — `localhost:3000`
+- `NEXT_PUBLIC_APP_DOMAIN` — `localhost:3000`
+- `INTERNAL_API_TOKEN` — generate one with `openssl rand -base64 32`
 
 ### 3. Configure subdomain routing (hosts file)
 
-The app uses subdomain-based tenant routing (e.g. `greenfield.localhost:3000`).
-Add these entries to your `/etc/hosts` file:
+The app uses **subdomain-based tenant routing**. Each school gets a unique subdomain
+(e.g. `greenfield.localhost:3000`). The Next.js middleware extracts the subdomain
+from the `Host` header on every request to resolve the tenant.
+
+Add these entries to your `/etc/hosts` file so the subdomains resolve locally:
 
 ```
 127.0.0.1 greenfield.localhost
@@ -62,7 +66,10 @@ Add these entries to your `/etc/hosts` file:
 On macOS / Linux, edit with `sudo nano /etc/hosts` and add the lines above.
 On Windows, edit `C:\Windows\System32\drivers\etc\hosts` as Administrator.
 
-This maps school subdomains to your local dev server.
+**Reserved subdomains** (cannot be used as school slugs): `www`, `app`, `admin`.
+
+> **Note**: When navigating to a school subdomain locally, the root path `/`
+> automatically redirects to `/dashboard`.
 
 ### 4. Start the development server
 
@@ -83,12 +90,13 @@ npm run seed
 
 ## Environment Variables
 
-| Variable          | Required | Default                 | Description                                    |
-|-------------------|----------|-------------------------|------------------------------------------------|
-| `MONGODB_URI`     | Yes      | —                       | MongoDB connection string                      |
-| `NEXTAUTH_SECRET` | Yes      | —                       | JWT signing secret (`openssl rand -base64 32`) |
-| `NEXTAUTH_URL`    | Yes      | `http://localhost:3000` | Canonical URL for auth callbacks               |
-| `APP_DOMAIN`      | Yes      | `localhost:3000`        | Domain used for subdomain routing              |
+| Variable                  | Required | Default                 | Description                                                  |
+|---------------------------|----------|-------------------------|--------------------------------------------------------------|
+| `MONGODB_URI`             | Yes      | —                       | MongoDB connection string                                    |
+| `NEXTAUTH_SECRET`         | Yes      | —                       | JWT signing secret (`openssl rand -base64 32`)               |
+| `NEXTAUTH_URL`            | Yes      | `http://localhost:3000` | Canonical URL for auth callbacks                             |
+| `NEXT_PUBLIC_APP_DOMAIN`  | Yes      | `localhost:3000`        | Domain exposed to client (used for subdomain routing in UI)  |
+| `INTERNAL_API_TOKEN`      | Yes      | —                       | Shared secret for internal API calls (`openssl rand -base64 32`) |
 
 All variables are documented in `.env.example`.
 
@@ -193,8 +201,8 @@ Deploy to [Vercel](https://vercel.com/):
 
 1. Push the repo to GitHub
 2. Import into Vercel
-3. Set environment variables (`MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `APP_DOMAIN`)
-4. Update `APP_DOMAIN` to your production domain (e.g. `schools.com`)
+3. Set environment variables (`MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_DOMAIN`, `INTERNAL_API_TOKEN`)
+4. Update `NEXT_PUBLIC_APP_DOMAIN` to your production domain (e.g. `schools.com`)
 5. Configure wildcard DNS `*.schools.com` → your Vercel deployment
 
 For production, configure a proper MongoDB instance (Atlas or self-hosted).
