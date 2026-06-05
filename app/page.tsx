@@ -86,35 +86,14 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [subdomainInput]);
 
-  // Handle subdomain portal navigation
+  // Handle portal launch
   const handleLaunchPortal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!subdomainInput.trim() || slugStatus !== 'found') return;
     
     const slug = subdomainInput.toLowerCase().trim();
-    // Redirect to subdomain
-    if (typeof window !== 'undefined') {
-      const host = window.location.host; // e.g. "localhost:3000" or "educore.com"
-      const protocol = window.location.protocol; // "http:" or "https:"
-      
-      // If we are already on a subdomain or base domain, let's form the destination URL
-      // In local dev: greenfield.localhost:3000
-      let baseDomain = host;
-      if (host.includes('localhost')) {
-        // Strip existing subdomains if any
-        const parts = host.split('.');
-        if (parts.length > 2) {
-          baseDomain = parts.slice(-2).join('.'); // takes "localhost:3000"
-        }
-      } else {
-        const parts = host.split('.');
-        if (parts.length > 2) {
-          baseDomain = parts.slice(-2).join('.');
-        }
-      }
-
-      window.location.href = `${protocol}//${slug}.${baseDomain}/auth/login`;
-    }
+    // Redirect to login with slug param (works on all deployments)
+    router.push(`/auth/login?slug=${encodeURIComponent(slug)}`);
   };
 
   // Dynamic Content Tabs

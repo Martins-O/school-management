@@ -16,6 +16,8 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials, req) {
+        if (!credentials?.email || !credentials?.password) return null;
+
         let host: string | undefined;
 
         if (req?.headers && typeof (req.headers as Record<string, unknown>).get === 'function') {
@@ -24,9 +26,14 @@ export const authOptions: NextAuthOptions = {
           host = (req?.headers as Record<string, string | undefined>)?.host;
         }
 
-        if (!host) return null;
+        let slug = host ? parseSubdomain(host) : null;
 
-        const slug = parseSubdomain(host);
+        // On base-domain deployments (e.g. project.vercel.app), no subdomain
+        // is detected. Fall back to the slug passed from the login form.
+        if (!slug) {
+          slug = (credentials as Record<string, string>).slug || null;
+        }
+
         if (!slug) return null;
 
         await connectDB();
@@ -39,7 +46,7 @@ export const authOptions: NextAuthOptions = {
         const schoolId = school._id as unknown as mongoose.Types.ObjectId;
 
         const user = await User.findOne({
-          email: credentials?.email,
+          email: credentials.email,
           schoolId,
           isActive: true,
         } as Record<string, unknown>);

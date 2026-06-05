@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
 import { Button } from '@/components/ui/Button';
 import { 
@@ -14,8 +14,10 @@ import {
   AlertCircle 
 } from 'lucide-react';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const schoolSlug = searchParams.get('slug') || '';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -37,6 +39,7 @@ export default function LoginPage() {
       const result = await signIn('credentials', {
         email,
         password,
+        slug: schoolSlug,
         redirect: false,
       });
 
@@ -164,5 +167,13 @@ export default function LoginPage() {
 
       </div>
     </AuthSplitLayout>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }
