@@ -20,79 +20,52 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null;
 
         let host: string | undefined;
-
         if (req?.headers && typeof (req.headers as Record<string, unknown>).get === 'function') {
           host = (req.headers as Headers).get('host') ?? undefined;
         } else {
           host = (req?.headers as Record<string, string | undefined>)?.host;
         }
 
-        let slug = host ? parseSubdomain(host) : null;
-
-        // On base-domain deployments (e.g. project.vercel.app), no subdomain
-        // is detected. Fall back to the slug passed from the login form.
-        if (!slug) {
-          slug = credentials.slug || null;
-        }
-
         await connectDB();
 
-        let schoolId: mongoose.Types.ObjectId | null = null;
+        // Determine tenant: try subdomain first, then credentials slug
+        const slug = (host ? parseSubdomain(host) : null) ?? credentials.slug ?? null;
 
         if (slug) {
           const school = await School.findOne({ slug, isActive: true })
             .select('_id')
             .lean();
           if (school) {
-            schoolId = school._id as unknown as mongoose.Types.ObjectId;
+            const schoolId = school._id as unknown as mongoose.Types.ObjectId;
+            const user = await User.findOne({
+              email: credentials.email,
+              schoolId,
+              isActive: true,
+            } as Record<string, unknown>);
+            if (user) {
+              const valid = await bcrypt.compare(credentials.password, user.passwordHash);
+              if (!valid) return null;
+              return {
+                id: user._id.toString(),
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                schoolId: user.schoolId.toString(),
+                role: user.role,
+              };
+            }
           }
         }
 
-        // If slug-based lookup fails or is absent, look up user by email
-        // across all schools in this deployment (single-tenant-safe fallback).
-        if (!schoolId) {
-          const userByEmail = await User.findOne({
-            email: credentials.email,
-            isActive: true,
-          })
-            .select('passwordHash schoolId role firstName lastName email')
-            .lean();
-          if (userByEmail) {
-            const valid = await bcrypt.compare(
-              credentials.password,
-              userByEmail.passwordHash
-            );
-            if (!valid) return null;
-
-            return {
-              id: (userByEmail._id as mongoose.Types.ObjectId).toString(),
-              email: userByEmail.email,
-              firstName: userByEmail.firstName,
-              lastName: userByEmail.lastName,
-              schoolId: userByEmail.schoolId.toString(),
-              role: userByEmail.role,
-            };
-          }
-          return null;
-        }
-
-        const user = await User.findOne({
-          email: credentials.email,
-          schoolId,
-          isActive: true,
-        } as Record<string, unknown>);
-
+        // Fallback: look up user by email across all schools
+        const user = await User.findOne({ email: credentials.email, isActive: true })
+          .select('passwordHash schoolId role firstName lastName email')
+          .lean();
         if (!user) return null;
-
-        const valid = await bcrypt.compare(
-          credentials?.password ?? '',
-          user.passwordHash
-        );
-
+        const valid = await bcrypt.compare(credentials.password, user.passwordHash);
         if (!valid) return null;
-
         return {
-          id: user._id.toString(),
+          id: (user._id as mongoose.Types.ObjectId).toString(),
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
