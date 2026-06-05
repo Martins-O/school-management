@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
@@ -8,6 +8,8 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { deriveLetterGrade, getScorePercentage, getGradeColor } from '@/utils/grading';
+import { useClasses } from '@/hooks/useClasses';
+import { useApi } from '@/hooks/useApi';
 import type { IGradeBoundary as GradeBoundary } from '@/types/school';
 
 interface ClassOption {
@@ -46,15 +48,34 @@ interface AcademicYearConfig {
   terms: { name: string }[];
 }
 
+interface SchoolResponse {
+  school: {
+    gradingConfig: GradingConfig;
+    academicYearConfig?: AcademicYearConfig;
+  };
+}
+
+interface SubjectsResponse {
+  subjects: SubjectOption[];
+}
+
+interface StaffProfileResponse {
+  staff: {
+    assignedSubjectIds: string[];
+  };
+}
+
 export default function GradesPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
   const userId = session?.user?.id;
 
-  const [classes, setClasses] = useState<ClassOption[]>([]);
-  const [subjects, setSubjects] = useState<SubjectOption[]>([]);
-  const [gradingConfig, setGradingConfig] = useState<GradingConfig | null>(null);
-  const [academicYearConfig, setAcademicYearConfig] = useState<AcademicYearConfig | null>(null);
+  const { classes } = useClasses();
+  const { data: subjectsData } = useApi<SubjectsResponse>('/api/academic/subjects?limit=200');
+  const { data: schoolData } = useApi<SchoolResponse>('/api/school');
+  const { data: staffProfile } = useApi<StaffProfileResponse>(
+    !isAdmin && userId ? `/api/staff/${userId}` : null
+  );
 
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('');
@@ -71,62 +92,26 @@ export default function GradesPage() {
 
   const scoreRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
+  const school = schoolData?.school;
+  const gradingConfig = school?.gradingConfig ?? null;
+  const academicYearConfig = school?.academicYearConfig as AcademicYearConfig | undefined;
+
+  const rawSubjects = subjectsData?.subjects ?? [];
+  const assignedIds = new Set(
+    (staffProfile?.staff?.assignedSubjectIds ?? []).map((id: string) => id.toString())
+  );
+  const subjects: SubjectOption[] = !isAdmin && userId
+    ? rawSubjects.filter((s) => assignedIds.has(s._id))
+    : rawSubjects;
+
   useEffect(() => {
-    async function init() {
-      try {
-        const [classRes, subjectRes, schoolRes] = await Promise.all([
-          fetch('/api/classes?limit=100'),
-          fetch('/api/academic/subjects?limit=200'),
-          fetch('/api/school'),
-        ]);
-
-        const classJson = await classRes.json();
-        const subjectJson = await subjectRes.json();
-        const schoolJson = await schoolRes.json();
-
-        if (classJson.success) setClasses(classJson.data.classes);
-
-        let subjectList: SubjectOption[] = [];
-        if (subjectJson.success) {
-          subjectList = subjectJson.data.subjects;
-        }
-
-        if (schoolJson.success && schoolJson.data.school) {
-          const school = schoolJson.data.school;
-          setGradingConfig(school.gradingConfig ?? { mode: 'PERCENTAGE' });
-          const acConfig = school.academicYearConfig as AcademicYearConfig | undefined;
-          if (acConfig) {
-            setAcademicYearConfig(acConfig);
-            setAcademicYear(acConfig.currentYear || '');
-            setTerm(acConfig.terms?.[0]?.name || '');
-          }
-        }
-
-        // Teacher filtering of subjects
-        if (!isAdmin && userId) {
-          try {
-            const staffRes = await fetch(`/api/staff/${userId}`);
-            const staffJson = await staffRes.json();
-            if (staffJson.success && staffJson.data) {
-              const assignedIds = new Set(
-                (staffJson.data.assignedSubjectIds || []).map(
-                  (id: { toString: () => string }) => id.toString()
-                )
-              );
-              subjectList = subjectList.filter((s) => assignedIds.has(s._id));
-            }
-          } catch {
-            // non-critical
-          }
-        }
-
-        setSubjects(subjectList);
-      } catch {
-        // non-critical
+    if (academicYearConfig) {
+      setAcademicYear(academicYearConfig.currentYear || '');
+      if (academicYearConfig.terms?.length > 0) {
+        setTerm(academicYearConfig.terms[0].name);
       }
     }
-    init();
-  }, [isAdmin, userId]);
+  }, [academicYearConfig]);
 
   const loadStudents = useCallback(async () => {
     if (!selectedClass || !selectedSubject || !term || !academicYear) return;

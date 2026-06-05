@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { Banknote, Landmark, AlertTriangle, Clock, ShieldAlert } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -10,6 +10,7 @@ import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { RecordPaymentModal } from '@/components/modules/finance/RecordPaymentModal';
+import { useFinance } from '@/hooks/useFinance';
 
 interface OutstandingItem {
   _id: string;
@@ -37,10 +38,6 @@ export default function FinanceOverviewPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
 
-  const [data, setData] = useState<OverviewData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
   const [payModal, setPayModal] = useState<{
     feeId: string;
     description: string;
@@ -48,20 +45,9 @@ export default function FinanceOverviewPage() {
     currency: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (!isAdmin) {
-      setLoading(false);
-      return;
-    }
-    fetch('/api/finance/overview')
-      .then((r) => r.json())
-      .then((j) => {
-        if (j.success) setData(j.data);
-        else setError(j.error || 'Failed to load');
-      })
-      .catch(() => setError('Failed to load'))
-      .finally(() => setLoading(false));
-  }, [isAdmin]);
+  const { overview, loading, error, refetch } = useFinance();
+
+  const data = overview as OverviewData | null;
 
   if (!isAdmin) {
     return (
@@ -297,10 +283,7 @@ export default function FinanceOverviewPage() {
           onClose={() => setPayModal(null)}
           onSuccess={() => {
             setPayModal(null);
-            fetch('/api/finance/overview')
-              .then((r) => r.json())
-              .then((j) => { if (j.success) setData(j.data); })
-              .catch(() => {});
+            refetch();
           }}
         />
       )}

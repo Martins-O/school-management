@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { useClasses } from '@/hooks/useClasses';
+import { useApi } from '@/hooks/useApi';
 
 interface StaffMember {
   _id: string;
@@ -19,55 +20,27 @@ interface ClassItem {
   name: string;
   level: string;
   academicYear: string;
-  teacherId: string | null;
+  teacherId?: string;
   studentIds: string[];
+}
+
+interface StaffResponse {
+  staff: StaffMember[];
 }
 
 export default function ClassListPage() {
   const { data: session } = useSession();
   const router = useRouter();
 
-  const [classes, setClasses] = useState<ClassItem[]>([]);
-  const [staff, setStaff] = useState<StaffMember[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { classes, loading: classesLoading, error: classesError } = useClasses();
+  const { data: staffData, loading: staffLoading } = useApi<StaffResponse>('/api/staff?limit=200');
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true);
-      setError('');
+  const staff = staffData?.staff ?? [];
+  const loading = classesLoading || staffLoading;
+  const error = classesError;
 
-      try {
-        const [classRes, staffRes] = await Promise.all([
-          fetch('/api/classes?limit=100'),
-          fetch('/api/staff?limit=200'),
-        ]);
-
-        const classJson = await classRes.json();
-        const staffJson = await staffRes.json();
-
-        if (!classJson.success) {
-          setError(classJson.error || 'Failed to load classes');
-          return;
-        }
-
-        setClasses(classJson.data.classes);
-        if (staffJson.success) {
-          setStaff(staffJson.data.staff ?? []);
-        }
-      } catch {
-        setError('Failed to load classes');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    load();
-  }, []);
-
-  function getTeacherName(teacherId: string | null) {
+  function getTeacherName(teacherId: string | undefined | null) {
     if (!teacherId) return null;
     const teacher = staff.find((s) => s._id === teacherId);
     return teacher ? `${teacher.firstName} ${teacher.lastName}` : null;

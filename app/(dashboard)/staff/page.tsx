@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StaffModal } from '@/components/modules/staff/StaffModal';
+import { useStaff } from '@/hooks/useStaff';
 
 interface StaffMember {
   _id: string;
@@ -29,22 +30,10 @@ interface StaffMember {
   createdAt: string;
 }
 
-interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
 export default function StaffListPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const [staff, setStaff] = useState<StaffMember[]>([]);
-  const [pagination, setPagination] = useState<Pagination | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
@@ -56,38 +45,15 @@ export default function StaffListPage() {
 
   const isAdmin = session?.user?.role === 'ADMIN';
 
-  const fetchStaff = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const isActiveParam =
+    statusFilter === 'active' ? 'true' : statusFilter === 'inactive' ? 'false' : undefined;
 
-    try {
-      const params = new URLSearchParams();
-      params.set('page', page.toString());
-      if (search) params.set('search', search);
-      if (roleFilter) params.set('role', roleFilter);
-      if (statusFilter === 'active') params.set('isActive', 'true');
-      else if (statusFilter === 'inactive') params.set('isActive', 'false');
-
-      const res = await fetch(`/api/staff?${params}`);
-      const json = await res.json();
-
-      if (!json.success) {
-        setError(json.error || 'Failed to load staff');
-        return;
-      }
-
-      setStaff(json.data.staff);
-      setPagination(json.data.pagination);
-    } catch {
-      setError('Failed to load staff');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, search, roleFilter, statusFilter]);
-
-  useEffect(() => {
-    fetchStaff();
-  }, [fetchStaff]);
+  const { staff, pagination, loading, error, refetch } = useStaff({
+    page: String(page),
+    ...(search ? { search } : {}),
+    ...(roleFilter ? { role: roleFilter } : {}),
+    ...(isActiveParam ? { isActive: isActiveParam } : {}),
+  });
 
   function updateQuery(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -126,7 +92,7 @@ export default function StaffListPage() {
         alert(json.error || 'Failed to deactivate');
         return;
       }
-      fetchStaff();
+      refetch();
     } catch {
       alert('Failed to deactivate');
     }
@@ -434,7 +400,7 @@ export default function StaffListPage() {
               columns={columns}
               data={staff}
               loading={loading}
-              onRowClick={(member: StaffMember) => router.push(`/staff/${member._id}`)}
+              onRowClick={(member) => router.push(`/staff/${member._id}`)}
               emptyMessage="No matching staff members found."
             />
           </div>
@@ -476,7 +442,7 @@ export default function StaffListPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         staff={editingStaff}
-        onSaved={fetchStaff}
+        onSaved={refetch}
       />
     </div>
   );

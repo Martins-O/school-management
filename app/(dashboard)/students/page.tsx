@@ -1,6 +1,5 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, UserPlus, Users } from 'lucide-react';
@@ -9,6 +8,8 @@ import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useStudents } from '@/hooks/useStudents';
+import { useClasses } from '@/hooks/useClasses';
 
 interface Guardian {
   name: string;
@@ -33,23 +34,10 @@ interface ClassOption {
   name: string;
 }
 
-interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
 export default function StudentListPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const [students, setStudents] = useState<Student[]>([]);
-  const [classes, setClasses] = useState<ClassOption[]>([]);
-  const [pagination, setPagination] = useState<Pagination | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   const search = searchParams.get('search') || '';
   const classFilter = searchParams.get('classId') || '';
@@ -59,53 +47,14 @@ export default function StudentListPage() {
 
   const isAdmin = session?.user?.role === 'ADMIN';
 
-  useEffect(() => {
-    async function loadClasses() {
-      try {
-        const res = await fetch('/api/classes?limit=200');
-        const json = await res.json();
-        if (json.success) {
-          setClasses(json.data.classes ?? []);
-        }
-      } catch {
-        // non-critical
-      }
-    }
-    loadClasses();
-  }, []);
-
-  const fetchStudents = useCallback(async () => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const params = new URLSearchParams();
-      params.set('page', page.toString());
-      if (search) params.set('search', search);
-      if (classFilter) params.set('classId', classFilter);
-      if (levelFilter) params.set('level', levelFilter);
-      if (statusFilter) params.set('status', statusFilter);
-
-      const res = await fetch(`/api/students?${params}`);
-      const json = await res.json();
-
-      if (!json.success) {
-        setError(json.error || 'Failed to load students');
-        return;
-      }
-
-      setStudents(json.data.students);
-      setPagination(json.data.pagination);
-    } catch {
-      setError('Failed to load students');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, search, classFilter, levelFilter, statusFilter]);
-
-  useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
+  const { classes } = useClasses();
+  const { students, pagination, loading, error, refetch } = useStudents({
+    page: String(page),
+    ...(search ? { search } : {}),
+    ...(classFilter ? { classId: classFilter } : {}),
+    ...(levelFilter ? { level: levelFilter } : {}),
+    ...(statusFilter ? { status: statusFilter } : {}),
+  });
 
   function updateQuery(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -435,7 +384,7 @@ export default function StudentListPage() {
               columns={columns}
               data={students}
               loading={loading}
-              onRowClick={(s: Student) => router.push(`/students/${s._id}`)}
+              onRowClick={(s) => router.push(`/students/${s._id}`)}
               emptyMessage="No matching students found."
             />
           </div>

@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { useClasses } from '@/hooks/useClasses';
+import { useAttendance } from '@/hooks/useAttendance';
 
 type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
 
@@ -38,35 +40,14 @@ export default function AttendanceLandingPage() {
   const router = useRouter();
   const isAdmin = session?.user?.role === 'ADMIN';
 
-  const [classes, setClasses] = useState<ClassItem[]>([]);
-  const [records, setRecords] = useState<AttendanceRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const todayStr = new Date().toISOString().slice(0, 10);
 
-  useEffect(() => {
-    async function init() {
-      setLoading(true);
-      try {
-        const classRes = await fetch('/api/classes?limit=200');
-        const classJson = await classRes.json();
-        const classList: ClassItem[] = classJson.success ? classJson.data.classes : [];
-        setClasses(classList);
+  const { classes, loading: classesLoading } = useClasses();
+  const { records, loading: attLoading } = useAttendance(
+    isAdmin ? { dateFrom: todayStr, dateTo: todayStr, limit: '500' } : {}
+  );
 
-        if (isAdmin && classList.length > 0) {
-          const attRes = await fetch(`/api/attendance?dateFrom=${todayStr}&dateTo=${todayStr}&limit=500`);
-          const attJson = await attRes.json();
-          if (attJson.success) {
-            setRecords(attJson.data.attendance);
-          }
-        }
-      } catch {
-        // non-critical
-      } finally {
-        setLoading(false);
-      }
-    }
-    init();
-  }, [isAdmin, todayStr]);
+  const loading = classesLoading || attLoading;
 
   const classSummary = useMemo(() => {
     const map = new Map<string, { present: number; absent: number; late: number; excused: number }>();
