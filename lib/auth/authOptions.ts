@@ -23,7 +23,6 @@ export const authOptions: NextAuthOptions = {
 
           await connectDB();
 
-          // Determine tenant: try subdomain first, then credentials slug
           let host: string | undefined;
           if (req?.headers && typeof (req.headers as Record<string, unknown>).get === 'function') {
             host = (req.headers as Headers).get('host') ?? undefined;
@@ -32,7 +31,7 @@ export const authOptions: NextAuthOptions = {
           }
           const slug = (host ? parseSubdomain(host) : null) ?? credentials.slug ?? null;
 
-          // Try slug-based lookup first
+          // Try slug-scoped lookup first
           if (slug) {
             const school = await School.findOne({ slug, isActive: true }).select('_id').lean();
             if (school) {
@@ -51,12 +50,13 @@ export const authOptions: NextAuthOptions = {
                   firstName: user.firstName,
                   lastName: user.lastName,
                   schoolId: user.schoolId.toString(),
-                role: user.role as UserRole,
-              };
+                  role: user.role as UserRole,
+                };
+              }
             }
           }
 
-          // Fallback to email-only across all schools
+          // Fallback: email-only across all schools
           const user = await User.findOne({ email: credentials.email, isActive: true })
             .select('passwordHash schoolId role firstName lastName email')
             .lean();
@@ -72,8 +72,7 @@ export const authOptions: NextAuthOptions = {
               role: user.role as UserRole,
             };
           }
-        } catch (e) {
-          // If anything fails (connectDB, query, bcrypt), deny access
+        } catch {
           return null;
         }
 
