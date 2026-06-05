@@ -4,8 +4,9 @@ import { logger } from '@/lib/logger';
 
 const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin']);
 
-// Domains where a 3-part hostname is the base app, not a tenant subdomain.
-const BASE_DOMAINS = ['vercel.app', 'onrender.com', 'localhost'];
+// Two-part hosting domains where the project gets its own subdomain.
+// e.g. project.vercel.app → main app, slug.project.vercel.app → tenant.
+const TWO_PART_PLATFORMS = ['vercel.app', 'onrender.com'];
 
 export function parseSubdomain(host: string): string | null {
   if (!host) return null;
@@ -15,14 +16,20 @@ export function parseSubdomain(host: string): string | null {
   // Local dev: slug.localhost is a subdomain
   if (parts.length === 2 && parts[1] === 'localhost') return parts[0];
 
-  // For *.vercel.app, *.onrender.com — the first part is the project name,
-  // not a school slug. No subdomain detected.
-  if (parts.length >= 3) {
-    const tld = parts.slice(-2).join('.');
-    if (BASE_DOMAINS.includes(tld)) return null;
+  // For platforms where the base domain is 2 parts (e.g. vercel.app):
+  //   3 parts = project.vercel.app       → main app, no tenant slug
+  //   4+ parts = slug.project.vercel.app → tenant subdomain
+  if (parts.length >= 2) {
+    const suffix = parts.slice(-2).join('.');
+    if (TWO_PART_PLATFORMS.includes(suffix)) {
+      if (parts.length === 3) return null;  // project.vercel.app
+      if (parts.length >= 4) return parts[0]; // slug.project.vercel.app
+    }
   }
 
-  // 3+ parts on a custom domain: treat first part as tenant slug
+  // Custom domain (e.g. educore.com):
+  //   2 parts = apex domain (no tenant)
+  //   3+ parts = subdomain → first part is tenant slug
   if (parts.length >= 3) return parts[0];
 
   return null;
