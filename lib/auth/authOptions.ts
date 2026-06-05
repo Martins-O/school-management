@@ -35,16 +35,46 @@ export const authOptions: NextAuthOptions = {
           slug = credentials.slug || null;
         }
 
-        if (!slug) return null;
-
         await connectDB();
 
-        const school = await School.findOne({ slug, isActive: true })
-          .select('_id')
-          .lean();
-        if (!school) return null;
+        let schoolId: mongoose.Types.ObjectId | null = null;
 
-        const schoolId = school._id as unknown as mongoose.Types.ObjectId;
+        if (slug) {
+          const school = await School.findOne({ slug, isActive: true })
+            .select('_id')
+            .lean();
+          if (school) {
+            schoolId = school._id as unknown as mongoose.Types.ObjectId;
+          }
+        }
+
+        // If slug-based lookup fails or is absent, look up user by email
+        // across all schools in this deployment (single-tenant-safe fallback).
+        if (!schoolId) {
+          const userByEmail = await User.findOne({
+            email: credentials.email,
+            isActive: true,
+          })
+            .select('passwordHash schoolId role firstName lastName email')
+            .lean();
+          if (userByEmail) {
+            const valid = await bcrypt.compare(
+              credentials.password,
+              userByEmail.passwordHash
+            );
+            if (!valid) return null;
+
+            return {
+              id: (userByEmail._id as mongoose.Types.ObjectId).toString(),
+              email: userByEmail.email,
+              firstName: userByEmail.firstName,
+              lastName: userByEmail.lastName,
+              schoolId: userByEmail.schoolId.toString(),
+              role: userByEmail.role,
+            };
+          }
+          return null;
+        }
 
         const user = await User.findOne({
           email: credentials.email,
