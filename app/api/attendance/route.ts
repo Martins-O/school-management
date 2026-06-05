@@ -13,6 +13,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { attendanceFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -40,50 +41,34 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId };
+    let teacherAssignedClassIds: string[] | undefined;
 
     if (session.user.role === 'TEACHER') {
-      if (classId) {
-        const teacher = await User.findOne({ _id: session.user.id, schoolId })
-          .select('assignedClassIds')
-          .lean();
+      const teacher = await User.findOne({ _id: session.user.id, schoolId })
+        .select('assignedClassIds')
+        .lean();
 
-        const ids = (teacher?.assignedClassIds ?? []).map((id) => id.toString());
+      const ids = (teacher?.assignedClassIds ?? []).map((id) => id.toString());
+
+      if (classId) {
         if (!ids.includes(classId)) {
           return apiForbidden('You do not have access to this class');
         }
       } else if (!studentId) {
-        const teacher = await User.findOne({ _id: session.user.id, schoolId })
-          .select('assignedClassIds')
-          .lean();
-
-        const ids = (teacher?.assignedClassIds ?? []).map((id) => id.toString());
-        if (ids.length > 0) {
-          filter.classId = { $in: ids };
-        } else {
+        if (ids.length === 0) {
           return apiSuccess({ attendance: [], pagination: null });
         }
+        teacherAssignedClassIds = ids;
       }
     }
 
-    if (classId) {
-      filter.classId = classId;
-    }
-
-    if (studentId) {
-      filter.studentId = studentId;
-    }
-
-    if (dateFrom || dateTo) {
-      const dateFilter: Record<string, unknown> = {};
-      if (dateFrom) dateFilter.$gte = new Date(dateFrom);
-      if (dateTo) {
-        const endDate = new Date(dateTo);
-        endDate.setHours(23, 59, 59, 999);
-        dateFilter.$lte = endDate;
-      }
-      filter.date = dateFilter;
-    }
+    const filter = attendanceFilter(schoolId, {
+      classId,
+      studentId,
+      dateFrom,
+      dateTo,
+      teacherAssignedClassIds,
+    });
 
     if (report) {
       if (session.user.role !== 'ADMIN') {

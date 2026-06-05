@@ -14,7 +14,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
-import mongoose from 'mongoose';
+import { timetableFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -36,15 +36,12 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId };
-
-    if (session.user.role === 'TEACHER') {
-      filter.teacherId = new mongoose.Types.ObjectId(session.user.id);
-    }
-    if (classId) filter.classId = new mongoose.Types.ObjectId(classId);
-    if (teacherId && session.user.role === 'ADMIN')
-      filter.teacherId = new mongoose.Types.ObjectId(teacherId);
-    if (dayOfWeek !== undefined) filter.dayOfWeek = dayOfWeek;
+    const filter = timetableFilter(schoolId, {
+      classId,
+      teacherId: session.user.role === 'ADMIN' ? teacherId : undefined,
+      dayOfWeek: dayOfWeek !== undefined ? String(dayOfWeek) : undefined,
+      teacherSelfId: session.user.role === 'TEACHER' ? session.user.id : undefined,
+    });
 
     const entries = await Timetable.find(filter)
       .populate('subjectId', 'name code')

@@ -13,6 +13,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { subjectFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -34,8 +35,7 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId, isActive: true };
-    if (level) filter.level = level;
+    const filter = subjectFilter(schoolId, { level });
 
     const skip = (page - 1) * limit;
 

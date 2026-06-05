@@ -6,6 +6,7 @@ import connectDB from '@/lib/db/connect';
 import Grade from '@/lib/models/Grade';
 import Subject from '@/lib/models/Subject';
 import Student from '@/lib/models/Student';
+import User from '@/lib/models/User';
 import { bulkGradeSchema, gradeQuerySchema } from '@/lib/validation/grade';
 import {
   apiSuccess,
@@ -15,6 +16,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { gradeFilter } from '@/lib/api/filters';
 import mongoose, { type AnyBulkWriteOperation } from 'mongoose';
 import type { GradeDocument } from '@/lib/models/Grade';
 
@@ -43,32 +45,33 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const baseFilter: Record<string, unknown> = { schoolId };
+    let teacherAssignedSubjectIds: mongoose.Types.ObjectId[] | undefined;
 
     if (session.user.role === 'TEACHER') {
-      const teacher = await mongoose.model('User').findById(session.user.id)
+      const teacher = await User.findById(session.user.id)
         .select('assignedSubjectIds')
         .lean() as { assignedSubjectIds: mongoose.Types.ObjectId[] } | null;
 
       if (!teacher) return apiForbidden();
 
+      teacherAssignedSubjectIds = teacher.assignedSubjectIds;
+
       if (subjectId) {
-        const hasAccess = teacher.assignedSubjectIds.some(
-          (s: mongoose.Types.ObjectId) => s.toString() === subjectId
+        const hasAccess = teacherAssignedSubjectIds.some(
+          (s) => s.toString() === subjectId
         );
         if (!hasAccess) return apiForbidden('You can only view grades for your assigned subjects');
-        baseFilter.subjectId = new mongoose.Types.ObjectId(subjectId);
-      } else {
-        baseFilter.subjectId = { $in: teacher.assignedSubjectIds };
       }
     }
 
-    if (studentId) baseFilter.studentId = new mongoose.Types.ObjectId(studentId);
-    if (classId) baseFilter.classId = new mongoose.Types.ObjectId(classId);
-    if (subjectId && session.user.role === 'ADMIN')
-      baseFilter.subjectId = new mongoose.Types.ObjectId(subjectId);
-    if (term) baseFilter.term = term;
-    if (academicYear) baseFilter.academicYear = academicYear;
+    const baseFilter = gradeFilter(schoolId, {
+      studentId,
+      classId,
+      subjectId,
+      term,
+      academicYear,
+      teacherAssignedSubjectIds,
+    });
 
     const skip = (page - 1) * limit;
 

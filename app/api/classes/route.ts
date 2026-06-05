@@ -13,6 +13,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { classFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -37,19 +38,11 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId };
-
-    if (session.user.role === 'TEACHER') {
-      filter.teacherId = session.user.id;
-    }
-
-    if (level) {
-      filter.level = level;
-    }
-
-    if (academicYear) {
-      filter.academicYear = academicYear;
-    }
+    const filter = classFilter(schoolId, {
+      level,
+      academicYear,
+      teacherId: session.user.role === 'TEACHER' ? session.user.id : undefined,
+    });
 
     const skip = (page - 1) * limit;
 
@@ -110,18 +103,14 @@ export async function POST(request: NextRequest) {
       return apiBadRequest('A class with this name already exists for this academic year');
     }
 
-    const classData: Record<string, unknown> = {
+    const cls = await Class.create({
       schoolId,
       name,
       level,
       academicYear,
       studentIds: [],
-    };
-    if (teacherId) {
-      classData.teacherId = teacherId;
-    }
-
-    const cls = await Class.create(classData);
+      ...(teacherId ? { teacherId } : {}),
+    });
 
     return apiCreated({
       class: {

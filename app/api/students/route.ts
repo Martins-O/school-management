@@ -14,6 +14,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { studentFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId };
+    let teacherAssignedClassIds: string[] | undefined;
 
     if (session.user.role === 'TEACHER') {
       const teacher = await User.findOne({ _id: session.user.id, schoolId })
@@ -51,39 +52,20 @@ export async function GET(request: NextRequest) {
         return apiSuccess({ students: [], pagination: { page, limit, total: 0, totalPages: 0 } });
       }
 
-      filter.classId = { $in: teacher.assignedClassIds };
-    }
+      teacherAssignedClassIds = teacher.assignedClassIds.map((id: { toString(): string }) => id.toString());
 
-    if (classId) {
-      if (session.user.role === 'TEACHER') {
-        const teacher = await User.findOne({ _id: session.user.id, schoolId })
-          .select('assignedClassIds')
-          .lean();
-
-        const ids = (teacher?.assignedClassIds ?? []).map((id) => id.toString());
-        if (!ids.includes(classId)) {
-          return apiForbidden('You do not have access to this class');
-        }
+      if (classId && !teacherAssignedClassIds.includes(classId)) {
+        return apiForbidden('You do not have access to this class');
       }
-      filter.classId = classId;
     }
 
-    if (level) {
-      filter.level = level;
-    }
-
-    if (status) {
-      filter.status = status;
-    } else if (session.user.role === 'TEACHER') {
-      filter.status = 'ACTIVE';
-    }
-
-    if (search) {
-      filter.$or = [
-        { firstName: { $regex: search, $options: 'i' } },
-        { lastName: { $regex: search, $options: 'i' } },
-      ];
-    }
+    const filter = studentFilter(schoolId, {
+      classId,
+      level,
+      status,
+      search,
+      teacherAssignedClassIds,
+    });
 
     const skip = (page - 1) * limit;
 

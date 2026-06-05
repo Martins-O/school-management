@@ -14,6 +14,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { feeStructureFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -38,10 +39,7 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId, isActive: true };
-    if (term) filter.term = term;
-    if (academicYear) filter.academicYear = academicYear;
-    if (applicableTo) filter.applicableTo = applicableTo;
+    const filter = feeStructureFilter(schoolId, { term, academicYear, applicableTo });
 
     const skip = (page - 1) * limit;
 

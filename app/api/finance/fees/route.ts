@@ -4,7 +4,6 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
-import mongoose from 'mongoose';
 import { feeQuerySchema } from '@/lib/validation/fee';
 import {
   apiSuccess,
@@ -13,6 +12,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { feeFilter } from '@/lib/api/filters';
 
 export async function GET(request: NextRequest) {
   try {
@@ -39,13 +39,7 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId };
-
-    if (studentId) filter.studentId = new mongoose.Types.ObjectId(studentId);
-    if (status) filter.status = status;
-    if (term) filter.term = term;
-    if (academicYear) filter.academicYear = academicYear;
-    if (classId) filter.classId = new mongoose.Types.ObjectId(classId);
+    const filter = feeFilter(schoolId, { studentId, status, term, academicYear, classId });
 
     const skip = (page - 1) * limit;
 

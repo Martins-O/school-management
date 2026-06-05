@@ -14,6 +14,7 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
+import { staffFilter } from '@/lib/api/filters';
 
 const SALT_ROUNDS = 12;
 
@@ -41,27 +42,12 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const filter: Record<string, unknown> = { schoolId };
-
-    if (session.user.role === 'TEACHER') {
-      filter._id = session.user.id;
-    }
-
-    if (role) {
-      filter.role = role;
-    }
-
-    if (isActive !== undefined) {
-      filter.isActive = isActive;
-    }
-
-    if (search) {
-      filter.$or = [
-        { firstName: { $regex: search, $options: 'i' } },
-        { lastName: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-      ];
-    }
+    const filter = staffFilter(schoolId, {
+      role,
+      isActive,
+      search,
+      selfOnly: session.user.role === 'TEACHER' ? session.user.id : undefined,
+    });
 
     const skip = (page - 1) * limit;
 
