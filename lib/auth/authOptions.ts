@@ -6,6 +6,7 @@ import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import School from '@/lib/models/School';
 import { parseSubdomain } from '@/lib/middleware/resolveTenant';
+import type { UserRole } from '@/types/user';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -50,9 +51,8 @@ export const authOptions: NextAuthOptions = {
                   firstName: user.firstName,
                   lastName: user.lastName,
                   schoolId: user.schoolId.toString(),
-                  role: user.role,
-                };
-              }
+                role: user.role as UserRole,
+              };
             }
           }
 
@@ -69,7 +69,7 @@ export const authOptions: NextAuthOptions = {
               firstName: user.firstName,
               lastName: user.lastName,
               schoolId: user.schoolId.toString(),
-              role: user.role as string,
+              role: user.role as UserRole,
             };
           }
         } catch (e) {
