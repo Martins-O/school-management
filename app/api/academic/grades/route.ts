@@ -15,7 +15,8 @@ import {
   apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
-import mongoose from 'mongoose';
+import mongoose, { type AnyBulkWriteOperation } from 'mongoose';
+import type { GradeDocument } from '@/lib/models/Grade';
 
 export async function GET(request: NextRequest) {
   try {
@@ -148,12 +149,12 @@ export async function POST(request: NextRequest) {
     const enrolledIds = new Set(enrolledStudents.map((s) => s._id.toString()));
 
     const userId = session.user.id;
-    const operations = records
+    const operations: AnyBulkWriteOperation<GradeDocument>[] = records
       .filter((r) => enrolledIds.has(r.studentId))
       .map((r) => ({
         updateOne: {
           filter: {
-            schoolId,
+            schoolId: new mongoose.Types.ObjectId(schoolId),
             studentId: new mongoose.Types.ObjectId(r.studentId),
             subjectId: new mongoose.Types.ObjectId(subjectId),
             term,
@@ -161,7 +162,7 @@ export async function POST(request: NextRequest) {
           },
           update: {
             $set: {
-              schoolId,
+              schoolId: new mongoose.Types.ObjectId(schoolId),
               studentId: new mongoose.Types.ObjectId(r.studentId),
               subjectId: new mongoose.Types.ObjectId(subjectId),
               classId: new mongoose.Types.ObjectId(classId),
@@ -178,8 +179,7 @@ export async function POST(request: NextRequest) {
 
     if (operations.length === 0) return apiBadRequest('No valid student records provided');
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await Grade.bulkWrite(operations as any);
+    await Grade.bulkWrite(operations);
 
     const createdGrades = await Grade.find({
       schoolId,
