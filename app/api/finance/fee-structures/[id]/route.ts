@@ -25,6 +25,7 @@ export async function PATCH(
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const { id } = await params;
 
     let body: unknown;
@@ -64,6 +65,7 @@ export async function DELETE(
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const { id } = await params;
 
     await connectDB();

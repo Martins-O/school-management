@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
     if (!session) return apiUnauthorized('Authentication required');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     const { searchParams } = request.nextUrl;
     const parsed = attendanceQuerySchema.safeParse({

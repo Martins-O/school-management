@@ -25,6 +25,7 @@ export async function POST(
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const { id } = await params;
 
     let body: unknown;

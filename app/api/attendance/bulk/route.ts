@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
     if (!session) return apiUnauthorized('Authentication required');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

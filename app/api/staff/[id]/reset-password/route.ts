@@ -27,6 +27,7 @@ export async function POST(
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can reset passwords');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     await connectDB();
 

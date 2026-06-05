@@ -28,6 +28,7 @@ export async function GET(
     if (!session) return apiUnauthorized('Authentication required');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     await connectDB();
 
@@ -120,6 +121,7 @@ export async function PATCH(
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update students');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

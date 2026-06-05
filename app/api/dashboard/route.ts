@@ -11,7 +11,7 @@ import Timetable from '@/lib/models/Timetable';
 import School from '@/lib/models/School';
 import '@/lib/models/Subject';
 import '@/lib/models/Class';
-import { apiSuccess, apiUnauthorized, apiServerError } from '@/lib/api/response';
+import { apiSuccess, apiUnauthorized, apiForbidden, apiServerError } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 
 export async function GET(request: NextRequest) {
@@ -20,6 +20,7 @@ export async function GET(request: NextRequest) {
     if (!session) return apiUnauthorized();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     await connectDB();
 

@@ -26,6 +26,7 @@ export async function GET(
     if (!session) return apiUnauthorized();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const { studentId } = await params;
 
     const { searchParams } = request.nextUrl;

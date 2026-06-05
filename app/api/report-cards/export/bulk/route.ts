@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can bulk export');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

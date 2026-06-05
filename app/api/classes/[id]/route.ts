@@ -26,6 +26,7 @@ export async function PATCH(
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update classes');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

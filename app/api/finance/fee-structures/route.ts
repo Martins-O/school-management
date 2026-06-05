@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     const { searchParams } = request.nextUrl;
     const parsed = feeStructureQuerySchema.safeParse({
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
     if (session.user.role !== 'ADMIN') return apiForbidden();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

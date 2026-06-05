@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
     if (!session) return apiUnauthorized();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     const { searchParams } = request.nextUrl;
     const parsed = timetableQuerySchema.safeParse({
@@ -65,6 +66,7 @@ export async function POST(request: NextRequest) {
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can manage timetable');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

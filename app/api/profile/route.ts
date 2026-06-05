@@ -10,6 +10,7 @@ import {
   apiSuccess,
   apiBadRequest,
   apiUnauthorized,
+  apiForbidden,
   apiServerError,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
     if (!session) return apiUnauthorized('Authentication required');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const userId = session.user.id;
 
     await connectDB();
@@ -54,6 +56,7 @@ export async function PATCH(request: NextRequest) {
     if (!session) return apiUnauthorized('Authentication required');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const userId = session.user.id;
 
     let body: unknown;

@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
     if (!session) return apiUnauthorized();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     await connectDB();
 
@@ -49,6 +50,7 @@ export async function PATCH(request: NextRequest) {
     if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can update school settings');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
 
     let body: unknown;
     try {

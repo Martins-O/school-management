@@ -25,6 +25,7 @@ export async function PATCH(
     if (!session) return apiUnauthorized();
 
     const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
     const { id } = await params;
 
     let body: unknown;
