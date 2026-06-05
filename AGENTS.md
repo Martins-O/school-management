@@ -256,23 +256,63 @@ These are the canonical shapes. Do not deviate without updating this file.
 }
 ```
 
+### FeeStructure
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,
+  name: string,
+  amount: number,
+  currency: string,          // inherited from School.currency
+  applicableTo: 'ALL' | 'CLASS' | 'STUDENT',
+  classId?: ObjectId,        // required if applicableTo is 'CLASS'
+  term: string,
+  academicYear: string,
+  isActive: boolean,
+  createdAt: Date,
+}
+```
+
 ### Fee
 ```typescript
 {
   _id: ObjectId,
   schoolId: ObjectId,
   studentId: ObjectId,
+  feeStructureId: ObjectId,  // reference to FeeStructure
   description: string,
   amount: number,
   currency: string,          // ISO 4217, e.g. "GBP", "NGN"
   dueDate: Date,
   status: 'UNPAID' | 'PARTIAL' | 'PAID',
+  term: string,
+  academicYear: string,
   payments: [{
     amount: number,
     paidAt: Date,
     recordedBy: ObjectId,
   }],
   createdAt: Date,
+}
+// Compound unique: { schoolId, feeStructureId, studentId, term, academicYear }
+```
+
+### ReportCardTemplate
+```typescript
+{
+  _id: ObjectId,
+  schoolId: ObjectId,        // unique — one template per school
+  logoUrl?: string,
+  headerText: string,        // default: "School Report Card"
+  footerText: string,
+  columnLabels: {
+    subject: string,         // default: "Subject"
+    score: string,           // default: "Score"
+    grade: string,           // default: "Grade"
+    remarks: string,         // default: "Remarks"
+  },
+  showAttendanceSummary: boolean,
+  updatedAt: Date,
 }
 ```
 
@@ -461,6 +501,14 @@ a proxy. Document this in README.md.
 - **Grades**: Model with `schoolId`, `studentId`, `subjectId`, `classId`, `term`, `academicYear`, `score`, `maxScore`, `gradedBy`. Compound unique `{ schoolId, studentId, subjectId, term, academicYear }`. Score+maxScore only (raw) — letter grade derived at render via `utils/grading.ts:deriveLetterGrade()`. API: GET (filtered, paginated, teacher-scoped to `assignedSubjectIds`), POST bulk upsert, PATCH single. UI: class+subject+term selector → per-student score sheet with status badges.
 - **Report Cards**: Model (ReportCardTemplate) with one-per-school upsert pattern. API: `GET/PUT /api/report-cards/template` (admin), `GET /api/report-cards/[studentId]` (aggregated data), `POST .../export` (single PDF), `POST /api/report-cards/export/bulk` (ZIP). PDF generation via `puppeteer` with A4 HTML template. Aggregation includes student profile, grades with derived letter grades, attendance summary (term-scoped), and class teacher name. UI: preview page with student+term selector and download button, admin template editor, admin bulk export page.
 - **School Config API**: `GET /api/school` returns `academicYearConfig` and `gradingConfig`.
+
+### Finance Module Details
+- **Fee Structure**: Model with `schoolId`, `name`, `amount`, `currency` (inherited from School), `applicableTo` (`ALL`/`CLASS`/`STUDENT`), `classId` (nullable), `term`, `academicYear`, `isActive`. API: GET (paginated, filtered by term/academicYear/applicableTo), POST, PATCH, DELETE. UI: admin list with create/edit slide panel.
+- **Fee (Invoice)**: Model with `schoolId`, `studentId`, `feeStructureId`, `description`, `amount`, `currency`, `dueDate`, `status` (`UNPAID`/`PARTIAL`/`PAID`), `payments[]`, `term`, `academicYear`. Compound unique `{ schoolId, feeStructureId, studentId, term, academicYear }`. API: GET (paginated, filterable by student/status/term/year/class), POST bulk generation from fee structures. UI: admin overview with stats cards (total invoiced/collected/outstanding/overdue) + outstanding list + record payment modal.
+- **Invoice Generation**: Admin selects term + academic year + optional class + optional fee structures → bulk-creates fees for all matching active students. Skips existing invoices via compound unique.
+- **Payment Recording**: Modal on outstanding list records partial or full payment against an invoice. Payment is appended to `payments[]` array; `status` is auto-calculated (`PARTIAL` if totalPaid < amount, `PAID` if totalPaid >= amount).
+- **Outstanding Reporting**: Aggregated via `Fee.aggregate()` with `$lookup` to student and class collections. Returns paginated, sortable list. Separate endpoint for overview stats.
+- **Contribution**: Finance is admin-only. No teacher access to any finance data.
 
 ## 13. Remaining Open Questions
 
