@@ -453,7 +453,7 @@ a proxy. Document this in README.md.
 | Class Management | Complete |
 | Attendance | Complete |
 | Academic (Subjects, Timetable, Grades) | Complete |
-| Finance | Pending |
+| Finance | Complete |
 
 ### Academic Module Details
 - **Subject**: Model with `schoolId`, `name`, `code`, `level`, `isActive`. Compound unique `{ schoolId, code }`. API: GET/POST list, PATCH/DELETE soft per ID. UI: list + inline create + deactivate.
