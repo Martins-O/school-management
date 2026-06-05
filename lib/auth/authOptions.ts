@@ -57,14 +57,12 @@ export const authOptions: NextAuthOptions = {
           }
 
           // Fallback: email-only across all schools
-          const user = await User.findOne({ email: credentials.email, isActive: true })
-            .select('passwordHash schoolId role firstName lastName email')
-            .lean();
+          const user = await User.findOne({ email: credentials.email, isActive: true } as Record<string, unknown>);
           if (user) {
-            const valid = await bcrypt.compare(credentials.password, user.passwordHash as string);
+            const valid = await bcrypt.compare(credentials.password, user.passwordHash);
             if (!valid) return null;
             return {
-              id: (user._id as mongoose.Types.ObjectId).toString(),
+              id: user._id.toString(),
               email: user.email,
               firstName: user.firstName,
               lastName: user.lastName,
@@ -72,7 +70,8 @@ export const authOptions: NextAuthOptions = {
               role: user.role as UserRole,
             };
           }
-        } catch {
+        } catch (e) {
+          console.error('[authorize] error:', e);
           return null;
         }
 
