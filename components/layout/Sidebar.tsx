@@ -24,7 +24,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/', icon: <LayoutDashboard className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Dashboard', href: '/dashboard', icon: <LayoutDashboard className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Students', href: '/students', icon: <Users className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Classes', href: '/classes', icon: <GraduationCap className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Staff', href: '/staff', icon: <Building2 className="h-5 w-5 shrink-0" />, adminOnly: true },
@@ -48,8 +48,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin);
 
   function isActive(href: string) {
-    if (href === '/') return pathname === '/';
-    return pathname.startsWith(href);
+    return pathname === href || pathname.startsWith(href + '/');
   }
 
   return (

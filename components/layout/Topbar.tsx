@@ -6,6 +6,7 @@ import { Bell, Menu, User, Settings, LogOut, Check, Trash2, Shield, Sparkles, X 
 import { useEffect, useState, useRef } from 'react';
 
 const routeTitles: Record<string, string> = {
+  '/dashboard': 'Dashboard',
   '/': 'Dashboard',
   '/students': 'Students',
   '/classes': 'Classes',
