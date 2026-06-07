@@ -42,7 +42,7 @@ export async function resolveTenant(
   fetcher: Fetcher = globalThis.fetch
 ): Promise<NextResponse> {
   const host = request.headers.get('host') ?? '';
-  const slug = parseSubdomain(host);
+  const slug = parseSubdomain(host) ?? request.nextUrl.searchParams.get('slug');
 
   if (!slug || RESERVED_SUBDOMAINS.has(slug)) {
     return NextResponse.next();

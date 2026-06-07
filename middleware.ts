@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
   // On school subdomains, redirect root '/' to '/dashboard'
   // so users don't see the marketing landing page
   const host = request.headers.get('host') ?? ''
-  const slug = parseSubdomain(host)
+  const slug = parseSubdomain(host) ?? request.nextUrl.searchParams.get('slug')
   if (slug && !RESERVED_SUBDOMAINS.has(slug) && pathname === '/') {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
