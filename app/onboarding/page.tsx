@@ -210,10 +210,21 @@ export default function OnboardingPage() {
           admin: { firstName: form.adminFirstName, lastName: form.adminLastName, email: form.adminEmail, password: form.adminPassword },
         }),
       });
+      if (!res.ok) {
+        let msg = 'Onboarding failed';
+        try { const json = await res.json(); msg = json.error || msg; } catch {}
+        setError(msg); return;
+      }
       const json = await res.json();
       if (!json.success) { setError(json.error || 'Onboarding failed'); return; }
       sessionStorage.removeItem(STORAGE_KEY); setCompleted(true);
-    } catch { setError('An unexpected error occurred. Please try again.'); }
+    } catch (err) {
+      if (err instanceof TypeError && err.message === 'Failed to fetch') {
+        setError('Network error — check your connection or disable browser extensions (crypto wallets) that may interfere.');
+      } else {
+        setError('An unexpected error occurred. Please try again.');
+      }
+    }
     finally { setSubmitting(false); }
   }
 
