@@ -65,11 +65,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   };
 
   const getRoleVariant = () => {
-    if (isLoading) return 'outline';
+    if (isLoading) return 'neutral';
     if (isSuperAdmin) return 'info';
     if (isAdmin) return 'info';
     if (isTeacher) return 'success';
-    return 'outline';
+    return 'neutral';
   };
 
   return (

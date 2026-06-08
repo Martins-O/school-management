@@ -117,8 +117,8 @@ export async function PATCH(request: NextRequest) {
     await user.save();
 
     // Convert to object and omit passwordHash using destructuring
-    const updatedUser = user.toObject();
-    delete (updatedUser as any).passwordHash;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { passwordHash, ...updatedUser } = user.toObject();
 
     return apiSuccess({ user: updatedUser });
   } catch (error) {

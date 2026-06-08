@@ -115,6 +115,7 @@ export default function DashboardPage() {
           <p className="text-sm md:text-base text-white/80 leading-relaxed font-medium">
             Here&apos;s an overview of today&apos;s status in your school workspace. All systems are operating normally.
           </p>
+
         </div>
       </div>
 
