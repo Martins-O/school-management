@@ -425,7 +425,7 @@ export default function Home() {
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
             <a href="#features" className="hover:text-white transition-colors">Features</a>
-            <a href="#portal" className="hover:text-white transition-colors">Portal Finder</a>
+            <a href="https://school-management-xi-bay.vercel.app/#portal" className="hover:text-white transition-colors">Portal Finder</a>
             <a href="#pricing" className="hover:text-white transition-colors">Pricing Plans</a>
             <a href="#faqs" className="hover:text-white transition-colors">FAQs</a>
           </nav>
@@ -461,12 +461,13 @@ export default function Home() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
-              <a 
-                href="#portal"
+              <a
+                href="https://school-management-xi-bay.vercel.app/#portal"
                 className="px-6 py-3 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-white font-medium text-sm transition-all hover:bg-slate-850 flex items-center justify-center gap-2"
               >
                 <Search className="h-4 w-4 text-blue-400" /> Find Your School Portal
               </a>
+
               <button 
                 onClick={() => router.push('/onboarding')}
                 className="px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm transition-all shadow-xl shadow-blue-500/10 flex items-center justify-center gap-2"
@@ -493,10 +494,9 @@ export default function Home() {
           </div>
 
           {/* Interactive Hero Widget */}
-          <div className="lg:col-span-5 relative">
+          <div id="portal" className="lg:col-span-5 relative">
             <div className="absolute -inset-1.5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-30 animate-pulse" />
             <div className="relative bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
-              
               <div className="flex items-center justify-between pb-4 border-b border-slate-900">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-rose-500" />
@@ -840,7 +840,7 @@ export default function Home() {
               Create New School Instance <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <a 
-              href="#portal"
+              href="https://school-management-xi-bay.vercel.app/#portal"
               className="px-6 py-3 rounded-lg bg-slate-950 border border-slate-850 hover:border-slate-800 text-slate-300 font-medium text-sm transition-all hover:text-white flex items-center justify-center gap-1.5"
             >
               Staff Portal Access
