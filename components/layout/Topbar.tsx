@@ -17,6 +17,8 @@ const routeTitles: Record<string, string> = {
   '/report-cards': 'Report Cards',
   '/settings': 'School Settings',
   '/profile': 'Profile Settings',
+  '/feedback': 'Feedback',
+  '/feedback/new': 'Submit Feedback',
 };
 
 function getTitle(pathname: string): string {

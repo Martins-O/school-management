@@ -4,6 +4,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
+import SystemAdmin from '@/lib/models/SystemAdmin';
 import School from '@/lib/models/School';
 import RefreshToken from '@/lib/models/RefreshToken';
 import { parseSubdomain } from '@/lib/middleware/resolveTenant';
@@ -27,25 +28,42 @@ export const authOptions: NextAuthOptions = {
           await connectDB();
 
           const slug = credentials.slug ?? null;
-          if (!slug) return null;
 
-          const school = await School.findOne({ slug, isActive: true }).select('_id').lean();
-          if (!school) return null;
+          if (slug) {
+            const school = await School.findOne({ slug, isActive: true }).select('_id').lean();
+            if (!school) return null;
 
-          const schoolId = school._id as unknown as mongoose.Types.ObjectId;
-          const user = await User.findOne({ email: credentials.email, schoolId, isActive: true } as Record<string, unknown>);
-          if (!user) return null;
+            const schoolId = school._id as unknown as mongoose.Types.ObjectId;
+            const user = await User.findOne({ email: credentials.email, schoolId, isActive: true } as Record<string, unknown>);
+            if (!user) return null;
 
-          const valid = await bcrypt.compare(credentials.password, user.passwordHash);
+            const valid = await bcrypt.compare(credentials.password, user.passwordHash);
+            if (!valid) return null;
+
+            return {
+              id: user._id.toString(),
+              email: user.email,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              schoolId: user.schoolId.toString(),
+              role: user.role as UserRole,
+              rememberMe: credentials.rememberMe === 'true',
+            };
+          }
+
+          const superAdmin = await SystemAdmin.findOne({ email: credentials.email, isActive: true });
+          if (!superAdmin) return null;
+
+          const valid = await bcrypt.compare(credentials.password, superAdmin.passwordHash);
           if (!valid) return null;
 
           return {
-            id: user._id.toString(),
-            email: user.email,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            schoolId: user.schoolId.toString(),
-            role: user.role as UserRole,
+            id: superAdmin._id.toString(),
+            email: superAdmin.email,
+            firstName: superAdmin.name,
+            lastName: '',
+            schoolId: undefined,
+            role: 'SUPER_ADMIN' as UserRole,
             rememberMe: credentials.rememberMe === 'true',
           };
         } catch {
@@ -68,7 +86,7 @@ export const authOptions: NextAuthOptions = {
         token.lastName = user.lastName;
         token.rememberMe = (user as unknown as Record<string, unknown>).rememberMe as boolean;
 
-        if (account?.provider === 'credentials') {
+        if (account?.provider === 'credentials' && token.schoolId) {
           try {
             await connectDB();
             const refreshTokenValue = generateRefreshToken();

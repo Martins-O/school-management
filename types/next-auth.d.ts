@@ -6,7 +6,7 @@ declare module 'next-auth' {
   interface Session {
     user: {
       id: string;
-      schoolId: string;
+      schoolId?: string;
       role: UserRole;
       firstName: string;
       lastName: string;
@@ -14,7 +14,7 @@ declare module 'next-auth' {
   }
 
   interface User extends DefaultUser {
-    schoolId: string;
+    schoolId?: string;
     role: UserRole;
     firstName: string;
     lastName: string;
@@ -25,7 +25,7 @@ declare module 'next-auth' {
 declare module 'next-auth/jwt' {
   interface JWT {
     userId: string;
-    schoolId: string;
+    schoolId?: string;
     role: UserRole;
     firstName: string;
     lastName: string;

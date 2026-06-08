@@ -13,6 +13,7 @@ import {
   Banknote,
   Settings,
   LogOut,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 
@@ -32,6 +33,7 @@ const navItems: NavItem[] = [
   { label: 'Academic', href: '/academic', icon: <BookOpen className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Finance', href: '/finance', icon: <Banknote className="h-5 w-5 shrink-0" />, adminOnly: true },
   { label: 'Report Cards', href: '/report-cards', icon: <ScrollText className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Feedback', href: '/feedback', icon: <MessageSquarePlus className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Settings', href: '/settings', icon: <Settings className="h-5 w-5 shrink-0" />, adminOnly: true },
 ];
 
