@@ -370,7 +370,7 @@ export default function Home() {
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
             <a href="#features" className="hover:text-white transition-colors">Features</a>
             <a href="/portal" className="hover:text-white transition-colors">Portal Finder</a>
-            <a href="#pricing" className="hover:text-white transition-colors">Pricing Plans</a>
+            {/* <a href="#pricing" className="hover:text-white transition-colors">Pricing Plans</a> */}
             <a href="#faqs" className="hover:text-white transition-colors">FAQs</a>
           </nav>
 
@@ -576,7 +576,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Pricing Section */}
+      {/* Pricing Section - Hidden per user request */}
+      {/* 
       <section id="pricing" className="py-24 max-w-7xl mx-auto px-6 space-y-12">
         
         <div className="text-center max-w-xl mx-auto space-y-4">
@@ -587,7 +588,6 @@ export default function Home() {
             Choose the plan that matches your student cohorts. Pay only for active students under total database isolation.
           </p>
 
-          {/* Toggle Monthly / Yearly */}
           <div className="inline-flex items-center gap-1.5 p-1 rounded-lg bg-slate-900 border border-slate-850 mt-4 text-xs font-semibold">
             <button
               onClick={() => setBillingCycle('monthly')}
@@ -612,7 +612,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Pricing Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch pt-6">
           {pricingPlans.map((plan, idx) => (
             <div 
@@ -672,6 +671,7 @@ export default function Home() {
         </div>
 
       </section>
+      */}
 
       {/* Trust Badges */}
       <section className="py-16 bg-slate-950/40 border-t border-slate-900">
