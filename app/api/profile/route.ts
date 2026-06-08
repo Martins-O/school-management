@@ -117,7 +117,8 @@ export async function PATCH(request: NextRequest) {
     await user.save();
 
     // Convert to object and omit passwordHash using destructuring
-    const { passwordHash, ...updatedUser } = user.toObject();
+    const updatedUser = user.toObject();
+    delete (updatedUser as any).passwordHash;
 
     return apiSuccess({ user: updatedUser });
   } catch (error) {

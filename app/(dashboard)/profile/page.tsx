@@ -16,8 +16,6 @@ import {
   AlertTriangle,
   KeyRound,
   GraduationCap,
-  BookOpen,
-  ArrowRight,
   Eye,
   EyeOff
 } from 'lucide-react';
@@ -33,7 +31,7 @@ interface ProfileData {
   firstName: string;
   lastName: string;
   email: string;
-  role: 'ADMIN' | 'TEACHER';
+  role: 'ADMIN' | 'TEACHER' | 'SUPER_ADMIN';
   isActive: boolean;
   createdAt: string;
   assignedClassIds?: Array<{ _id: string; name: string; level: string }>;
@@ -42,7 +40,6 @@ interface ProfileData {
 
 export default function ProfilePage() {
   const { data: session, update: updateSession } = useSession();
-  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -258,8 +255,12 @@ export default function ProfilePage() {
             <p className="text-sm text-text-muted mt-0.5">{profileData?.email}</p>
 
             <div className="mt-3">
-              <Badge variant={profileData?.role === 'ADMIN' ? 'info' : 'success'}>
-                {profileData?.role === 'ADMIN' ? 'Administrator' : 'Faculty Teacher'}
+              <Badge variant={profileData?.role === 'TEACHER' ? 'success' : 'info'}>
+                {profileData?.role === 'SUPER_ADMIN' 
+                  ? 'System Administrator' 
+                  : profileData?.role === 'ADMIN' 
+                  ? 'School Administrator' 
+                  : 'Faculty Teacher'}
               </Badge>
             </div>
 

@@ -53,8 +53,10 @@ function TableSkeleton({ rows = 4 }: { rows?: number }) {
 }
 
 export default function DashboardPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const isLoadingSession = status === 'loading';
+
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -111,7 +113,7 @@ export default function DashboardPage() {
             Welcome back, {userName}
           </h1>
           <p className="text-sm md:text-base text-white/80 leading-relaxed font-medium">
-            Here's an overview of today's status in your school workspace. All systems are operating normally.
+            Here&apos;s an overview of today&apos;s status in your school workspace. All systems are operating normally.
           </p>
         </div>
       </div>
@@ -154,7 +156,7 @@ export default function DashboardPage() {
               <div className="absolute top-0 right-0 w-20 h-20 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">
-                  {isAdmin ? 'Total Staff' : 'Workspace'}
+                  {isLoadingSession ? '...' : isAdmin ? 'Total Staff' : 'Workspace'}
                 </span>
                 <div className="p-2.5 rounded-xl bg-info/10 text-info">
                   <Building2 className="h-5 w-5" />

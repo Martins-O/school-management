@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
         .lean(),
       Timetable.find({
         schoolId,
-        ...(session.user.role !== 'ADMIN' ? { teacherId: session.user.id } : {}),
+        ...(session.user.role === 'TEACHER' ? { teacherId: session.user.id } : {}),
       })
         .populate('subjectId', 'name')
         .populate('classId', 'name')

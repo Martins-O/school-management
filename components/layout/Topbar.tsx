@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { Bell, Menu, User, Settings, LogOut, Check, Trash2, Shield, Sparkles, X } from 'lucide-react';
+import { Bell, Menu, User, Settings, LogOut, Check, Trash2 } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 
 const routeTitles: Record<string, string> = {
@@ -54,8 +54,12 @@ interface NotificationItem {
 export function Topbar({ onMenuClick }: TopbarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [school, setSchool] = useState<SchoolInfo | null>(null);
+  const isLoading = status === 'loading';
+  const isAdmin = session?.user?.role === 'ADMIN';
+  const isSuperAdmin = session?.user?.role === 'SUPER_ADMIN';
+  const isTeacher = session?.user?.role === 'TEACHER';
 
   // Dropdown states
   const [showNotifications, setShowNotifications] = useState(false);
@@ -103,7 +107,22 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const title = getTitle(pathname);
-  const isAdmin = session?.user?.role === 'ADMIN';
+
+  const getRoleLabel = () => {
+    if (isLoading) return 'Loading...';
+    if (isSuperAdmin) return 'System Admin';
+    if (isAdmin) return 'Admin Access';
+    if (isTeacher) return 'Teacher Access';
+    return 'User';
+  };
+
+  const getRoleStyles = () => {
+    if (isLoading) return 'bg-background text-text-muted';
+    if (isSuperAdmin) return 'bg-info-light text-info';
+    if (isAdmin) return 'bg-info-light text-info';
+    if (isTeacher) return 'bg-success-light text-success';
+    return 'bg-background text-text-secondary';
+  };
 
   useEffect(() => {
     fetch('/api/school')
@@ -340,10 +359,8 @@ export function Topbar({ onMenuClick }: TopbarProps) {
                   </div>
                 </div>
                 <div className="mt-2.5 flex items-center gap-1">
-                  <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-bold ${
-                    isAdmin ? 'bg-info-light text-info' : 'bg-success-light text-success'
-                  }`}>
-                    {isAdmin ? 'System Admin' : 'Teacher Access'}
+                  <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-bold ${getRoleStyles()}`}>
+                    {getRoleLabel()}
                   </span>
                 </div>
               </div>

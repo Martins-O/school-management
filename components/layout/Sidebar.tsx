@@ -44,14 +44,33 @@ interface SidebarProps {
 
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const isSuperAdmin = session?.user?.role === 'SUPER_ADMIN';
+  const isTeacher = session?.user?.role === 'TEACHER';
+  const isLoading = status === 'loading';
 
   const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin);
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + '/');
   }
+
+  const getRoleLabel = () => {
+    if (isLoading) return '...';
+    if (isSuperAdmin) return 'System Admin';
+    if (isAdmin) return 'Admin';
+    if (isTeacher) return 'Teacher';
+    return 'User';
+  };
+
+  const getRoleVariant = () => {
+    if (isLoading) return 'outline';
+    if (isSuperAdmin) return 'info';
+    if (isAdmin) return 'info';
+    if (isTeacher) return 'success';
+    return 'outline';
+  };
 
   return (
     <>
@@ -108,8 +127,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 {session?.user?.firstName} {session?.user?.lastName}
               </p>
               <div className="mt-0.5">
-                <Badge variant={isAdmin ? 'info' : 'success'}>
-                  {isAdmin ? 'Admin' : 'Teacher'}
+                <Badge variant={getRoleVariant()}>
+                  {getRoleLabel()}
                 </Badge>
               </div>
             </div>
