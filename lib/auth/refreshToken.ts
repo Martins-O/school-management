@@ -1,0 +1,26 @@
+import crypto from 'crypto';
+
+export const ACCESS_TOKEN_MAX_AGE_SECONDS = 900;
+export const REFRESH_TOKEN_REMEMBER_ME_DAYS = 30;
+export const REFRESH_TOKEN_DEFAULT_HOURS = 24;
+
+export function generateRefreshToken(): string {
+  return crypto.randomUUID();
+}
+
+export function getRefreshTokenExpiry(rememberMe: boolean): Date {
+  const date = new Date();
+  if (rememberMe) {
+    date.setDate(date.getDate() + REFRESH_TOKEN_REMEMBER_ME_DAYS);
+  } else {
+    date.setHours(date.getHours() + REFRESH_TOKEN_DEFAULT_HOURS);
+  }
+  return date;
+}
+
+export function getRefreshTokenMaxAge(rememberMe: boolean): number {
+  if (rememberMe) {
+    return REFRESH_TOKEN_REMEMBER_ME_DAYS * 86400;
+  }
+  return REFRESH_TOKEN_DEFAULT_HOURS * 3600;
+}

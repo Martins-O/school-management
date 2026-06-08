@@ -40,6 +40,7 @@ function LoginForm() {
         email,
         password,
         slug: schoolSlug,
+        rememberMe: rememberMe ? 'true' : 'false',
         redirect: false,
       });
 

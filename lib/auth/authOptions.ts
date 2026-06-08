@@ -5,7 +5,9 @@ import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import School from '@/lib/models/School';
+import RefreshToken from '@/lib/models/RefreshToken';
 import { parseSubdomain } from '@/lib/middleware/resolveTenant';
+import { generateRefreshToken, getRefreshTokenExpiry } from '@/lib/auth/refreshToken';
 import type { UserRole } from '@/types/user';
 
 export const authOptions: NextAuthOptions = {
@@ -16,6 +18,7 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
         slug: { label: 'School Slug', type: 'text' },
+        rememberMe: { label: 'Remember Me', type: 'checkbox' },
       },
       async authorize(credentials) {
         try {
@@ -43,6 +46,7 @@ export const authOptions: NextAuthOptions = {
             lastName: user.lastName,
             schoolId: user.schoolId.toString(),
             role: user.role as UserRole,
+            rememberMe: credentials.rememberMe === 'true',
           };
         } catch {
           return null;
@@ -50,15 +54,39 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  session: { strategy: 'jwt' },
+  session: {
+    strategy: 'jwt',
+    maxAge: 900,
+  },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) {
         token.userId = user.id;
         token.schoolId = user.schoolId;
         token.role = user.role;
         token.firstName = user.firstName;
         token.lastName = user.lastName;
+        token.rememberMe = (user as unknown as Record<string, unknown>).rememberMe as boolean;
+
+        if (account?.provider === 'credentials') {
+          try {
+            await connectDB();
+            const refreshTokenValue = generateRefreshToken();
+            const expiresAt = getRefreshTokenExpiry(token.rememberMe ?? false);
+
+            await RefreshToken.create({
+              schoolId: token.schoolId,
+              userId: token.userId,
+              token: refreshTokenValue,
+              expiresAt,
+              rememberMe: token.rememberMe ?? false,
+            } as Record<string, unknown>);
+
+            (token as unknown as Record<string, unknown>)._refreshToken = refreshTokenValue;
+          } catch {
+            (token as unknown as Record<string, unknown>)._refreshToken = null;
+          }
+        }
       }
       return token;
     },
