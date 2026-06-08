@@ -759,7 +759,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-slate-900 bg-slate-950 py-12 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8">
           
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -771,6 +771,7 @@ export default function Home() {
             </p>
           </div>
 
+          {/* 
           <div>
             <h4 className="font-bold text-slate-300 mb-3 uppercase tracking-wider text-[10px]">Technical Stack</h4>
             <ul className="space-y-2 text-[11px]">
@@ -790,6 +791,7 @@ export default function Home() {
               <li>Finance & Fee Ledgers</li>
             </ul>
           </div>
+          */}
 
           <div>
             <h4 className="font-bold text-slate-300 mb-3 uppercase tracking-wider text-[10px]">Compliance Sovereignty</h4>

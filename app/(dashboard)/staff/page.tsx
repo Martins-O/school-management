@@ -236,7 +236,7 @@ export default function StaffListPage() {
             </span>
           </h1>
           <p className="text-sm text-text-secondary mt-1">
-            Manage your school's administrators, teachers, class allocations, and status directories.
+            Manage your school&apos;s administrators, teachers, class allocations, and status directories.
           </p>
         </div>
         {isAdmin && (
@@ -282,7 +282,7 @@ export default function StaffListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {teacherCount > 0 ? teacherCount : totalStaffCount ? Math.max(1, totalStaffCount - 1) : 0}
+              {teacherCount}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-success" /> Assigned academic streams
@@ -301,7 +301,7 @@ export default function StaffListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {adminCount > 0 ? adminCount : totalStaffCount ? Math.min(1, totalStaffCount) : 0}
+              {adminCount}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-info" /> Super Admins & operators

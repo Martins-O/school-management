@@ -57,8 +57,8 @@ export async function GET(request: NextRequest) {
     ] = await Promise.all([
       Student.countDocuments({ schoolId, status: 'ACTIVE' }),
       Student.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, status: 'ACTIVE' } as Record<string, unknown>),
-      User.countDocuments({ schoolId, isActive: true }),
-      User.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, isActive: true } as Record<string, unknown>),
+      User.countDocuments({ schoolId, role: 'TEACHER', isActive: true }),
+      User.countDocuments({ schoolId, role: 'TEACHER', createdAt: { $lte: thirtyDaysAgo }, isActive: true } as Record<string, unknown>),
       Attendance.countDocuments({
         schoolId,
         date: dateFilter,

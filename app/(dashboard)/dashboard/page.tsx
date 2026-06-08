@@ -157,7 +157,7 @@ export default function DashboardPage() {
               <div className="absolute top-0 right-0 w-20 h-20 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">
-                  {isLoadingSession ? '...' : isAdmin ? 'Total Staff' : 'Workspace'}
+                  {isLoadingSession ? '...' : isAdmin ? 'Class Teachers' : 'Workspace'}
                 </span>
                 <div className="p-2.5 rounded-xl bg-info/10 text-info">
                   <Building2 className="h-5 w-5" />
@@ -171,7 +171,7 @@ export default function DashboardPage() {
                   <TrendBadge value={stats?.trends?.staff ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-info" /> Active instructors
+                  <span className="h-2 w-2 rounded-full bg-info" /> Academic teachers
                 </p>
               </div>
             </div>
