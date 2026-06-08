@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Users, 
@@ -16,7 +16,9 @@ import {
   ChevronRight,
   ShieldCheck,
   Zap,
-  HelpCircle
+  HelpCircle,
+  TrendingUp,
+  BarChart3
 } from 'lucide-react';
 
 interface TabItem {
@@ -34,67 +36,9 @@ export default function Home() {
   const router = useRouter();
   
   // States
-  const [subdomainInput, setSubdomainInput] = useState('');
-  const [checkingSlug, setCheckingSlug] = useState(false);
-  const [slugStatus, setSlugStatus] = useState<'idle' | 'found' | 'not-found' | 'error'>('idle');
   const [activeTab, setActiveTab] = useState('students');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
-
-  // Auto-fill subdomain suggestions for local dev convenience
-  const handlePresetSlug = (slug: string) => {
-    setSubdomainInput(slug);
-  };
-
-  // Debounced/Triggered subdomain validator
-  useEffect(() => {
-    if (!subdomainInput.trim()) {
-      setSlugStatus('idle');
-      return;
-    }
-    
-    // Alphanumeric and dashes only
-    const cleanSlug = subdomainInput.toLowerCase().replace(/[^a-z0-9-]/g, '');
-    if (cleanSlug !== subdomainInput) {
-      setSubdomainInput(cleanSlug);
-    }
-
-    const timer = setTimeout(async () => {
-      setCheckingSlug(true);
-      try {
-        const res = await fetch(`/api/onboarding/check-slug?slug=${cleanSlug}`);
-        const json = await res.json();
-        
-        if (json.success) {
-          // If available is true, school does not exist (not registered).
-          // If available is false, school exists (found!).
-          if (!json.data.available) {
-            setSlugStatus('found');
-          } else {
-            setSlugStatus('not-found');
-          }
-        } else {
-          setSlugStatus('error');
-        }
-      } catch {
-        setSlugStatus('error');
-      } finally {
-        setCheckingSlug(false);
-      }
-    }, 450);
-
-    return () => clearTimeout(timer);
-  }, [subdomainInput]);
-
-  // Handle portal launch
-  const handleLaunchPortal = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subdomainInput.trim() || slugStatus !== 'found') return;
-    
-    const slug = subdomainInput.toLowerCase().trim();
-    // Redirect to login with slug param (works on all deployments)
-    router.push(`/auth/login?slug=${encodeURIComponent(slug)}`);
-  };
 
   // Dynamic Content Tabs
   const featuresTabs: TabItem[] = [
@@ -425,7 +369,7 @@ export default function Home() {
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
             <a href="#features" className="hover:text-white transition-colors">Features</a>
-            <a href="https://school-management-xi-bay.vercel.app/#portal" className="hover:text-white transition-colors">Portal Finder</a>
+            <a href="/portal" className="hover:text-white transition-colors">Portal Finder</a>
             <a href="#pricing" className="hover:text-white transition-colors">Pricing Plans</a>
             <a href="#faqs" className="hover:text-white transition-colors">FAQs</a>
           </nav>
@@ -462,7 +406,7 @@ export default function Home() {
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
               <a
-                href="https://school-management-xi-bay.vercel.app/#portal"
+                href="/portal"
                 className="px-6 py-3 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-white font-medium text-sm transition-all hover:bg-slate-850 flex items-center justify-center gap-2"
               >
                 <Search className="h-4 w-4 text-blue-400" /> Find Your School Portal
@@ -493,109 +437,73 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Interactive Hero Widget */}
-          <div id="portal" className="lg:col-span-5 relative">
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-30 animate-pulse" />
-            <div className="relative bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-900">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-rose-500" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500" />
+          {/* Dashboard Preview Widget */}
+          <div className="lg:col-span-5 relative">
+            <div className="absolute -inset-2 bg-gradient-to-r from-blue-600/20 to-indigo-600/20 rounded-3xl blur-2xl opacity-50" />
+            <div className="relative bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div className="flex items-center gap-3">
+                   <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">EC</div>
+                   <div>
+                     <div className="text-xs font-bold text-white uppercase tracking-wider">Academic Dashboard</div>
+                     <div className="text-[10px] text-slate-500">Live school metrics overview</div>
+                   </div>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500">educore-portal-router.sys</span>
+                <div className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">SYSTEM ACTIVE</div>
               </div>
 
-              <div className="space-y-4">
-                <div className="space-y-1.5 text-center">
-                  <h3 className="text-md font-bold text-white flex items-center justify-center gap-1.5">
-                    <Globe className="h-4 w-4 text-blue-400" /> Subdomain Portal Router
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Already registered? Enter your slug to route to your school dashboard.
-                  </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1 hover:border-blue-500/30 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <Users className="h-4 w-4 text-blue-400" />
+                    <TrendingUp className="h-3 w-3 text-emerald-400" />
+                  </div>
+                  <div className="text-xl font-bold text-white">842</div>
+                  <div className="text-[10px] text-slate-500 font-medium">Total Students Enrolled</div>
                 </div>
-
-                <form onSubmit={handleLaunchPortal} className="space-y-3.5">
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span className="text-slate-500 text-xs font-mono">https://</span>
-                    </div>
-                    <input 
-                      type="text"
-                      required
-                      placeholder="greenfield"
-                      value={subdomainInput}
-                      onChange={(e) => setSubdomainInput(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-850 hover:border-slate-800 focus:border-blue-600 focus:outline-none rounded-lg pl-14 pr-32 py-3 text-sm font-semibold tracking-wide text-white placeholder-slate-650 transition-all font-mono"
-                    />
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                      <span className="text-slate-500 text-xs font-mono">.localhost:3000</span>
-                    </div>
+                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1 hover:border-indigo-500/30 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <Banknote className="h-4 w-4 text-indigo-400" />
+                    <TrendingUp className="h-3 w-3 text-emerald-400" />
                   </div>
-
-                  {/* Subdomain suggestions & Live checks */}
-                  <div className="min-h-5 flex items-center justify-between text-[11px]">
-                    {subdomainInput.trim() ? (
-                      <div className="flex items-center gap-1">
-                        {checkingSlug ? (
-                          <span className="text-slate-500 flex items-center gap-1">
-                            <span className="h-2 w-2 rounded-full bg-slate-500 animate-ping" /> Checking...
-                          </span>
-                        ) : slugStatus === 'found' ? (
-                          <span className="text-emerald-400 font-bold flex items-center gap-1">
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Active School Registered
-                          </span>
-                        ) : slugStatus === 'not-found' ? (
-                          <span className="text-amber-400 font-semibold">
-                            Not Registered (Slug Available)
-                          </span>
-                        ) : (
-                          <span className="text-rose-400">Status Lookup Failed</span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-slate-500">Suggestions:</span>
-                    )}
-
-                    {!subdomainInput.trim() && (
-                      <div className="flex gap-2 font-mono">
-                        <button 
-                          type="button"
-                          onClick={() => handlePresetSlug('greenfield')}
-                          className="bg-slate-900 border border-slate-850 hover:border-slate-800 text-[10px] text-slate-400 px-2 py-0.5 rounded transition-all hover:text-white"
-                        >
-                          greenfield
-                        </button>
-                        <button 
-                          type="button"
-                          onClick={() => handlePresetSlug('summit')}
-                          className="bg-slate-900 border border-slate-850 hover:border-slate-800 text-[10px] text-slate-400 px-2 py-0.5 rounded transition-all hover:text-white"
-                        >
-                          summit
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={slugStatus !== 'found' || checkingSlug}
-                    className={`w-full py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-95 ${
-                      slugStatus === 'found'
-                        ? 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20'
-                        : 'bg-slate-900 text-slate-500 border border-slate-850 cursor-not-allowed'
-                    }`}
-                  >
-                    Go to Portal Login <ArrowRight className="h-4 w-4" />
-                  </button>
-                </form>
+                  <div className="text-xl font-bold text-white">£12.4k</div>
+                  <div className="text-[10px] text-slate-500 font-medium">Total Revenue (Term 2)</div>
+                </div>
               </div>
 
-              {/* Dev Note Card */}
-              <div className="p-3 bg-slate-900/60 border border-slate-900 rounded-lg text-[10px] text-slate-400 leading-relaxed font-mono">
-                <span className="text-blue-400 font-bold block mb-1">Developer Sandbox:</span>
-                The local seed registers <code className="text-slate-200">greenfield</code> & <code className="text-slate-200">summit</code>. Simply click either above to run domain checks, and ensure you have them mapped inside your local host list.
+              <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4">
+                <div className="flex items-center justify-between">
+                   <div className="text-[11px] font-bold text-slate-300 flex items-center gap-2">
+                     <BarChart3 className="h-4 w-4 text-purple-400" /> Weekly Attendance Metrics
+                   </div>
+                   <div className="flex gap-1">
+                     <div className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
+                     <div className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse delay-75" />
+                     <div className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse delay-150" />
+                   </div>
+                </div>
+                <div className="flex items-end justify-between h-20 gap-2 px-1">
+                   <div className="w-full bg-slate-900 rounded-t h-[60%] hover:bg-blue-600 transition-all duration-300" />
+                   <div className="w-full bg-slate-900 rounded-t h-[85%] hover:bg-blue-600 transition-all duration-300" />
+                   <div className="w-full bg-slate-900 rounded-t h-[45%] hover:bg-blue-600 transition-all duration-300" />
+                   <div className="w-full bg-blue-600 rounded-t h-[95%]" />
+                   <div className="w-full bg-slate-900 rounded-t h-[70%] hover:bg-blue-600 transition-all duration-300" />
+                </div>
+                <div className="flex justify-between text-[9px] text-slate-600 font-mono pt-1">
+                   <span>MON</span>
+                   <span>TUE</span>
+                   <span>WED</span>
+                   <span className="text-blue-500 font-bold">THU</span>
+                   <span>FRI</span>
+                </div>
+              </div>
+
+              <div className="p-3 bg-blue-600/10 border border-blue-500/20 rounded-lg flex items-center justify-between group cursor-pointer hover:bg-blue-600/15 transition-all" onClick={() => router.push('/onboarding')}>
+                <div className="flex items-center gap-3">
+                  <div className="h-2 w-2 rounded-full bg-blue-500 animate-ping" />
+                  <span className="text-[11px] font-bold text-blue-400">Launch your school instance now</span>
+                </div>
+                <ArrowRight className="h-4 w-4 text-blue-400 group-hover:translate-x-1 transition-transform" />
               </div>
 
             </div>
@@ -840,7 +748,7 @@ export default function Home() {
               Create New School Instance <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <a 
-              href="https://school-management-xi-bay.vercel.app/#portal"
+              href="/portal"
               className="px-6 py-3 rounded-lg bg-slate-950 border border-slate-850 hover:border-slate-800 text-slate-300 font-medium text-sm transition-all hover:text-white flex items-center justify-center gap-1.5"
             >
               Staff Portal Access
