@@ -16,8 +16,28 @@ import {
   Save,
   Printer
 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
-// ... (keep type and interfaces)
+type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+
+interface StudentItem {
+  _id: string;
+  firstName: string;
+  lastName: string;
+}
+
+interface AttendanceRecord {
+  _id: string;
+  studentId: string;
+  status: AttendanceStatus;
+  note?: string;
+}
+
+interface ClassInfo {
+  _id: string;
+  name: string;
+  level: string;
+}
 
 const ATTENDANCE_TYPES: { status: AttendanceStatus; label: string; sub: string; icon: any; color: string; bg: string }[] = [
   { status: 'PRESENT', label: 'Present', sub: 'On time', icon: UserCheck, color: 'text-success', bg: 'bg-success/10' },
@@ -42,7 +62,124 @@ export default function DailyAttendanceSheetPage() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
-  // ... (keep loadData, setStatus, setNote, markAllPresent, handleSubmit, and hooks)
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [classRes, studentsRes] = await Promise.all([
+        fetch(`/api/classes?limit=200`),
+        fetch(`/api/classes/${classId}/students`),
+      ]);
+
+      const classJson = await classRes.json();
+      const studentsJson = await studentsRes.json();
+
+      if (!studentsJson.success) {
+        setError(studentsJson.error || 'Failed to load students');
+        return;
+      }
+
+      if (classJson.success) {
+        const found = (classJson.data.classes as ClassInfo[]).find((c) => c._id === classId);
+        if (found) setClassInfo(found);
+      }
+
+      const studentList: StudentItem[] = studentsJson.data.students || [];
+      setStudents(studentList);
+
+      const attRes = await fetch(`/api/attendance?classId=${classId}&dateFrom=${date}&dateTo=${date}&limit=200`);
+      const attJson = await attRes.json();
+
+      if (attJson.success && attJson.data.attendance.length > 0) {
+        const existing: Record<string, AttendanceStatus> = {};
+        const existingNotes: Record<string, string> = {};
+        for (const rec of attJson.data.attendance as AttendanceRecord[]) {
+          existing[rec.studentId] = rec.status;
+          existingNotes[rec.studentId] = rec.note || '';
+        }
+        setRecords(existing);
+        setNotes(existingNotes);
+        setSubmitted(true);
+      } else {
+        const defaults: Record<string, AttendanceStatus> = {};
+        const defaultNotes: Record<string, string> = {};
+        studentList.forEach((s) => {
+          defaults[s._id] = 'PRESENT';
+          defaultNotes[s._id] = '';
+        });
+        setRecords(defaults);
+        setNotes(defaultNotes);
+        setSubmitted(false);
+      }
+    } catch {
+      setError('Failed to load data');
+    } finally {
+      setLoading(false);
+    }
+  }, [classId, date]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    if (!submitted && students.length > 0) {
+      const handler = (e: BeforeUnloadEvent) => {
+        e.preventDefault();
+      };
+      window.addEventListener('beforeunload', handler);
+      return () => window.removeEventListener('beforeunload', handler);
+    }
+  }, [submitted, students.length]);
+
+  function setStatus(studentId: string, status: AttendanceStatus) {
+    if (submitted) return;
+    setRecords((prev) => ({ ...prev, [studentId]: status }));
+  }
+
+  function setNote(studentId: string, note: string) {
+    if (submitted) return;
+    setNotes((prev) => ({ ...prev, [studentId]: note }));
+  }
+
+  function markAllPresent() {
+    if (submitted) return;
+    const allPresent: Record<string, AttendanceStatus> = {};
+    students.forEach((s) => { allPresent[s._id] = 'PRESENT'; });
+    setRecords((prev) => ({ ...prev, ...allPresent }));
+  }
+
+  async function handleSubmit() {
+    setError('');
+    setSubmitting(true);
+    try {
+      const recordsArray = students
+        .filter((s) => records[s._id])
+        .map((s) => ({
+          studentId: s._id,
+          status: records[s._id],
+          note: notes[s._id] || '',
+        }));
+
+      const res = await fetch('/api/attendance/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classId, date, records: recordsArray }),
+      });
+
+      const json = await res.json();
+      if (!json.success) {
+        setError(json.error || 'Failed to submit attendance');
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError('An unexpected error occurred');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -105,7 +242,7 @@ export default function DailyAttendanceSheetPage() {
               className="bg-white border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-text-primary focus:ring-4 focus:ring-primary/5 focus:border-primary outline-none transition-all cursor-pointer shadow-sm"
             />
           </div>
-          <Button variant="outline" size="md" className="rounded-xl border-border bg-white shadow-sm" onClick={() => window.print()}>
+          <Button variant="ghost" size="md" className="rounded-xl border-border bg-white shadow-sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4 mr-2" /> Print
           </Button>
         </div>
