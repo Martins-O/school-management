@@ -288,8 +288,8 @@ function TeacherView({ classes: allClasses }: { classes: ClassItem[] }) {
       try {
         const res = await fetch(`/api/staff/${userId}`);
         const json = await res.json();
-        if (json.success && json.data) {
-          setTeacherClassIds((json.data.assignedClassIds || []).map((id: { toString: () => string }) => id.toString()));
+        if (json.success && json.data?.staff) {
+          setTeacherClassIds((json.data.staff.assignedClassIds || []).map((id: { toString: () => string }) => id.toString()));
         }
       } catch {
         // non-critical
