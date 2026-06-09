@@ -62,11 +62,27 @@ export default function RecordPaymentPage() {
     fetch('/api/students?limit=500&status=ACTIVE')
       .then((r) => r.json())
       .then((j) => {
-        if (j.success) setStudents(j.data.students ?? j.data ?? []);
+        if (j.success) {
+          const raw = j.data.students ?? j.data ?? [];
+          const sorted = [...raw].sort((a, b) =>
+            `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+          );
+          setStudents(sorted);
+        }
       })
       .catch(() => setError('Failed to load students'))
       .finally(() => setLoadingStudents(false));
   }, [isAdmin]);
+
+  // Auto-select first match when searching
+  useEffect(() => {
+    if (search && filteredStudents.length > 0) {
+      const currentSelected = filteredStudents.find(s => s._id === selectedStudentId);
+      if (!currentSelected) {
+        setSelectedStudentId(filteredStudents[0]._id);
+      }
+    }
+  }, [search, filteredStudents, selectedStudentId]);
 
   useEffect(() => {
     if (!selectedStudentId) { setFees([]); return; }
