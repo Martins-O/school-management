@@ -22,7 +22,7 @@ interface StudentOption {
 
 interface FeeItem {
   _id: string;
-  feeStructureId: { _id: string; name: string };
+  feeStructureId: string | { _id: string; name: string };
   description: string;
   amount: number;
   currency: string;
