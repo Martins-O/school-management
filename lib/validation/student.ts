@@ -34,7 +34,7 @@ export const updateStudentSchema = z.object({
 
 export const studentQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
-  limit: z.coerce.number().int().positive().max(100).optional().default(20),
+  limit: z.coerce.number().int().positive().max(500).optional().default(20),
   search: z.string().optional(),
   classId: z.string().regex(objectIdRegex, 'Invalid class ID').optional(),
   level: z.enum(['PRIMARY', 'SECONDARY']).optional(),

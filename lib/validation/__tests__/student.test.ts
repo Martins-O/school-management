@@ -90,8 +90,8 @@ describe('studentQuerySchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects limit above 100', () => {
-    const result = studentQuerySchema.safeParse({ limit: '200' });
+  it('rejects limit above 500', () => {
+    const result = studentQuerySchema.safeParse({ limit: '600' });
     expect(result.success).toBe(false);
   });
 });
