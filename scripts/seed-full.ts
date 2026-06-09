@@ -4,6 +4,80 @@ import bcrypt from 'bcryptjs'
 const MONGODB_URI = process.env.MONGODB_URI ?? 'mongodb://localhost:27017/school-management'
 const SALT_ROUNDS = 12
 
+function randomInt(min: number, max: number) { return Math.floor(Math.random() * (max - min + 1)) + min }
+
+function pick<T>(arr: readonly T[]): T { return arr[Math.floor(Math.random() * arr.length)] }
+
+const NIGERIAN_PREFIXES = ['0803', '0806', '0703', '0814', '0903', '0805', '0706', '0818']
+function nigerianPhone() { return pick(NIGERIAN_PREFIXES) + String(randomInt(1000000, 9999999)) }
+
+function guardianEmail(name: string, lastName: string) {
+  return `${name.toLowerCase()}.${lastName.toLowerCase()}@gmail.com`
+}
+
+const GUARDIAN_RELATIONSHIPS = ['Father', 'Mother', 'Guardian'] as const
+
+const PRIMARY_FIRST_NAMES = [
+  'Amara', 'Bayo', 'Chinwe', 'Dapo', 'Efe', 'Folake', 'Gozie', 'Hauwa',
+  'Ikenna', 'Jumoke', 'Kemi', 'Lola', 'Musa', 'Ngozi', 'Obinna', 'Precious',
+  'Queen', 'Rotimi', 'Sade', 'Tunde', 'Uche', 'Victor', 'Wumi', 'Yemi',
+  'Zainab', 'Ada', 'Bola', 'Chioma', 'Dele', 'Ejiro', 'Fatima', 'Gombe',
+  'Halima', 'Ifeanyi', 'Jide', 'Kelechi', 'Lamidi', 'Mojisola', 'Nonso', 'Oluchi',
+]
+const SECONDARY_FIRST_NAMES = [
+  'Adaobi', 'Babatunde', 'Chidi', 'Damilola', 'Ekene', 'Femi',
+  'Gloria', 'Ibrahim', 'Joy', 'Kunle', 'Mariam', 'Nneka',
+]
+const LAST_NAMES = [
+  'Okonkwo', 'Adebayo', 'Okafor', 'Akinlade', 'Eze', 'Nwosu',
+  'Ogunlade', 'Ibrahim', 'Bello', 'Aliyu', 'Udeh', 'Williams',
+  'Adebisi', 'Nnadi', 'Okoro', 'Bakare', 'Johnson', 'Brown',
+  'Ike', 'Pan', 'James', 'Roe', 'Taylor', 'James',
+]
+const CATEGORIES = ['BUG', 'FEATURE_REQUEST', 'IMPROVEMENT', 'OTHER'] as const
+const FEEDBACK_SUBJECTS = [
+  'Attendance module is very helpful',
+  'Would like parent SMS notifications',
+  'Grade import from Excel would save time',
+  'Dashboard loading is slow',
+  'Report card PDF should include school logo',
+]
+
+function generateDOB(level: string): Date {
+  const year = level === 'PRIMARY' ? randomInt(2013, 2019) : randomInt(2007, 2011)
+  return new Date(randomInt(1, 12), randomInt(0, 11), randomInt(1, 28))
+}
+
+function pickScore(): number {
+  const r = Math.random()
+  if (r < 0.05) return randomInt(90, 100)
+  if (r < 0.25) return randomInt(75, 89)
+  if (r < 0.55) return randomInt(60, 74)
+  if (r < 0.80) return randomInt(45, 59)
+  if (r < 0.95) return randomInt(30, 44)
+  return randomInt(15, 29)
+}
+
+function pickAttendanceStatus(): string {
+  const r = Math.random()
+  if (r < 0.80) return 'PRESENT'
+  if (r < 0.87) return 'ABSENT'
+  if (r < 0.94) return 'LATE'
+  return 'EXCUSED'
+}
+
+function generateSchoolDays(startDate: Date, count: number): Date[] {
+  const dates: Date[] = []
+  const d = new Date(startDate)
+  while (dates.length < count) {
+    const day = d.getDay()
+    if (day !== 0 && day !== 6) dates.push(new Date(d))
+    d.setDate(d.getDate() - 1)
+  }
+  dates.reverse()
+  return dates
+}
+
 async function seed() {
   await mongoose.connect(MONGODB_URI)
   console.log('Connected to MongoDB')
@@ -12,7 +86,8 @@ async function seed() {
 
   let SCHOOL_ID: mongoose.Types.ObjectId
   const ACADEMIC_YEAR = '2025/2026'
-  const CURRENT_TERM = 'First Term'
+  const TERMS = ['First Term', 'Second Term', 'Third Term'] as const
+  const CURRENT_TERM = 'Third Term'
 
   const now = new Date()
   const termOneStart = new Date('2025-09-09')
@@ -46,7 +121,7 @@ async function seed() {
   const existingSchool = await db.collection('schools').findOne({ slug: 'educare' })
   if (existingSchool) {
     SCHOOL_ID = existingSchool._id
-    const collections = ['users', 'students', 'classes', 'subjects', 'attendances', 'grades', 'timetables', 'feestructures', 'fees', 'reportcardtemplates', 'refreshTokens']
+    const collections = ['users', 'students', 'classes', 'subjects', 'attendances', 'grades', 'timetables', 'feestructures', 'fees', 'reportcardtemplates', 'refreshTokens', 'feedbacks']
     for (const coll of collections) {
       await db.collection(coll).deleteMany({ schoolId: SCHOOL_ID })
     }
@@ -139,65 +214,12 @@ async function seed() {
     { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'Science', code: 'SCI-S', level: 'SECONDARY', isActive: true, createdAt: now, updatedAt: now },
     { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'History', code: 'HIS-S', level: 'SECONDARY', isActive: true, createdAt: now, updatedAt: now },
     { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'French', code: 'FR-S', level: 'SECONDARY', isActive: true, createdAt: now, updatedAt: now },
-    { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'ICT', code: 'ICT-S', level: 'SECONDARY', isActive: true, createdAt: now, updatedAt: now },
+    { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'ICT', code: 'ICT-S', level: 'SECONDARY', isActive: false, createdAt: now, updatedAt: now },
   ]
   await db.collection('subjects').insertMany(subjects)
-  const primarySubjects = subjects.filter((s) => s.level === 'PRIMARY')
-  const secondarySubjects = subjects.filter((s) => s.level === 'SECONDARY')
-  console.log('Subjects created')
-
-  const PRIMARY_FIRST_NAMES = [
-    'Amara', 'Bayo', 'Chinwe', 'Dapo', 'Efe', 'Folake', 'Gozie', 'Hauwa',
-    'Ikenna', 'Jumoke', 'Kemi', 'Lola', 'Musa', 'Ngozi', 'Obinna', 'Precious',
-    'Queen', 'Rotimi', 'Sade', 'Tunde', 'Uche', 'Victor', 'Wumi', 'Yemi',
-    'Zainab', 'Ada', 'Bola', 'Chioma', 'Dele', 'Ejiro', 'Fatima', 'Gombe',
-    'Halima', 'Ifeanyi', 'Jide', 'Kelechi', 'Lamidi', 'Mojisola', 'Nonso', 'Oluchi',
-  ]
-  const SECONDARY_FIRST_NAMES = [
-    'Adaobi', 'Babatunde', 'Chidi', 'Damilola', 'Ekene', 'Femi',
-    'Gloria', 'Ibrahim', 'Joy', 'Kunle', 'Mariam', 'Nneka',
-  ]
-  const LAST_NAMES = [
-    'Okonkwo', 'Adebayo', 'Okafor', 'Akinlade', 'Eze', 'Nwosu',
-    'Ogunlade', 'Ibrahim', 'Bello', 'Aliyu', 'Okafor', 'Udeh',
-    'Adebisi', 'Nnadi', 'Okoro', 'Bakare', 'Ike', 'Pan',
-    'Johnson', 'Williams', 'Brown', 'Taylor', 'James', 'Roe',
-  ]
-  const GUARDIAN_RELATIONSHIPS = ['Father', 'Mother', 'Guardian'] as const
-  const NIGERIAN_PREFIXES = ['0803', '0806', '0703', '0814', '0903', '0805', '0706', '0818']
-
-  function randomInt(min: number, max: number) { return Math.floor(Math.random() * (max - min + 1)) + min }
-
-  function pick<T>(arr: readonly T[]): T { return arr[Math.floor(Math.random() * arr.length)] }
-
-  function nigerianPhone() { return pick(NIGERIAN_PREFIXES) + String(randomInt(1000000, 9999999)) }
-
-  function generateDOB(level: string): Date {
-    const year = level === 'PRIMARY' ? randomInt(2013, 2019) : randomInt(2007, 2011)
-    return new Date(randomInt(1, 12), randomInt(0, 11), randomInt(1, 28))
-  }
-
-  function guardianEmail(name: string, lastName: string) {
-    return `${name.toLowerCase()}.${lastName.toLowerCase()}@gmail.com`
-  }
-
-  function pickScore(): number {
-    const r = Math.random()
-    if (r < 0.05) return randomInt(90, 100)
-    if (r < 0.25) return randomInt(75, 89)
-    if (r < 0.55) return randomInt(60, 74)
-    if (r < 0.80) return randomInt(45, 59)
-    if (r < 0.95) return randomInt(30, 44)
-    return randomInt(15, 29)
-  }
-
-  function pickAttendanceStatus(): string {
-    const r = Math.random()
-    if (r < 0.80) return 'PRESENT'
-    if (r < 0.87) return 'ABSENT'
-    if (r < 0.94) return 'LATE'
-    return 'EXCUSED'
-  }
+  const primarySubjects = subjects.filter((s) => s.level === 'PRIMARY' && s.isActive)
+  const secondarySubjects = subjects.filter((s) => s.level === 'SECONDARY' && s.isActive)
+  console.log('Subjects created (ICT-S is inactive)')
 
   const students: Record<string, unknown>[] = []
   let studentCounter = 0
@@ -213,6 +235,7 @@ async function seed() {
       const last = pick(LAST_NAMES)
       const gender = pick(['MALE', 'FEMALE'] as const)
       const studentId = new mongoose.Types.ObjectId()
+      const isWithdrawn = ci === 0 && si === 0
 
       students.push({
         _id: studentId,
@@ -224,7 +247,7 @@ async function seed() {
         level: cls.level,
         classId: cls._id,
         enrollmentDate: new Date('2024-09-01'),
-        status: 'ACTIVE',
+        status: isWithdrawn ? 'WITHDRAWN' : 'ACTIVE',
         guardians: [
           {
             name: `${pick(LAST_NAMES)} ${last}`,
@@ -243,11 +266,14 @@ async function seed() {
         updatedAt: now,
       })
 
-      cls.studentIds.push(studentId)
+      if (!isWithdrawn) {
+        cls.studentIds.push(studentId)
+      }
       studentCounter++
     }
   }
   await db.collection('students').insertMany(students)
+  console.log(`Students created: ${students.length} (includes 1 withdrawn)`)
 
   for (const cls of classes) {
     await db.collection('classes').updateOne(
@@ -255,20 +281,28 @@ async function seed() {
       { $set: { studentIds: cls.studentIds } }
     )
   }
-  console.log(`Students created: ${students.length}`)
 
-  const attendanceDates: Date[] = []
-  const d = new Date('2026-01-20')
-  while (attendanceDates.length < 15) {
-    const day = d.getDay()
-    if (day !== 0 && day !== 6) attendanceDates.push(new Date(d))
-    d.setDate(d.getDate() - 1)
-  }
-  attendanceDates.reverse()
+  const activeStudents = students.filter((s) => s.status !== 'WITHDRAWN' || !s.status)
+
+  const oldAttendanceDates = generateSchoolDays(new Date('2026-02-07'), 15)
+  const recentAttendanceDates = generateSchoolDays(new Date(), 10)
 
   const attendanceBatch: Record<string, unknown>[] = []
-  for (const student of students) {
-    for (const date of attendanceDates) {
+  for (const student of activeStudents) {
+    for (const date of oldAttendanceDates) {
+      attendanceBatch.push({
+        schoolId: SCHOOL_ID,
+        studentId: student._id,
+        classId: student.classId,
+        date,
+        status: pickAttendanceStatus(),
+        recordedBy: ADMIN_ID,
+        note: '',
+        createdAt: now,
+        updatedAt: now,
+      })
+    }
+    for (const date of recentAttendanceDates) {
       attendanceBatch.push({
         schoolId: SCHOOL_ID,
         studentId: student._id,
@@ -283,32 +317,34 @@ async function seed() {
     }
   }
   await db.collection('attendances').insertMany(attendanceBatch)
-  console.log(`Attendance records: ${attendanceBatch.length}`)
+  console.log(`Attendance records: ${attendanceBatch.length} (10 recent school days + 15 historical)`)
 
   const gradesBatch: Record<string, unknown>[] = []
-  for (const student of students) {
+  for (const student of activeStudents) {
     const isPrimary = student.level === 'PRIMARY'
     const sSubjects = isPrimary ? primarySubjects : secondarySubjects
-    for (const subject of sSubjects) {
-      gradesBatch.push({
-        schoolId: SCHOOL_ID,
-        studentId: student._id,
-        subjectId: subject._id,
-        classId: student.classId,
-        term: CURRENT_TERM,
-        academicYear: ACADEMIC_YEAR,
-        score: pickScore(),
-        maxScore: 100,
-        gradedBy: ADMIN_ID,
-        createdAt: now,
-        updatedAt: now,
-      })
+    for (const term of TERMS) {
+      for (const subject of sSubjects) {
+        gradesBatch.push({
+          schoolId: SCHOOL_ID,
+          studentId: student._id,
+          subjectId: subject._id,
+          classId: student.classId,
+          term,
+          academicYear: ACADEMIC_YEAR,
+          score: pickScore(),
+          maxScore: 100,
+          gradedBy: ADMIN_ID,
+          createdAt: now,
+          updatedAt: now,
+        })
+      }
     }
   }
   await db.collection('grades').insertMany(gradesBatch)
-  console.log(`Grades created: ${gradesBatch.length}`)
+  console.log(`Grades created: ${gradesBatch.length} (all 3 terms)`)
 
-  const DAYS = [1, 2, 3, 4]
+  const DAYS = [1, 2, 3, 4, 5]
   const PRIMARY_SLOTS = [
     { start: '08:00', end: '08:40' },
     { start: '08:45', end: '09:25' },
@@ -330,108 +366,116 @@ async function seed() {
     const slots = isPrimary ? PRIMARY_SLOTS : SECONDARY_SLOTS
     const teacherId = TEACHER_ASSIGNMENTS[ci].teacherId
 
-    for (const day of DAYS) {
-      for (let si = 0; si < slots.length; si++) {
-        const subjectIdx = (ci * DAYS.length * slots.length + (day - 1) * slots.length + si) % sSubjects.length
-        timetableBatch.push({
-          schoolId: SCHOOL_ID,
-          classId: cls._id,
-          subjectId: sSubjects[subjectIdx]._id,
-          teacherId,
-          dayOfWeek: day,
-          startTime: slots[si].start,
-          endTime: slots[si].end,
-          term: CURRENT_TERM,
-          academicYear: ACADEMIC_YEAR,
-          createdAt: now,
-          updatedAt: now,
-        })
+    for (const term of TERMS) {
+      for (const day of DAYS) {
+        for (let si = 0; si < slots.length; si++) {
+          const subjectIdx = (ci * DAYS.length * slots.length + (day - 1) * slots.length + si) % sSubjects.length
+          timetableBatch.push({
+            schoolId: SCHOOL_ID,
+            classId: cls._id,
+            subjectId: sSubjects[subjectIdx]._id,
+            teacherId,
+            dayOfWeek: day,
+            startTime: slots[si].start,
+            endTime: slots[si].end,
+            term,
+            academicYear: ACADEMIC_YEAR,
+            createdAt: now,
+            updatedAt: now,
+          })
+        }
       }
     }
   }
   await db.collection('timetables').insertMany(timetableBatch)
-  console.log(`Timetable entries: ${timetableBatch.length}`)
+  console.log(`Timetable entries: ${timetableBatch.length} (all 3 terms, Mon-Fri)`)
 
-  const feeStructures = [
-    { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'Tuition (Primary)', amount: 150000, currency: 'NGN', applicableTo: 'CLASS', classId: null, term: CURRENT_TERM, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
-    { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'Tuition (Secondary)', amount: 200000, currency: 'NGN', applicableTo: 'CLASS', classId: null, term: CURRENT_TERM, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
-    { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'PTA Levy', amount: 10000, currency: 'NGN', applicableTo: 'ALL', classId: null, term: CURRENT_TERM, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
-    { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: 'Examination Fee', amount: 5000, currency: 'NGN', applicableTo: 'ALL', classId: null, term: CURRENT_TERM, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
-  ]
+  const feeStructures: Record<string, unknown>[] = []
+  for (const term of TERMS) {
+    feeStructures.push(
+      { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: `Tuition (Primary) - ${term}`, amount: 150000, currency: 'NGN', applicableTo: 'CLASS', classId: null, term, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
+      { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: `Tuition (Secondary) - ${term}`, amount: 200000, currency: 'NGN', applicableTo: 'CLASS', classId: null, term, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
+      { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: `PTA Levy - ${term}`, amount: 10000, currency: 'NGN', applicableTo: 'ALL', classId: null, term, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
+      { _id: new mongoose.Types.ObjectId(), schoolId: SCHOOL_ID, name: `Examination Fee - ${term}`, amount: 5000, currency: 'NGN', applicableTo: 'ALL', classId: null, term, academicYear: ACADEMIC_YEAR, isActive: true, createdAt: now, updatedAt: now },
+    )
+  }
   await db.collection('feestructures').insertMany(feeStructures)
 
-  const tuitionPrimaryId = feeStructures[0]._id
-  const tuitionSecondaryId = feeStructures[1]._id
-  const ptaLevyId = feeStructures[2]._id
-  const examFeeId = feeStructures[3]._id
-  console.log('Fee structures created: 4')
+  const getTuitionPrimary = (term: string) => feeStructures.find((fs) => (fs.name as string) === `Tuition (Primary) - ${term}`)!._id as mongoose.Types.ObjectId
+  const getTuitionSecondary = (term: string) => feeStructures.find((fs) => (fs.name as string) === `Tuition (Secondary) - ${term}`)!._id as mongoose.Types.ObjectId
+  const getPtaLevy = (term: string) => feeStructures.find((fs) => (fs.name as string) === `PTA Levy - ${term}`)!._id as mongoose.Types.ObjectId
+  const getExamFee = (term: string) => feeStructures.find((fs) => (fs.name as string) === `Examination Fee - ${term}`)!._id as mongoose.Types.ObjectId
+  console.log(`Fee structures created: ${feeStructures.length} (all 3 terms)`)
 
   const invoices: Record<string, unknown>[] = []
-  const dueDate = new Date('2026-02-15')
+  const dueDates: Record<string, Date> = {
+    'First Term': new Date('2025-10-15'),
+    'Second Term': new Date('2026-02-15'),
+    'Third Term': new Date('2026-05-15'),
+  }
 
-  for (const student of students) {
+  for (const student of activeStudents) {
     const isPrimary = student.level === 'PRIMARY'
-    const tuitionId = isPrimary ? tuitionPrimaryId : tuitionSecondaryId
+    for (const term of TERMS) {
+      const tuitionId = isPrimary ? getTuitionPrimary(term) : getTuitionSecondary(term)
 
-    const tuitionInvoice = {
-      _id: new mongoose.Types.ObjectId(),
-      schoolId: SCHOOL_ID,
-      studentId: student._id,
-      classId: student.classId,
-      feeStructureId: tuitionId,
-      description: `Tuition fee (${isPrimary ? 'Primary' : 'Secondary'}) - ${CURRENT_TERM} ${ACADEMIC_YEAR}`,
-      amount: isPrimary ? 150000 : 200000,
-      currency: 'NGN',
-      dueDate,
-      status: pick(['PAID', 'PAID', 'PARTIAL', 'UNPAID', 'UNPAID'] as const),
-      payments: [],
-      term: CURRENT_TERM,
-      academicYear: ACADEMIC_YEAR,
-      createdAt: now,
-      updatedAt: now,
-    }
-    invoices.push(tuitionInvoice)
+      invoices.push({
+        _id: new mongoose.Types.ObjectId(),
+        schoolId: SCHOOL_ID,
+        studentId: student._id,
+        classId: student.classId,
+        feeStructureId: tuitionId,
+        description: `Tuition fee (${isPrimary ? 'Primary' : 'Secondary'}) - ${term} ${ACADEMIC_YEAR}`,
+        amount: isPrimary ? 150000 : 200000,
+        currency: 'NGN',
+        dueDate: dueDates[term],
+        status: pick(['PAID', 'PAID', 'PARTIAL', 'UNPAID', 'UNPAID'] as const),
+        payments: [],
+        term,
+        academicYear: ACADEMIC_YEAR,
+        createdAt: now,
+        updatedAt: now,
+      })
 
-    const ptaInvoice = {
-      _id: new mongoose.Types.ObjectId(),
-      schoolId: SCHOOL_ID,
-      studentId: student._id,
-      classId: student.classId,
-      feeStructureId: ptaLevyId,
-      description: `PTA Levy - ${CURRENT_TERM} ${ACADEMIC_YEAR}`,
-      amount: 10000,
-      currency: 'NGN',
-      dueDate,
-      status: pick(['PAID', 'PAID', 'PAID', 'UNPAID'] as const),
-      payments: [],
-      term: CURRENT_TERM,
-      academicYear: ACADEMIC_YEAR,
-      createdAt: now,
-      updatedAt: now,
-    }
-    invoices.push(ptaInvoice)
+      invoices.push({
+        _id: new mongoose.Types.ObjectId(),
+        schoolId: SCHOOL_ID,
+        studentId: student._id,
+        classId: student.classId,
+        feeStructureId: getPtaLevy(term),
+        description: `PTA Levy - ${term} ${ACADEMIC_YEAR}`,
+        amount: 10000,
+        currency: 'NGN',
+        dueDate: dueDates[term],
+        status: pick(['PAID', 'PAID', 'PAID', 'UNPAID'] as const),
+        payments: [],
+        term,
+        academicYear: ACADEMIC_YEAR,
+        createdAt: now,
+        updatedAt: now,
+      })
 
-    const examInvoice = {
-      _id: new mongoose.Types.ObjectId(),
-      schoolId: SCHOOL_ID,
-      studentId: student._id,
-      classId: student.classId,
-      feeStructureId: examFeeId,
-      description: `Examination Fee - ${CURRENT_TERM} ${ACADEMIC_YEAR}`,
-      amount: 5000,
-      currency: 'NGN',
-      dueDate,
-      status: pick(['PAID', 'PAID', 'UNPAID'] as const),
-      payments: [],
-      term: CURRENT_TERM,
-      academicYear: ACADEMIC_YEAR,
-      createdAt: now,
-      updatedAt: now,
+      invoices.push({
+        _id: new mongoose.Types.ObjectId(),
+        schoolId: SCHOOL_ID,
+        studentId: student._id,
+        classId: student.classId,
+        feeStructureId: getExamFee(term),
+        description: `Examination Fee - ${term} ${ACADEMIC_YEAR}`,
+        amount: 5000,
+        currency: 'NGN',
+        dueDate: dueDates[term],
+        status: pick(['PAID', 'PAID', 'UNPAID'] as const),
+        payments: [],
+        term,
+        academicYear: ACADEMIC_YEAR,
+        createdAt: now,
+        updatedAt: now,
+      })
     }
-    invoices.push(examInvoice)
   }
   await db.collection('fees').insertMany(invoices)
-  console.log(`Invoices created: ${invoices.length}`)
+  console.log(`Invoices created: ${invoices.length} (all 3 terms)`)
 
   const paidInvoices = invoices.filter((inv) => inv.status === 'PAID' || inv.status === 'PARTIAL')
   for (const inv of paidInvoices) {
@@ -481,17 +525,91 @@ async function seed() {
   )
   console.log('Report card template created')
 
+  const feedbacks = [
+    {
+      schoolId: SCHOOL_ID,
+      userId: TEACHER1_ID,
+      userName: 'Funke Adebayo',
+      userEmail: 'teacher.primary@educare.edu',
+      userRole: 'TEACHER',
+      category: 'FEATURE_REQUEST',
+      subject: 'Parent SMS notifications',
+      message: 'It would be really helpful if parents could receive SMS notifications when their child is marked absent. This would help reduce unexcused absences significantly.',
+      status: 'NEW',
+      createdAt: new Date('2026-05-20'),
+      updatedAt: new Date('2026-05-20'),
+    },
+    {
+      schoolId: SCHOOL_ID,
+      userId: TEACHER2_ID,
+      userName: 'Emeka Okafor',
+      userEmail: 'teacher.jss@educare.edu',
+      userRole: 'TEACHER',
+      category: 'IMPROVEMENT',
+      subject: 'Grade import from Excel',
+      message: 'Manually entering grades for 40 students per subject is time-consuming. An Excel import feature would save hours each term.',
+      status: 'IN_PROGRESS',
+      adminNote: 'Evaluating integration with existing grade sheet format. Will update soon.',
+      createdAt: new Date('2026-05-15'),
+      updatedAt: new Date('2026-06-01'),
+    },
+    {
+      schoolId: SCHOOL_ID,
+      userId: ADMIN_ID,
+      userName: 'Chidi Okonkwo',
+      userEmail: 'admin@educare.edu',
+      userRole: 'ADMIN',
+      category: 'BUG',
+      subject: 'Dashboard loading slow at peak hours',
+      message: 'Between 8-9am the dashboard takes about 5-7 seconds to load. Seems to be related to attendance query volume during morning sign-in.',
+      status: 'RESOLVED',
+      adminNote: 'Optimized attendance aggregation indexes. Should be under 2s now.',
+      resolvedAt: new Date('2026-06-05'),
+      resolvedBy: new mongoose.Types.ObjectId(),
+      createdAt: new Date('2026-05-28'),
+      updatedAt: new Date('2026-06-05'),
+    },
+    {
+      schoolId: SCHOOL_ID,
+      userId: TEACHER3_ID,
+      userName: 'Ngozi Eze',
+      userEmail: 'teacher.general@educare.edu',
+      userRole: 'TEACHER',
+      category: 'FEATURE_REQUEST',
+      subject: 'Report card school logo',
+      message: 'The report card PDF should include the school logo at the top. Currently it only shows text header.',
+      status: 'NEW',
+      createdAt: new Date('2026-06-03'),
+      updatedAt: new Date('2026-06-03'),
+    },
+    {
+      schoolId: SCHOOL_ID,
+      userId: TEACHER1_ID,
+      userName: 'Funke Adebayo',
+      userEmail: 'teacher.primary@educare.edu',
+      userRole: 'TEACHER',
+      category: 'OTHER',
+      subject: 'Attendance module helpful',
+      message: 'The new attendance sheet is much faster than the previous system. The bulk mark-as-present feature saves a lot of time.',
+      status: 'NEW',
+      createdAt: new Date('2026-06-08'),
+      updatedAt: new Date('2026-06-08'),
+    },
+  ]
+  await db.collection('feedbacks').insertMany(feedbacks)
+  console.log('Feedback entries created: 5')
+
   await db.collection('users').updateOne(
     { _id: TEACHER1_ID },
-    { $set: { assignedClassIds: classes.filter((c, i) => [0, 1, 4].includes(i)).map((c) => c._id), assignedSubjectIds: primarySubjects.map((s) => s._id) } }
+    { $set: { assignedClassIds: classes.filter((_c, i) => [0, 1, 4].includes(i)).map((c) => c._id), assignedSubjectIds: primarySubjects.map((s) => s._id) } }
   )
   await db.collection('users').updateOne(
     { _id: TEACHER2_ID },
-    { $set: { assignedClassIds: classes.filter((c, i) => [6, 7, 8].includes(i)).map((c) => c._id), assignedSubjectIds: secondarySubjects.map((s) => s._id) } }
+    { $set: { assignedClassIds: classes.filter((_c, i) => [6, 7, 8].includes(i)).map((c) => c._id), assignedSubjectIds: secondarySubjects.map((s) => s._id) } }
   )
   await db.collection('users').updateOne(
     { _id: TEACHER3_ID },
-    { $set: { assignedClassIds: classes.filter((c, i) => [2, 3, 5].includes(i)).map((c) => c._id), assignedSubjectIds: primarySubjects.map((s) => s._id) } }
+    { $set: { assignedClassIds: classes.filter((_c, i) => [2, 3, 5].includes(i)).map((c) => c._id), assignedSubjectIds: primarySubjects.map((s) => s._id) } }
   )
   console.log('Teacher assignments updated')
 
@@ -499,11 +617,11 @@ async function seed() {
   console.log(`School: EduCare International Schools (educare)`)
   console.log(`Admin: admin@educare.edu / Admin@123`)
   console.log(`Teachers: teacher.primary@educare.edu, teacher.jss@educare.edu, teacher.general@educare.edu / Teacher@123`)
-  console.log(`Students: ${students.length}`)
-  console.log(`Attendance: ${attendanceBatch.length}`)
-  console.log(`Grades: ${gradesBatch.length}`)
-  console.log(`Timetable: ${timetableBatch.length}`)
-  console.log(`Invoices: ${invoices.length}`)
+  console.log(`Students: ${students.length} (1 withdrawn)`)
+  console.log(`Attendance: ${attendanceBatch.length} (25 school days)`)
+  console.log(`Grades: ${gradesBatch.length} (3 terms)`)
+  console.log(`Timetable: ${timetableBatch.length} (3 terms, Mon-Fri)`)
+  console.log(`Invoices: ${invoices.length} (3 terms)`)
 
   await mongoose.disconnect()
   console.log('Done.')
