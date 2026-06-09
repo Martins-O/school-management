@@ -84,10 +84,7 @@ export async function POST(
         $set: { status: newStatus },
       },
       { new: true }
-    )
-      .populate('studentId', 'firstName lastName')
-      .populate('feeStructureId', 'name')
-      .lean();
+    ).lean();
 
     return apiSuccess({ fee: updated });
   } catch (error) {
