@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, FormEvent, Suspense } from 'react';
-import { signIn } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
 import { Button } from '@/components/ui/Button';
@@ -49,7 +49,12 @@ function LoginForm() {
         return;
       }
 
-      router.push('/dashboard');
+      const session = await getSession()
+      if (session?.user?.role === 'SUPER_ADMIN') {
+        router.push('/feedback')
+      } else {
+        router.push('/dashboard')
+      }
     } catch {
       setError('An unexpected server error occurred.');
     } finally {

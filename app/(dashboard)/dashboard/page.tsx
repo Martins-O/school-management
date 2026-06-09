@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import {
   Users,
@@ -57,6 +58,15 @@ export default function DashboardPage() {
   const isAdmin = session?.user?.role === 'ADMIN';
   const isLoadingSession = status === 'loading';
 
+
+  const router = useRouter();
+
+  useEffect(() => {
+    if (session?.user?.role === 'SUPER_ADMIN') {
+      router.replace('/feedback');
+      return;
+    }
+  }, [session, router]);
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);

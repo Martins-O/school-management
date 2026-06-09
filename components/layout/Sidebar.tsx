@@ -50,7 +50,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const isTeacher = session?.user?.role === 'TEACHER';
   const isLoading = status === 'loading';
 
-  const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin);
+  const visibleItems = isSuperAdmin
+    ? navItems.filter((item) => item.href === '/feedback')
+    : navItems.filter((item) => !item.adminOnly || isAdmin);
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + '/');
