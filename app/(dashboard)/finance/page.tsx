@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { Banknote, Landmark, AlertTriangle, Clock, ShieldAlert } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Banknote, Landmark, AlertTriangle, Clock, ShieldAlert, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -37,6 +38,7 @@ interface OverviewData {
 export default function FinanceOverviewPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const router = useRouter();
 
   const [payModal, setPayModal] = useState<{
     feeId: string;
@@ -159,16 +161,21 @@ export default function FinanceOverviewPage() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
       
       {/* Header */}
-      <div className="pb-6 border-b border-border/80">
-        <h1
-          className="text-3xl font-extrabold text-text-primary tracking-tight"
-          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
-        >
-          Financial Overview Ledger
-        </h1>
-        <p className="text-sm text-text-secondary mt-1">
-          Monitor tuition collections, pending balance invoices, and record partial/full payments.
-        </p>
+      <div className="pb-6 border-b border-border/80 flex items-start justify-between">
+        <div>
+          <h1
+            className="text-3xl font-extrabold text-text-primary tracking-tight"
+            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+          >
+            Financial Overview Ledger
+          </h1>
+          <p className="text-sm text-text-secondary mt-1">
+            Monitor tuition collections, pending balance invoices, and record partial/full payments.
+          </p>
+        </div>
+        <Button variant="primary" onClick={() => router.push('/finance/payments/new')}>
+          <Plus className="h-4 w-4" /> Record Payment
+        </Button>
       </div>
 
       {error && (
