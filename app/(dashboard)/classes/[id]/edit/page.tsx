@@ -1,38 +1,53 @@
 'use client';
 
 import { useState, useEffect, FormEvent } from 'react';
+import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
-import { ArrowLeft, BookOpen, Layers, Calendar, Edit3, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Layers, Calendar, Edit3, ShieldAlert, CheckCircle2, UserPlus } from 'lucide-react';
 
 export default function EditClassPage() {
+  const { data: session } = useSession();
   const router = useRouter();
   const params = useParams();
 
   const [name, setName] = useState('');
   const [level, setLevel] = useState<'PRIMARY' | 'SECONDARY'>('PRIMARY');
   const [academicYear, setAcademicYear] = useState('');
+  const [teacherId, setTeacherId] = useState<string>('');
+  const [teachers, setTeachers] = useState<{ _id: string; firstName: string; lastName: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
+  const isAdmin = session?.user?.role === 'ADMIN';
+
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch(`/api/classes/${params.id}/students`);
-        const json = await res.json();
+        const [classRes, staffRes] = await Promise.all([
+          fetch(`/api/classes/${params.id}/students`),
+          fetch('/api/staff?limit=200&role=TEACHER&isActive=true'),
+        ]);
 
-        if (!json.success) {
-          setError(json.error || 'Failed to load class');
+        const classJson = await classRes.json();
+        if (!classJson.success) {
+          setError(classJson.error || 'Failed to load class');
           return;
         }
 
-        const cls = json.data.class;
+        const cls = classJson.data.class;
         setName(cls.name || '');
         setLevel(cls.level || 'PRIMARY');
         setAcademicYear(cls.academicYear || '');
+        setTeacherId(cls.teacherId ?? '');
+
+        const staffJson = await staffRes.json();
+        if (staffJson.success) {
+          setTeachers(staffJson.data.staff ?? []);
+        }
       } catch {
         setError('Failed to load class');
       } finally {
@@ -54,6 +69,7 @@ export default function EditClassPage() {
       if (name) body.name = name;
       if (level) body.level = level;
       if (academicYear) body.academicYear = academicYear;
+      body.teacherId = teacherId || null;
 
       const res = await fetch(`/api/classes/${params.id}`, {
         method: 'PATCH',
@@ -77,6 +93,15 @@ export default function EditClassPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl bg-red-50/50 p-6 text-red-600 border border-red-100 backdrop-blur-sm max-w-2xl mx-auto mt-8">
+        <ShieldAlert className="w-5 h-5" />
+        <span className="font-medium">Only admins can edit classes</span>
+      </div>
+    );
   }
 
   if (loading) {
@@ -200,6 +225,31 @@ export default function EditClassPage() {
                   placeholder="e.g. 2025/2026"
                   className="block w-full rounded-xl border-2 border-gray-100 bg-gray-50/50 px-4 py-3 text-gray-900 placeholder-gray-400 transition-all duration-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 hover:border-gray-200 font-medium"
                 />
+              </div>
+            </div>
+
+            {/* Class Teacher */}
+            <div className="group">
+              <label className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-2">
+                <UserPlus className="w-4 h-4 text-blue-500" />
+                Class Teacher
+              </label>
+              <div className="relative">
+                <select
+                  value={teacherId}
+                  onChange={(e) => setTeacherId(e.target.value)}
+                  className="block w-full rounded-xl border-2 border-gray-100 bg-gray-50/50 px-4 py-3 text-gray-900 transition-all duration-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 hover:border-gray-200 font-medium appearance-none cursor-pointer"
+                >
+                  <option value="">Not assigned</option>
+                  {teachers.map((t) => (
+                    <option key={t._id} value={t._id}>
+                      {t.firstName} {t.lastName}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                  <svg className="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
               </div>
             </div>
           </div>
