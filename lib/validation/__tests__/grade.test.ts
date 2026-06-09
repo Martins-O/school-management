@@ -119,8 +119,8 @@ describe('gradeQuerySchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects limit above 100', () => {
-    const result = gradeQuerySchema.safeParse({ limit: '200' });
+  it('rejects limit above 200', () => {
+    const result = gradeQuerySchema.safeParse({ limit: '300' });
     expect(result.success).toBe(false);
   });
 

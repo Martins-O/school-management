@@ -23,7 +23,7 @@ export const gradeQuerySchema = z.object({
   term: z.string().optional(),
   academicYear: z.string().optional(),
   page: z.coerce.number().int().positive().optional().default(1),
-  limit: z.coerce.number().int().positive().max(100).optional().default(50),
+  limit: z.coerce.number().int().positive().max(200).optional().default(50),
 });
 
 export const updateGradeSchema = z.object({

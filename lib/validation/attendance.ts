@@ -20,7 +20,7 @@ export const attendanceQuerySchema = z.object({
   dateFrom: z.string().optional(),
   dateTo: z.string().optional(),
   page: z.coerce.number().int().positive().optional().default(1),
-  limit: z.coerce.number().int().positive().max(100).optional().default(20),
+  limit: z.coerce.number().int().positive().max(500).optional().default(20),
   report: z
     .enum(['true', 'false'])
     .transform((v) => v === 'true')
