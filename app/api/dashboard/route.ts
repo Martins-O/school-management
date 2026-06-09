@@ -44,11 +44,13 @@ export async function GET(request: NextRequest) {
     const isTeacher = session.user.role === 'TEACHER';
 
     let teacherClassIds: mongoose.Types.ObjectId[] = [];
+    let teacherSubjectCount = 0;
 
     if (isTeacher) {
-      const teacher = await User.findById(session.user.id).select('assignedClassIds').lean();
+      const teacher = await User.findById(session.user.id).select('assignedClassIds assignedSubjectIds').lean();
       if (teacher) {
         teacherClassIds = (teacher.assignedClassIds ?? []).map((id: any) => new mongoose.Types.ObjectId(id));
+        teacherSubjectCount = (teacher.assignedSubjectIds ?? []).length;
       }
     }
 
@@ -161,6 +163,7 @@ export async function GET(request: NextRequest) {
     return apiSuccess({
       totalStudents: studentCount,
       totalStaff: staffCount,
+      totalSubjects: isTeacher ? teacherSubjectCount : 0,
       attendanceToday: attendanceToday,
       attendanceTotal: attendanceTotal,
       outstandingFees,

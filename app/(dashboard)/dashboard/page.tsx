@@ -10,11 +10,13 @@ import {
   Banknote,
   TrendingUp,
   TrendingDown,
+  BookOpen,
 } from 'lucide-react';
 
 interface DashboardStats {
   totalStudents: number;
   totalStaff: number;
+  totalSubjects?: number;
   attendanceToday: number;
   attendanceTotal: number;
   outstandingFees: number;
@@ -211,7 +213,8 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {isAdmin && (
+            {/* Fourth Card: Fees for Admin, Subjects for Teacher */}
+            {isAdmin ? (
               <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
                 <div className="flex items-center justify-between">
@@ -232,7 +235,27 @@ export default function DashboardPage() {
                   </p>
                 </div>
               </div>
-            )}
+            ) : isTeacher ? (
+              <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Assigned Subjects</span>
+                  <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
+                    <BookOpen className="h-5 w-5" />
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
+                      {stats?.totalSubjects ?? 0}
+                    </h3>
+                  </div>
+                  <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-warning" /> Specialized curriculum
+                  </p>
+                </div>
+              </div>
+            ) : null}
           </>
         )}
       </div>
