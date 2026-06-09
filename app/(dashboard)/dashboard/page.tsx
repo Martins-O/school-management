@@ -208,27 +208,28 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Outstanding Fees Card */}
-            <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
-              <div className="flex items-center justify-between">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Outstanding Fees</span>
-                <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
-                  <Banknote className="h-5 w-5" />
+            {isAdmin && (
+              <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Outstanding Fees</span>
+                  <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
+                    <Banknote className="h-5 w-5" />
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
+                      {stats?.currency ?? 'NGN'} {stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
+                    </h3>
+                    <TrendBadge value={stats?.trends?.fees ?? 0} />
+                  </div>
+                  <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-danger" /> Pending collections
+                  </p>
                 </div>
               </div>
-              <div className="mt-4">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                    {stats?.currency ?? 'NGN'} {stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
-                  </h3>
-                  <TrendBadge value={stats?.trends?.fees ?? 0} />
-                </div>
-                <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-danger" /> Pending collections
-                </p>
-              </div>
-            </div>
+            )}
           </>
         )}
       </div>

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
@@ -31,6 +33,11 @@ interface Pagination {
 }
 
 export default function InvoicesPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const isAdmin = session?.user?.role === 'ADMIN';
+  const isLoadingSession = status === 'loading';
+
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [fees, setFees] = useState<Fee[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
@@ -50,6 +57,12 @@ export default function InvoicesPage() {
     totalStructures: number;
     totalStudents: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (!isLoadingSession && !isAdmin) {
+      router.replace('/dashboard');
+    }
+  }, [isLoadingSession, isAdmin, router]);
 
   useEffect(() => {
     fetch('/api/classes?limit=100')
@@ -87,6 +100,9 @@ export default function InvoicesPage() {
     fetchFees();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
+
+  if (isLoadingSession) return null;
+  if (!isAdmin) return null;
 
   async function handleGenerate() {
     setError('');

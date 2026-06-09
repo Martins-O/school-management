@@ -40,6 +40,8 @@ export async function GET(request: NextRequest) {
     const sixtyDaysAgo = new Date(today);
     sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
 
+    const isAdmin = session.user.role === 'ADMIN';
+
     const [
       studentCount,
       previousStudentCount,
@@ -77,14 +79,14 @@ export async function GET(request: NextRequest) {
         schoolId,
         date: yesterdayFilter,
       } as Record<string, unknown>),
-      Fee.aggregate([
+      isAdmin ? Fee.aggregate([
         { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' } } },
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
-      ]),
-      Fee.aggregate([
+      ]) : [],
+      isAdmin ? Fee.aggregate([
         { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' }, createdAt: { $lte: thirtyDaysAgo } } },
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
-      ]),
+      ]) : [],
       School.findById(schoolId).select('currency name').lean(),
       Attendance.find({
         schoolId,
@@ -105,8 +107,8 @@ export async function GET(request: NextRequest) {
         .lean(),
     ]);
 
-    const outstandingFees = feeAggregation.length > 0 ? feeAggregation[0].totalOwed : 0;
-    const previousOutstandingFees = previousFeeAggregation.length > 0 ? previousFeeAggregation[0].totalOwed : 0;
+    const outstandingFees = isAdmin && feeAggregation.length > 0 ? feeAggregation[0].totalOwed : 0;
+    const previousOutstandingFees = isAdmin && previousFeeAggregation.length > 0 ? previousFeeAggregation[0].totalOwed : 0;
     const currency = (schoolData as unknown as Record<string, unknown>)?.currency as string ?? 'USD';
 
     const computeTrend = (current: number, previous: number): number => {
