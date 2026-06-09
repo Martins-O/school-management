@@ -12,12 +12,13 @@ import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { RecordPaymentModal } from '@/components/modules/finance/RecordPaymentModal';
+import { useClasses } from '@/hooks/useClasses';
 
 interface StudentOption {
   _id: string;
   firstName: string;
   lastName: string;
-  classId: { _id: string; name: string } | null;
+  classId: string | { _id: string; name: string } | null;
 }
 
 interface FeeItem {
@@ -36,6 +37,7 @@ interface FeeItem {
 export default function RecordPaymentPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { classes } = useClasses();
 
   const [students, setStudents] = useState<StudentOption[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState('');
@@ -151,7 +153,15 @@ export default function RecordPaymentPage() {
                 { value: '', label: 'Choose a student...' },
                 ...filteredStudents.map((s) => ({
                   value: s._id,
-                  label: `${s.firstName} ${s.lastName}${s.classId ? ` (${s.classId.name})` : ''}`,
+                  label: `${s.firstName} ${s.lastName}${
+                    s.classId
+                      ? ` (${
+                          typeof s.classId === 'object'
+                            ? s.classId.name
+                            : classes.find((c) => c._id === s.classId)?.name || s.classId.slice(-6)
+                        })`
+                      : ''
+                  }`,
                 })),
               ]}
             />
