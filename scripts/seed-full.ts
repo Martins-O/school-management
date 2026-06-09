@@ -457,7 +457,7 @@ async function seed() {
     const finalStatus = totalPaid >= amount ? 'PAID' : 'PARTIAL'
 
     await db.collection('fees').updateOne(
-      { _id: inv._id },
+      { _id: inv._id as mongoose.Types.ObjectId },
       { $set: { payments, status: finalStatus, updatedAt: now } }
     )
   }
