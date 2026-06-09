@@ -104,7 +104,17 @@ async function seed() {
     { classIdx: 8, teacherId: TEACHER2_ID },
   ]
 
-  const classes = CLASS_NAMES.map((c, i) => ({
+  const classes: {
+    _id: mongoose.Types.ObjectId;
+    schoolId: mongoose.Types.ObjectId;
+    name: string;
+    level: string;
+    academicYear: string;
+    teacherId: mongoose.Types.ObjectId;
+    studentIds: mongoose.Types.ObjectId[];
+    createdAt: Date;
+    updatedAt: Date;
+  }[] = CLASS_NAMES.map((c, i) => ({
     _id: new mongoose.Types.ObjectId(),
     schoolId: SCHOOL_ID,
     name: c.name,
