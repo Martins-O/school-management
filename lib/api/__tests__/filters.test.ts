@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import mongoose from 'mongoose';
 import {
   studentFilter,
   staffFilter,
@@ -147,9 +148,10 @@ describe('subjectFilter', () => {
 });
 
 describe('feeFilter', () => {
-  it('scopes to schoolId', () => {
+  it('scopes to schoolId as ObjectId', () => {
     const f = feeFilter(schoolId, {});
-    expect(f.schoolId).toBe(schoolId);
+    expect(f.schoolId).toBeInstanceOf(mongoose.Types.ObjectId);
+    expect(f.schoolId?.toString()).toBe(schoolId);
   });
 });
 

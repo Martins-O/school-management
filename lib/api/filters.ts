@@ -178,7 +178,7 @@ export function feeFilter(schoolId: string, params: {
   academicYear?: string;
   classId?: string;
 }) {
-  const filter: Record<string, unknown> = { schoolId };
+  const filter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
 
   if (params.studentId) filter.studentId = new mongoose.Types.ObjectId(params.studentId);
   if (params.status) filter.status = params.status;

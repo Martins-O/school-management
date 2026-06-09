@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
+import Student from '@/lib/models/Student';
+import FeeStructure from '@/lib/models/FeeStructure';
 import { feeQuerySchema } from '@/lib/validation/fee';
 import {
   apiSuccess,
