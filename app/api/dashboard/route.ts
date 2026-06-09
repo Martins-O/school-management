@@ -41,6 +41,27 @@ export async function GET(request: NextRequest) {
     sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
 
     const isAdmin = session.user.role === 'ADMIN';
+    const isTeacher = session.user.role === 'TEACHER';
+
+    let teacherClassIds: mongoose.Types.ObjectId[] = [];
+
+    if (isTeacher) {
+      const teacher = await User.findById(session.user.id).select('assignedClassIds').lean();
+      if (teacher) {
+        teacherClassIds = (teacher.assignedClassIds ?? []).map((id: any) => new mongoose.Types.ObjectId(id));
+      }
+    }
+
+    // Role-based filters
+    const studentFilter: Record<string, any> = { schoolId, status: 'ACTIVE' };
+    const attendanceFilter: Record<string, any> = { schoolId, date: dateFilter };
+    const yesterdayAttendanceFilter: Record<string, any> = { schoolId, date: yesterdayFilter };
+
+    if (isTeacher) {
+      studentFilter.classId = { $in: teacherClassIds };
+      attendanceFilter.classId = { $in: teacherClassIds };
+      yesterdayAttendanceFilter.classId = { $in: teacherClassIds };
+    }
 
     const [
       studentCount,
@@ -57,28 +78,24 @@ export async function GET(request: NextRequest) {
       recentAttendanceRaw,
       timetableEntries,
     ] = await Promise.all([
-      Student.countDocuments({ schoolId, status: 'ACTIVE' }),
-      Student.countDocuments({ schoolId, createdAt: { $lte: thirtyDaysAgo }, status: 'ACTIVE' } as Record<string, unknown>),
-      User.countDocuments({ schoolId, role: 'TEACHER', isActive: true }),
-      User.countDocuments({ schoolId, role: 'TEACHER', createdAt: { $lte: thirtyDaysAgo }, isActive: true } as Record<string, unknown>),
+      Student.countDocuments(studentFilter),
+      Student.countDocuments({ ...studentFilter, createdAt: { $lte: thirtyDaysAgo } } as any),
+      isTeacher
+        ? Promise.resolve(teacherClassIds.length)
+        : User.countDocuments({ schoolId, role: 'TEACHER', isActive: true }),
+      isTeacher
+        ? Promise.resolve(teacherClassIds.length)
+        : User.countDocuments({ schoolId, role: 'TEACHER', createdAt: { $lte: thirtyDaysAgo }, isActive: true }),
       Attendance.countDocuments({
-        schoolId,
-        date: dateFilter,
+        ...attendanceFilter,
         status: 'PRESENT',
-      } as Record<string, unknown>),
+      }),
+      Attendance.countDocuments(attendanceFilter),
       Attendance.countDocuments({
-        schoolId,
-        date: dateFilter,
-      } as Record<string, unknown>),
-      Attendance.countDocuments({
-        schoolId,
-        date: yesterdayFilter,
+        ...yesterdayAttendanceFilter,
         status: 'PRESENT',
-      } as Record<string, unknown>),
-      Attendance.countDocuments({
-        schoolId,
-        date: yesterdayFilter,
-      } as Record<string, unknown>),
+      }),
+      Attendance.countDocuments(yesterdayAttendanceFilter),
       isAdmin ? Fee.aggregate([
         { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' } } },
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
@@ -88,17 +105,14 @@ export async function GET(request: NextRequest) {
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
       ]) : [],
       School.findById(schoolId).select('currency name').lean(),
-      Attendance.find({
-        schoolId,
-        date: dateFilter,
-      } as Record<string, unknown>)
+      Attendance.find(attendanceFilter)
         .populate('studentId', 'firstName lastName')
         .sort({ createdAt: -1 })
         .limit(10)
         .lean(),
       Timetable.find({
         schoolId,
-        ...(session.user.role === 'TEACHER' ? { teacherId: session.user.id } : {}),
+        ...(isTeacher ? { teacherId: session.user.id } : {}),
       })
         .populate('subjectId', 'name')
         .populate('classId', 'name')

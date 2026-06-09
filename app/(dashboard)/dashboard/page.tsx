@@ -56,6 +56,7 @@ function TableSkeleton({ rows = 4 }: { rows?: number }) {
 export default function DashboardPage() {
   const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const isTeacher = session?.user?.role === 'TEACHER';
   const isLoadingSession = status === 'loading';
 
 
@@ -144,7 +145,9 @@ export default function DashboardPage() {
             <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
               <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-bl-full transition-all duration-300 group-hover:bg-primary/10" />
               <div className="flex items-center justify-between">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Total Students</span>
+                <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">
+                  {isTeacher ? 'My Students' : 'Total Students'}
+                </span>
                 <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
                   <Users className="h-5 w-5" />
                 </div>
@@ -157,17 +160,17 @@ export default function DashboardPage() {
                   <TrendBadge value={stats?.trends?.students ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Live cohorts
+                  <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> {isTeacher ? 'Assigned cohorts' : 'Live cohorts'}
                 </p>
               </div>
             </div>
 
-            {/* Total Staff Card */}
+            {/* Total Staff / Classes Card */}
             <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
               <div className="absolute top-0 right-0 w-20 h-20 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">
-                  {isLoadingSession ? '...' : isAdmin ? 'Class Teachers' : 'Workspace'}
+                  {isLoadingSession ? '...' : isTeacher ? 'Assigned Classes' : 'Academic Staff'}
                 </span>
                 <div className="p-2.5 rounded-xl bg-info/10 text-info">
                   <Building2 className="h-5 w-5" />
@@ -181,7 +184,7 @@ export default function DashboardPage() {
                   <TrendBadge value={stats?.trends?.staff ?? 0} />
                 </div>
                 <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-info" /> Academic teachers
+                  <span className="h-2 w-2 rounded-full bg-info" /> {isTeacher ? 'Active streams' : 'Academic teachers'}
                 </p>
               </div>
             </div>
