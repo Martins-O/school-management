@@ -85,11 +85,14 @@ export default function RecordPaymentPage() {
   const filteredStudents = useMemo(() => {
     if (!search) return students;
     const q = search.toLowerCase();
-    return students.filter(
-      (s) =>
+    return students.filter((s) => {
+      const full = `${s.firstName} ${s.lastName}`.toLowerCase();
+      return (
         s.firstName.toLowerCase().includes(q) ||
-        s.lastName.toLowerCase().includes(q)
-    );
+        s.lastName.toLowerCase().includes(q) ||
+        full.includes(q)
+      );
+    });
   }, [students, search]);
 
   if (!isAdmin) {
@@ -144,13 +147,14 @@ export default function RecordPaymentPage() {
             <Select
               label="Select Student"
               value={selectedStudentId}
+              disabled={loadingStudents}
               onChange={(e) => {
                 setSelectedStudentId(e.target.value);
                 setExpandedId(null);
                 setSuccess('');
               }}
               options={[
-                { value: '', label: 'Choose a student...' },
+                { value: '', label: loadingStudents ? 'Loading students...' : 'Choose a student...' },
                 ...filteredStudents.map((s) => ({
                   value: s._id,
                   label: `${s.firstName} ${s.lastName}${
@@ -173,13 +177,22 @@ export default function RecordPaymentPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               variant="search"
+              disabled={loadingStudents}
             />
           </div>
         </div>
       </Card>
 
       {/* Fees list */}
-      {selectedStudentId && (
+      {!selectedStudentId ? (
+        <Card className="py-12 border-dashed border-2">
+          <EmptyState
+            icon={Search}
+            title="No Student Selected"
+            description="Use the dropdown above to select a student and view their payment records."
+          />
+        </Card>
+      ) : (
         <Card padding={false}>
           {loadingFees ? (
             <div className="p-6">
