@@ -74,30 +74,6 @@ export default function RecordPaymentPage() {
       .finally(() => setLoadingStudents(false));
   }, [isAdmin]);
 
-  // Auto-select first match when searching
-  useEffect(() => {
-    if (search && filteredStudents.length > 0) {
-      const currentSelected = filteredStudents.find(s => s._id === selectedStudentId);
-      if (!currentSelected) {
-        setSelectedStudentId(filteredStudents[0]._id);
-      }
-    }
-  }, [search, filteredStudents, selectedStudentId]);
-
-  useEffect(() => {
-    if (!selectedStudentId) { setFees([]); return; }
-    setLoadingFees(true);
-    setError('');
-    fetch(`/api/finance/fees?studentId=${selectedStudentId}&limit=100`)
-      .then((r) => r.json())
-      .then((j) => {
-        if (j.success) setFees(j.data.fees ?? []);
-        else setError(j.error || 'Failed to load fees');
-      })
-      .catch(() => setError('Failed to load fees'))
-      .finally(() => setLoadingFees(false));
-  }, [selectedStudentId]);
-
   const filteredStudents = useMemo(() => {
     if (!search) return students;
     const q = search.toLowerCase();
@@ -110,6 +86,33 @@ export default function RecordPaymentPage() {
       );
     });
   }, [students, search]);
+
+  // Auto-select first match when searching
+  useEffect(() => {
+    if (search && filteredStudents.length > 0) {
+      const currentSelected = filteredStudents.find((s) => s._id === selectedStudentId);
+      if (!currentSelected) {
+        setSelectedStudentId(filteredStudents[0]._id);
+      }
+    }
+  }, [search, filteredStudents, selectedStudentId]);
+
+  useEffect(() => {
+    if (!selectedStudentId) {
+      setFees([]);
+      return;
+    }
+    setLoadingFees(true);
+    setError('');
+    fetch(`/api/finance/fees?studentId=${selectedStudentId}&limit=100`)
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.success) setFees(j.data.fees ?? []);
+        else setError(j.error || 'Failed to load fees');
+      })
+      .catch(() => setError('Failed to load fees'))
+      .finally(() => setLoadingFees(false));
+  }, [selectedStudentId]);
 
   if (!isAdmin) {
     return (
