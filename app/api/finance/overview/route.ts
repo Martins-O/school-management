@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
     const currentYear = (school as unknown as { academicYearConfig?: { currentYear: string } })?.academicYearConfig?.currentYear;
     const currency = (school as unknown as { currency: string })?.currency ?? 'USD';
 
-    const matchFilter: Record<string, unknown> = { schoolId };
+    const matchFilter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
     if (currentYear) {
       matchFilter.academicYear = currentYear;
     }

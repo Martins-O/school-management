@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const matchFilter: Record<string, unknown> = { schoolId };
+    const matchFilter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
 
     if (classId) matchFilter.classId = new mongoose.Types.ObjectId(classId);
     if (term) matchFilter.term = term;

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/authOptions';
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
       endDate.setHours(23, 59, 59, 999);
 
       const reportData = await Attendance.aggregate([
-        { $match: { schoolId, classId, date: { $gte: new Date(dateFrom), $lte: endDate } } },
+        { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), classId: new mongoose.Types.ObjectId(classId), date: { $gte: new Date(dateFrom), $lte: endDate } } },
         {
           $group: {
             _id: '$studentId',
