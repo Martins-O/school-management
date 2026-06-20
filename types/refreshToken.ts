@@ -1,9 +1,7 @@
-import type { ObjectId } from 'mongoose';
-
 export interface IRefreshToken {
-  _id: ObjectId;
-  schoolId: ObjectId;
-  userId: ObjectId;
+  _id: string;
+  schoolId: string;
+  userId: string;
   token: string;
   expiresAt: Date;
   rememberMe: boolean;
@@ -11,7 +9,7 @@ export interface IRefreshToken {
   ipAddress?: string;
   isRevoked: boolean;
   revokedAt?: Date;
-  replacedBy?: ObjectId;
+  replacedBy?: string;
   createdAt: Date;
   updatedAt: Date;
 }
