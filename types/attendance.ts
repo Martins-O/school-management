@@ -5,9 +5,10 @@ export interface IAttendance {
   schoolId: string;
   studentId: string;
   classId: string;
-  date: string;
+  date: Date;
   status: AttendanceStatus;
   recordedBy: string;
   note?: string;
-  createdAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
