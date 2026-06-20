@@ -35,4 +35,5 @@ export interface ISchool {
   gradingConfig: IGradingConfig;
   isActive: boolean;
   createdAt: Date;
+  updatedAt: Date;
 }
