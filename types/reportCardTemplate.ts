@@ -13,5 +13,6 @@ export interface IReportCardTemplate {
   footerText: string;
   columnLabels: IColumnLabels;
   showAttendanceSummary: boolean;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
