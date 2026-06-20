@@ -8,4 +8,6 @@ export interface IClass {
   academicYear: string;
   teacherId: string;
   studentIds: string[];
+  createdAt: Date;
+  updatedAt: Date;
 }
