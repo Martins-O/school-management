@@ -3,7 +3,7 @@ export type FeeStatus = 'UNPAID' | 'PARTIAL' | 'PAID';
 export interface IPayment {
   _id?: string;
   amount: number;
-  paidAt: string;
+  paidAt: Date;
   recordedBy: string;
 }
 
@@ -16,10 +16,11 @@ export interface IFee {
   description: string;
   amount: number;
   currency: string;
-  dueDate: string;
+  dueDate: Date;
   status: FeeStatus;
   payments: IPayment[];
   term: string;
   academicYear: string;
-  createdAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
