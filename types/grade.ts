@@ -9,5 +9,6 @@ export interface IGrade {
   score: number;
   maxScore: number;
   gradedBy: string;
-  createdAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
