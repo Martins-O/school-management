@@ -11,5 +11,6 @@ export interface IFeeStructure {
   term: string;
   academicYear: string;
   isActive: boolean;
-  createdAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
