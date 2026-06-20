@@ -14,8 +14,8 @@ export interface IFeedback {
   message: string
   status: FeedbackStatus
   adminNote?: string
-  resolvedAt?: string
+  resolvedAt?: Date
   resolvedBy?: string
-  createdAt: string
-  updatedAt: string
+  createdAt: Date
+  updatedAt: Date
 }
