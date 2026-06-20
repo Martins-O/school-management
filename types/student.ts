@@ -14,12 +14,13 @@ export interface IStudent {
   schoolId: string;
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
+  dateOfBirth: Date;
   gender: StudentGender;
   level: SchoolLevel;
   classId: string;
-  enrollmentDate: string;
+  enrollmentDate: Date;
   status: StudentStatus;
   guardians: Guardian[];
-  createdAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
