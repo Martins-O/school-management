@@ -9,6 +9,10 @@ export const createFeeStructureSchema = z.object({
   classId: z.string().regex(objectIdRegex).optional().nullable(),
   term: z.string().min(1, 'Term is required'),
   academicYear: z.string().min(1, 'Academic year is required'),
+}).superRefine((data, ctx) => {
+  if (data.applicableTo === 'CLASS' && !data.classId) {
+    ctx.addIssue({ code: 'custom', path: ['classId'], message: 'Class ID is required when applicableTo is CLASS' });
+  }
 });
 
 export const updateFeeStructureSchema = z.object({
@@ -19,6 +23,10 @@ export const updateFeeStructureSchema = z.object({
   term: z.string().optional(),
   academicYear: z.string().optional(),
   isActive: z.boolean().optional(),
+}).superRefine((data, ctx) => {
+  if (data.applicableTo === 'CLASS' && !data.classId) {
+    ctx.addIssue({ code: 'custom', path: ['classId'], message: 'Class ID is required when applicableTo is CLASS' });
+  }
 });
 
 export const feeStructureQuerySchema = z.object({
