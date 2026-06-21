@@ -7,4 +7,6 @@ export interface ISubject {
   code: string;
   level: SchoolLevel;
   isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
