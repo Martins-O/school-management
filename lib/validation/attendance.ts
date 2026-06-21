@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateString } from './index';
 
 const objectIdRegex = /^[a-f0-9]{24}$/i;
 
@@ -10,15 +11,15 @@ const attendanceRecordSchema = z.object({
 
 export const bulkAttendanceSchema = z.object({
   classId: z.string().regex(objectIdRegex, 'Invalid class ID'),
-  date: z.string().min(1, 'Date is required'),
+  date: dateString,
   records: z.array(attendanceRecordSchema).min(1, 'At least one record is required'),
 });
 
 export const attendanceQuerySchema = z.object({
   classId: z.string().regex(objectIdRegex, 'Invalid class ID').optional(),
   studentId: z.string().regex(objectIdRegex, 'Invalid student ID').optional(),
-  dateFrom: z.string().optional(),
-  dateTo: z.string().optional(),
+  dateFrom: dateString.optional(),
+  dateTo: dateString.optional(),
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(500).optional().default(20),
   report: z
