@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateString } from './index';
 
 const objectIdRegex = /^[a-f0-9]{24}$/i;
 
@@ -12,22 +13,22 @@ const guardianSchema = z.object({
 export const createStudentSchema = z.object({
   firstName: z.string().min(1, 'First name is required').max(100),
   lastName: z.string().min(1, 'Last name is required').max(100),
-  dateOfBirth: z.string().min(1, 'Date of birth is required'),
+  dateOfBirth: dateString,
   gender: z.enum(['MALE', 'FEMALE', 'OTHER']),
   level: z.enum(['PRIMARY', 'SECONDARY']),
   classId: z.string().regex(objectIdRegex, 'Invalid class ID'),
-  enrollmentDate: z.string().min(1, 'Enrollment date is required'),
+  enrollmentDate: dateString,
   guardians: z.array(guardianSchema).optional().default([]),
 });
 
 export const updateStudentSchema = z.object({
   firstName: z.string().min(1).max(100).optional(),
   lastName: z.string().min(1).max(100).optional(),
-  dateOfBirth: z.string().optional(),
+  dateOfBirth: dateString.optional(),
   gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
   level: z.enum(['PRIMARY', 'SECONDARY']).optional(),
   classId: z.string().regex(objectIdRegex, 'Invalid class ID').optional(),
-  enrollmentDate: z.string().optional(),
+  enrollmentDate: dateString.optional(),
   guardians: z.array(guardianSchema).optional(),
   status: z.enum(['ACTIVE', 'WITHDRAWN', 'GRADUATED']).optional(),
 });
