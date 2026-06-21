@@ -12,4 +12,5 @@ export interface IUser {
   assignedSubjectIds: string[];
   isActive: boolean;
   createdAt: Date;
+  updatedAt: Date;
 }
