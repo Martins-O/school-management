@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { dateString } from './index';
 
 export const termSchema = z.object({
   name: z.string().min(1, 'Term name is required'),
-  startDate: z.string().min(1, 'Start date is required'),
-  endDate: z.string().min(1, 'End date is required'),
+  startDate: dateString,
+  endDate: dateString,
 });
 
 export const gradeBoundarySchema = z.object({
