@@ -9,4 +9,6 @@ export interface ITimetableEntry {
   endTime: string;
   term: string;
   academicYear: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
