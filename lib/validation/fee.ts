@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateString } from './index';
 
 const objectIdRegex = /^[a-f0-9]{24}$/i;
 
@@ -14,16 +15,15 @@ export const feeQuerySchema = z.object({
 
 export const generateFeesSchema = z.object({
   classId: z.string().regex(objectIdRegex).optional(),
-  all: z.boolean().optional().default(false),
   feeStructureIds: z.array(z.string().regex(objectIdRegex)).optional(),
   term: z.string().min(1, 'Term is required'),
   academicYear: z.string().min(1, 'Academic year is required'),
-  dueDate: z.string().optional(),
+  dueDate: dateString.optional(),
 });
 
 export const paymentSchema = z.object({
   amount: z.coerce.number().min(0.01, 'Payment amount must be greater than 0'),
-  paidAt: z.string().min(1, 'Payment date is required'),
+  paidAt: dateString,
 });
 
 export const outstandingQuerySchema = z.object({
