@@ -41,6 +41,7 @@ const GradeSchema = new Schema(
 
 GradeSchema.index({ schoolId: 1, studentId: 1, subjectId: 1, term: 1, academicYear: 1 }, { unique: true });
 GradeSchema.index({ schoolId: 1, classId: 1, subjectId: 1, term: 1 });
+GradeSchema.index({ schoolId: 1, studentId: 1, term: 1, academicYear: 1 });
 
 const Grade =
   (mongoose.models.Grade as mongoose.Model<GradeDocument>) ||
