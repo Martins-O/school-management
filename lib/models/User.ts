@@ -19,7 +19,7 @@ const UserSchema = new Schema(
     role: {
       type: String,
       required: true,
-      enum: ['ADMIN', 'TEACHER'] satisfies UserRole[],
+      enum: ['ADMIN', 'TEACHER', 'SUPER_ADMIN'] satisfies UserRole[],
     },
     assignedClassIds: [
       {
