@@ -8,6 +8,10 @@ export function generateRefreshToken(): string {
   return crypto.randomUUID();
 }
 
+export function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 export function getRefreshTokenExpiry(rememberMe: boolean): Date {
   const date = new Date();
   if (rememberMe) {
