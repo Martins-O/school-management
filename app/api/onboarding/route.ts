@@ -8,46 +8,14 @@ import {
   apiCreated,
   apiBadRequest,
   apiConflict,
-  apiTooMany,
   apiServerError,
 } from '@/lib/api/response';
-
-const RATE_LIMIT_WINDOW = 60_000;
-const RATE_LIMIT_MAX = 3;
-
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-
-function getRateLimitKey(request: NextRequest): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    '127.0.0.1'
-  );
-}
-
-function checkRateLimit(key: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(key);
-
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
-    return true;
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) {
-    return false;
-  }
-
-  entry.count++;
-  return true;
-}
+import { rateLimitDb } from '@/lib/api/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
-    const ip = getRateLimitKey(request);
-    if (!checkRateLimit(ip)) {
-      return apiTooMany('Too many onboarding attempts. Please try again later.');
-    }
+    const rateLimited = await rateLimitDb(request, 3);
+    if (rateLimited) return rateLimited;
 
     let body: unknown;
     try {
