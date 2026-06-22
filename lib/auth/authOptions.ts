@@ -8,7 +8,7 @@ import SystemAdmin from '@/lib/models/SystemAdmin';
 import School from '@/lib/models/School';
 import RefreshToken from '@/lib/models/RefreshToken';
 import { parseSubdomain } from '@/lib/middleware/resolveTenant';
-import { generateRefreshToken, getRefreshTokenExpiry } from '@/lib/auth/refreshToken';
+import { generateRefreshToken, hashToken, getRefreshTokenExpiry } from '@/lib/auth/refreshToken';
 import type { UserRole } from '@/types/user';
 
 export const authOptions: NextAuthOptions = {
@@ -95,7 +95,7 @@ export const authOptions: NextAuthOptions = {
             await RefreshToken.create({
               schoolId: token.schoolId,
               userId: token.userId,
-              token: refreshTokenValue,
+              token: hashToken(refreshTokenValue),
               expiresAt,
               rememberMe: token.rememberMe ?? false,
             } as Record<string, unknown>);
