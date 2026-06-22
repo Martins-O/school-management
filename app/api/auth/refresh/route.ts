@@ -4,39 +4,14 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import RefreshToken from '@/lib/models/RefreshToken';
 import User from '@/lib/models/User';
-import { generateRefreshToken, getRefreshTokenExpiry, getRefreshTokenMaxAge, ACCESS_TOKEN_MAX_AGE_SECONDS } from '@/lib/auth/refreshToken';
+import { generateRefreshToken, hashToken, getRefreshTokenExpiry, getRefreshTokenMaxAge, ACCESS_TOKEN_MAX_AGE_SECONDS } from '@/lib/auth/refreshToken';
 import { apiUnauthorized, apiTooMany, apiServerError } from '@/lib/api/response';
-
-const RATE_LIMIT_WINDOW = 60_000;
-const RATE_LIMIT_MAX = 5;
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(key: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(key);
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
-    return true;
-  }
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-  entry.count++;
-  return true;
-}
-
-function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    '127.0.0.1'
-  );
-}
+import { rateLimitDb } from '@/lib/api/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
-    const ip = getClientIp(request);
-    if (!checkRateLimit(ip)) {
-      return apiTooMany('Too many refresh attempts. Please try again later.');
-    }
+    const rateLimited = await rateLimitDb(request, 5);
+    if (rateLimited) return rateLimited;
 
     const refreshTokenValue =
       request.cookies.get('next-auth.refresh-token')?.value ??
@@ -48,8 +23,10 @@ export async function POST(request: NextRequest) {
 
     await connectDB();
 
+    const tokenHash = hashToken(refreshTokenValue);
+
     const stored = await RefreshToken.findOne({
-      token: refreshTokenValue,
+      token: tokenHash,
       isRevoked: false,
       expiresAt: { $gt: new Date() },
     });
@@ -90,16 +67,16 @@ export async function POST(request: NextRequest) {
     const newToken = await RefreshToken.create({
       schoolId: stored.schoolId,
       userId: stored.userId,
-      token: newTokenValue,
+      token: hashToken(newTokenValue),
       expiresAt,
       rememberMe: stored.rememberMe,
       userAgent: request.headers.get('user-agent') ?? undefined,
-      ipAddress: ip,
+      ipAddress: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1',
     });
 
     stored.isRevoked = true;
     stored.revokedAt = new Date();
-    (stored as any).replacedBy = newToken._id;
+    (stored as unknown as Record<string, unknown>).replacedBy = newToken._id;
     await stored.save();
 
     const isSecure = process.env.NODE_ENV === 'production';
