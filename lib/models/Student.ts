@@ -50,6 +50,7 @@ const StudentSchema = new Schema(
 
 StudentSchema.index({ schoolId: 1, classId: 1 });
 StudentSchema.index({ schoolId: 1, status: 1 });
+StudentSchema.index({ schoolId: 1, firstName: 1, lastName: 1, dateOfBirth: 1 }, { unique: true });
 
 const Student =
   (mongoose.models.Student as mongoose.Model<StudentDocument>) ||
