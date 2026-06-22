@@ -110,8 +110,7 @@ export async function PATCH(request: NextRequest) {
         return apiBadRequest('Incorrect current password');
       }
 
-      const SALT_ROUNDS = 12;
-      user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+      user.passwordHash = newPassword;
     }
 
     await user.save();
