@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     let teacherSubjectCount = 0;
 
     if (isTeacher) {
-      const teacher = await User.findById(session.user.id).select('assignedClassIds assignedSubjectIds').lean();
+      const teacher = await User.findOne({ _id: session.user.id, schoolId }).select('assignedClassIds assignedSubjectIds').lean();
       if (teacher) {
         teacherClassIds = (teacher.assignedClassIds ?? []).map((id: any) => new mongoose.Types.ObjectId(id));
         teacherSubjectCount = (teacher.assignedSubjectIds ?? []).length;
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
       timetableEntries,
     ] = await Promise.all([
       Student.countDocuments(studentFilter),
-      Student.countDocuments({ ...studentFilter, createdAt: { $lte: thirtyDaysAgo } } as any),
+      Student.countDocuments({ ...studentFilter, createdAt: { $lte: thirtyDaysAgo } } as Record<string, unknown>),
       isTeacher
         ? Promise.resolve(teacherClassIds.length)
         : User.countDocuments({ schoolId, role: 'TEACHER', isActive: true }),
