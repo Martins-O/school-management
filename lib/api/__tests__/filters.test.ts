@@ -148,10 +148,9 @@ describe('subjectFilter', () => {
 });
 
 describe('feeFilter', () => {
-  it('scopes to schoolId as ObjectId', () => {
+  it('scopes to schoolId as string', () => {
     const f = feeFilter(schoolId, {});
-    expect(f.schoolId).toBeInstanceOf(mongoose.Types.ObjectId);
-    expect(f.schoolId?.toString()).toBe(schoolId);
+    expect(f.schoolId).toBe(schoolId);
   });
 });
 
