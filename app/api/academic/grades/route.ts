@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     let teacherAssignedSubjectIds: mongoose.Types.ObjectId[] | undefined;
 
     if (session.user.role === 'TEACHER') {
-      const teacher = await User.findById(session.user.id)
+      const teacher = await User.findOne({ _id: session.user.id, schoolId })
         .select('assignedSubjectIds')
         .lean() as { assignedSubjectIds: mongoose.Types.ObjectId[] } | null;
 
