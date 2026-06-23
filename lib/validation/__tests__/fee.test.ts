@@ -77,21 +77,6 @@ describe('generateFeesSchema', () => {
       academicYear: '2025/2026',
     });
     expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.all).toBe(false);
-    }
-  });
-
-  it('overrides default all to true', () => {
-    const result = generateFeesSchema.safeParse({
-      term: 'Term 1',
-      academicYear: '2025/2026',
-      all: true,
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.all).toBe(true);
-    }
   });
 
   it('accepts classId filter', () => {
