@@ -8,7 +8,7 @@ import {
   updateSchoolProfileSchema,
   updateAcademicYearSchema,
   updateGradingConfigSchema,
-  deactivateSchoolSchema,
+  updateActiveStatusSchema,
 } from '@/lib/validation/school';
 import {
   apiSuccess,
@@ -70,9 +70,9 @@ export async function PATCH(request: NextRequest) {
     const b = body as Record<string, unknown>;
 
     if (b.isActive !== undefined) {
-      const parsed = deactivateSchoolSchema.safeParse(b);
-      if (!parsed.success) return apiBadRequest('Invalid deactivation payload');
-      updates.isActive = false;
+      const parsed = updateActiveStatusSchema.safeParse(b);
+      if (!parsed.success) return apiBadRequest('Invalid activation status');
+      updates.isActive = parsed.data.isActive;
     }
 
     if (b.name !== undefined || b.address !== undefined || b.contactEmail !== undefined) {
