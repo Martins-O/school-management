@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
+import Class from '@/lib/models/Class';
 import User from '@/lib/models/User';
 import { createStudentSchema, studentQuerySchema } from '@/lib/validation/student';
 import {
@@ -132,6 +133,10 @@ export async function POST(request: NextRequest) {
       parsed.data;
 
     await connectDB();
+
+    const cls = await Class.findOne({ _id: classId, schoolId }).select('level').lean();
+    if (!cls) return apiBadRequest('Class not found');
+    if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
 
     const student = await Student.create({
       schoolId,
