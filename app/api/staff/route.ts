@@ -4,6 +4,10 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
+import School from '@/lib/models/School';
+import { createNotification, buildLoginUrl } from '@/lib/email/notificationHelpers';
+import { queueEmail } from '@/lib/email/sendEmail';
+import { buildWelcomeTeacherHtml } from '@/lib/email/templates/welcomeTeacher';
 import { createStaffSchema, staffQuerySchema } from '@/lib/validation/staff';
 import {
   apiSuccess,
@@ -131,6 +135,41 @@ export async function POST(request: NextRequest) {
       assignedSubjectIds: assignedSubjectIds ?? [],
       isActive: true,
     });
+
+    try {
+      const school = await School.findById(schoolId).select('name slug').lean();
+      if (school) {
+        const schoolName = (school as unknown as Record<string, unknown>).name as string;
+        const slug = (school as unknown as Record<string, unknown>).slug as string;
+        const loginUrl = buildLoginUrl(slug);
+        const emailFrom = `"${schoolName}" <${process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com'}>`;
+
+        await queueEmail({
+          schoolId,
+          to: [email],
+          from: emailFrom,
+          subject: `Welcome to ${schoolName} — Your Account Details`,
+          html: buildWelcomeTeacherHtml({
+            schoolName,
+            teacherName: `${firstName} ${lastName}`,
+            email,
+            temporaryPassword: tempPassword,
+            loginUrl,
+          }),
+        });
+
+        await createNotification({
+          schoolId,
+          recipientId: session.user.id,
+          type: 'STAFF_CREATED',
+          title: 'Staff Added',
+          message: `${firstName} ${lastName} (${role}) has been added to the staff. A welcome email has been sent.`,
+          data: { staffId: user._id.toString(), role },
+        });
+      }
+    } catch (e) {
+      logger.warn('staff', 'Failed to send welcome email for new staff', e);
+    }
 
     return apiCreated({
       staff: {
