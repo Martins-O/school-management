@@ -6,7 +6,8 @@ import connectDB from '@/lib/db/connect';
 import Attendance, { type AttendanceDocument } from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
 import { bulkAttendanceSchema } from '@/lib/validation/attendance';
-import mongoose, { type AnyBulkWriteOperation } from 'mongoose';
+import mongoose from 'mongoose';
+import type { AnyBulkWriteOperation } from 'mongoose';
 import {
   apiCreated,
   apiBadRequest,
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
     const dateObj = new Date(date);
     const now = new Date();
 
-    const bulkOps = records.map((record) => ({
+    const bulkOps: AnyBulkWriteOperation<AttendanceDocument>[] = records.map((record) => ({
       updateOne: {
         filter: {
           schoolId,
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
       },
     }));
 
-    await Attendance.bulkWrite(bulkOps as unknown as AnyBulkWriteOperation<AttendanceDocument>[]);
+    await Attendance.bulkWrite(bulkOps);
 
     const saved = await Attendance.find({
       schoolId,
