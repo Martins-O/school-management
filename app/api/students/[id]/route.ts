@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
+import Class from '@/lib/models/Class';
 import User from '@/lib/models/User';
 import Attendance from '@/lib/models/Attendance';
 import School from '@/lib/models/School';
@@ -170,6 +171,19 @@ export async function PATCH(
     }
 
     await connectDB();
+
+    if (updates.classId) {
+      const levelToCheck = (updates.level as string) ?? undefined;
+      const currentStudent = levelToCheck ? null : await Student.findOne({ _id: id, schoolId }).select('level').lean();
+
+      const newClass = await Class.findOne({ _id: updates.classId, schoolId }).select('level').lean();
+      if (!newClass) return apiBadRequest('Class not found');
+
+      const effectiveLevel = levelToCheck || (currentStudent?.level as string);
+      if (newClass.level !== effectiveLevel) {
+        return apiBadRequest(`Student level "${effectiveLevel}" does not match class level "${newClass.level}"`);
+      }
+    }
 
     const student = await Student.findOneAndUpdate(
       { _id: id, schoolId },
