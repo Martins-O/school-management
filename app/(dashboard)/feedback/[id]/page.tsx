@@ -103,7 +103,7 @@ export default function FeedbackDetailPage() {
               adminNote,
               resolvedAt:
                 newStatus === 'RESOLVED'
-                  ? new Date().toISOString()
+                  ? new Date()
                   : newStatus !== 'RESOLVED'
                     ? undefined
                     : prev.resolvedAt,
