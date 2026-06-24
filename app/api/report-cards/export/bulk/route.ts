@@ -63,7 +63,8 @@ export async function POST(request: NextRequest) {
           footerText: rawTemplate.footerText ?? '',
           columnLabels: rawTemplate.columnLabels,
           showAttendanceSummary: rawTemplate.showAttendanceSummary,
-          updatedAt: rawTemplate.updatedAt?.toString?.() ?? new Date().toISOString(),
+          createdAt: rawTemplate.createdAt ?? new Date(),
+          updatedAt: rawTemplate.updatedAt ?? new Date(),
         }
       : {
           _id: '',
@@ -73,7 +74,8 @@ export async function POST(request: NextRequest) {
           footerText: '',
           columnLabels: { subject: 'Subject', score: 'Score', grade: 'Grade', remarks: 'Remarks' },
           showAttendanceSummary: true,
-          updatedAt: new Date().toISOString(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
         };
 
     const results = await Promise.allSettled(
