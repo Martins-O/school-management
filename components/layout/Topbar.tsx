@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { Menu, User, Settings, LogOut } from 'lucide-react';
+import { NotificationBell } from '@/components/modules/notifications/NotificationBell';
 import { useEffect, useState, useRef } from 'react';
 
 const routeTitles: Record<string, string> = {
@@ -17,6 +18,7 @@ const routeTitles: Record<string, string> = {
   '/report-cards': 'Report Cards',
   '/settings': 'School Settings',
   '/profile': 'Profile Settings',
+  '/notifications': 'Notifications',
   '/feedback': 'Feedback',
   '/feedback/new': 'Submit Feedback',
 };
@@ -78,7 +80,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
       .then((json) => {
         if (json.success) setSchool(json.data.school);
       })
-      .catch(() => {});
+      .catch(console.error);
   }, []);
 
   // Close profile menu on click outside
@@ -121,6 +123,8 @@ export function Topbar({ onMenuClick }: TopbarProps) {
             {school.name}
           </div>
         )}
+
+        <NotificationBell />
 
         {/* Profile Avatar & Interactive Dropdown */}
         <div className="relative" ref={profileMenuRef}>
