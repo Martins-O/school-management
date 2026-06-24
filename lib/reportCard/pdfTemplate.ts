@@ -2,10 +2,13 @@ import type { ReportCardData, GradeEntry, AttendanceSummary } from './aggregateD
 import type { IReportCardTemplate } from '@/types/reportCardTemplate';
 
 function gradeRow(g: GradeEntry) {
+  const gradeCell = g.letterGrade
+    ? `<td style="padding: 8px; border: 1px solid #ccc; text-align: center; font-weight: bold;">${g.letterGrade}</td>`
+    : '<td style="padding: 8px; border: 1px solid #ccc; text-align: center;">—</td>';
   return `<tr>
     <td style="padding: 8px; border: 1px solid #ccc; text-align: left;">${g.subjectName} (${g.subjectCode})</td>
     <td style="padding: 8px; border: 1px solid #ccc; text-align: center;">${g.score} / ${g.maxScore} (${g.percentage}%)</td>
-    <td style="padding: 8px; border: 1px solid #ccc; text-align: center; font-weight: bold;">${g.letterGrade}</td>
+    ${gradeCell}
     <td style="padding: 8px; border: 1px solid #ccc; text-align: left;"></td>
   </tr>`;
 }

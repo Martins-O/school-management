@@ -5,6 +5,8 @@ export function deriveLetterGrade(
   maxScore: number,
   boundaries: IGradeBoundary[]
 ): string {
+  if (boundaries.length === 0) return '';
+
   const pct = maxScore > 0 ? (score / maxScore) * 100 : 0;
 
   const sorted = [...boundaries].sort((a, b) => b.min - a.min);
