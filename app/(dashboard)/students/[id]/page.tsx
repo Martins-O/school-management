@@ -142,7 +142,7 @@ export default function StudentProfilePage() {
         .then((json) => {
           if (json.success) setAttendanceRecords(json.data.attendance ?? json.data.records ?? []);
         })
-        .catch(() => {})
+        .catch(console.error)
         .finally(() => setAttendanceLoading(false));
     }
 
@@ -153,7 +153,7 @@ export default function StudentProfilePage() {
         .then((json) => {
           if (json.success) setGrades(json.data.grades ?? []);
         })
-        .catch(() => {})
+        .catch(console.error)
         .finally(() => setGradesLoading(false));
     }
 
@@ -164,7 +164,7 @@ export default function StudentProfilePage() {
         .then((json) => {
           if (json.success) setFees(json.data.fees ?? []);
         })
-        .catch(() => {})
+        .catch(console.error)
         .finally(() => setFeesLoading(false));
     }
   }, [activeTab, student, id, isAdmin]);
