@@ -73,18 +73,22 @@ export default function DashboardPage() {
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadDashboard() {
       setLoading(true);
+      setError(null);
       try {
         const res = await fetch('/api/dashboard');
         const json = await res.json();
         if (json.success) {
           setStats(json.data);
+        } else {
+          setError(json.error ?? 'Failed to load dashboard');
         }
       } catch {
-        // dashboard data will show zeros
+        setError('Network error while loading dashboard');
       } finally {
         setLoading(false);
       }
@@ -131,6 +135,12 @@ export default function DashboardPage() {
 
         </div>
       </div>
+
+      {error && (
+        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger flex items-start gap-2.5">
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Premium Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
