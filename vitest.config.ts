@@ -9,5 +9,14 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    coverage: {
+      provider: 'v8',
+      thresholds: {
+        lines: 48,
+        functions: 40,
+        branches: 40,
+        statements: 45,
+      },
+    },
   },
 });
