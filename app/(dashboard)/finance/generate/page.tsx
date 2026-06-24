@@ -55,7 +55,7 @@ export default function GenerateInvoicesPage() {
     fetch('/api/classes?limit=100')
       .then((r) => r.json())
       .then((j) => { if (j.success) setClasses(j.data.classes); })
-      .catch(() => {});
+      .catch(console.error);
   }, []);
 
   useEffect(() => {

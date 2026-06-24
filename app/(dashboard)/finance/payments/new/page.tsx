@@ -335,7 +335,7 @@ export default function RecordPaymentPage() {
             fetch(`/api/finance/fees?studentId=${selectedStudentId}&limit=100`)
               .then((r) => r.json())
               .then((j) => { if (j.success) setFees(j.data.fees ?? []); })
-              .catch(() => {});
+              .catch(console.error);
           }}
         />
       )}
