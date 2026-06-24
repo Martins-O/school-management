@@ -15,7 +15,7 @@ export interface GradeEntry {
   score: number;
   maxScore: number;
   percentage: number;
-  letterGrade: string;
+  letterGrade?: string;
 }
 
 export interface AttendanceSummary {
@@ -86,6 +86,7 @@ export async function aggregateReportCard(
     .sort({ createdAt: 1 })
     .lean();
 
+  const isLetterMode = school.gradingConfig.mode === 'LETTER';
   const boundaries = school.gradingConfig.boundaries ?? [];
   const gradeEntries: GradeEntry[] = grades.map((g) => {
     const subject = g.subjectId as unknown as { name: string; code: string };
@@ -96,7 +97,7 @@ export async function aggregateReportCard(
       score: g.score,
       maxScore: g.maxScore,
       percentage: Math.round(pct * 100) / 100,
-      letterGrade: deriveLetterGrade(g.score, g.maxScore, boundaries),
+      letterGrade: isLetterMode ? deriveLetterGrade(g.score, g.maxScore, boundaries) : '',
     };
   });
 
