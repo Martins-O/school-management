@@ -212,7 +212,7 @@ export default function OnboardingPage() {
       });
       if (!res.ok) {
         let msg = 'Onboarding failed';
-        try { const json = await res.json(); msg = json.error || msg; } catch {}
+        try { const json = await res.json(); msg = json.error || msg; } catch (e) { console.error('Failed to parse error response', e); }
         setError(msg); return;
       }
       const json = await res.json();
