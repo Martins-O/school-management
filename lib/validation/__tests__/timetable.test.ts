@@ -23,7 +23,8 @@ describe('createTimetableSchema', () => {
   });
 
   it('accepts valid timetable without teacherId', () => {
-    const { teacherId, ...rest } = validTimetable;
+    const { teacherId: _unused, ...rest } = validTimetable;
+    void _unused;
     const result = createTimetableSchema.safeParse(rest);
     expect(result.success).toBe(true);
   });
