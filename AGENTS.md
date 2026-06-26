@@ -165,11 +165,15 @@ These are the canonical shapes. Do not deviate without updating this file.
 {
   _id: ObjectId,
   name: string,
+  slug: string,              // unique, URL-safe, used for subdomain
   type: 'PRIMARY' | 'SECONDARY' | 'BOTH',
   address: string,
   contactEmail: string,
-  createdAt: Date,
+  currency: string,          // ISO 4217, e.g. "GBP", "NGN"
+  academicYearConfig: { currentYear: string, terms: [{ name: string, startDate: Date, endDate: Date }] },
+  gradingConfig: { mode: 'PERCENTAGE' | 'LETTER', boundaries?: [{ label: string, min: number, max: number }] },
   isActive: boolean,
+  createdAt: Date,
 }
 ```
 
@@ -363,7 +367,30 @@ These are the canonical shapes. Do not deviate without updating this file.
 
 ---
 
-## 9. Coding Standards
+## 9. Notification System
+
+Transactional emails (welcome, receipts, reminders) use a **system-level SMTP** configuration
+set via environment variables, not per-school settings.
+
+```env
+SMTP_HOST           # SMTP server hostname
+SMTP_PORT           # SMTP port (default 587)
+SMTP_USER           # SMTP username
+SMTP_PASS           # SMTP password
+EMAIL_FROM_NAME     # Fallback sender display name (e.g. "School Management")
+EMAIL_FROM_ADDRESS  # Static sender email address (e.g. noreply@schoolmanagement.com)
+```
+
+- At send time, the `From:` header is constructed as `"${SchoolName}" <${EMAIL_FROM_ADDRESS}>`
+  so the recipient sees the school (tenant) name as the display name.
+- Emails are queued in `EmailQueue` (MongoDB) and processed asynchronously by a cron job
+  (`POST /api/cron/process-emails`).
+- If `SMTP_HOST` is not set, emails are silently skipped (logged as warning).
+- In-app notifications (`Notification` model) are created inline and do not depend on SMTP.
+
+---
+
+## 10. Coding Standards
 
 - **TypeScript strict mode** is on. No implicit `any`.
 - All Mongoose models must have a corresponding TypeScript interface in `/types/`.
@@ -377,7 +404,7 @@ These are the canonical shapes. Do not deviate without updating this file.
 
 ---
 
-## 10. What Agents Must Not Do
+## 11. What Agents Must Not Do
 
 - **Never remove the `schoolId` filter from any query.** This is the most dangerous
   change possible in this codebase.
@@ -390,12 +417,12 @@ These are the canonical shapes. Do not deviate without updating this file.
 
 ---
 
-## 11. Resolved Architecture Decisions
+## 12. Resolved Architecture Decisions
 
 All questions from initial scoping have been resolved. These are now binding
 decisions — do not deviate without updating this file.
 
-### 11.1 Currency
+### 12.1 Currency
 Each school configures a **single currency** at onboarding (ISO 4217 code, e.g.
 `GBP`, `NGN`, `USD`). All fee amounts within that school are in that currency.
 Cross-currency invoicing within a single school is out of scope.
@@ -403,7 +430,7 @@ Cross-currency invoicing within a single school is out of scope.
 The `currency` field on the `Fee` schema is inherited from `School.currency` —
 it is set at invoice creation time, not entered per invoice.
 
-### 11.2 Academic Year Structure
+### 12.2 Academic Year Structure
 Academic year structure (number of terms, term names, start/end dates) is
 **configurable per school**. A school configures this once at setup and it
 applies to all timetabling, grading, and report card generation.
@@ -420,7 +447,7 @@ academicYearConfig: {
 }
 ```
 
-### 11.3 Grading System
+### 12.3 Grading System
 Schools choose one of two grading modes at setup:
 - `PERCENTAGE` — scores stored as numbers, displayed as percentages
 - `LETTER` — scores mapped to letter grades (A, B, C, D, F) via a configurable
@@ -439,7 +466,7 @@ The `Grade` schema stores raw numeric `score` and `maxScore` always. Display
 formatting (percentage or letter) is derived at render time from the school's
 `gradingConfig`. Never store derived letter grades — always derive them.
 
-### 11.4 Report Card Format
+### 12.4 Report Card Format
 A default system template is provided. Schools can edit it (logo, header text,
 footer, column labels). The template is stored per school and rendered to PDF
 on demand.
@@ -447,7 +474,7 @@ on demand.
 Report cards are generated per student, per term, per academic year. They
 aggregate all `Grade` records for that student in that term.
 
-### 11.5 School Type — Student and Class Differentiation
+### 12.5 School Type — Student and Class Differentiation
 When a school is type `BOTH`, students and classes are differentiated by **level**.
 
 Add a `level` field to both `Student` and `Class`:
@@ -459,7 +486,7 @@ Filtering by level is the mechanism for separating primary and secondary cohorts
 within the same school tenant. All queries on student/class lists in a `BOTH`
 school must support optional level filtering.
 
-### 11.6 Subdomain Routing
+### 12.6 Subdomain Routing
 Each school gets a unique subdomain: `{schoolSlug}.yourdomain.com`.
 
 - `schoolSlug` is set at onboarding, must be unique, URL-safe, lowercase.
@@ -484,7 +511,7 @@ a proxy. Document this in README.md.
 
 ---
 
-## 12. Module Completion Status
+## 13. Module Completion Status
 
 | Module | Status |
 |---|---|

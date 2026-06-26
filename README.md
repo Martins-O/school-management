@@ -1,7 +1,7 @@
 # School Management SaaS
 
 A multi-tenant, SaaS-based School Management System targeting primary and secondary
-schools. Built with **Next.js 14**, **MongoDB**, **TypeScript**, and **Tailwind CSS**.
+schools. Built with **Next.js 14 (App Router)**, **MongoDB (Mongoose)**, **TypeScript (strict)**, and **Tailwind CSS**.
 
 ---
 
@@ -14,6 +14,7 @@ schools. Built with **Next.js 14**, **MongoDB**, **TypeScript**, and **Tailwind 
 | Database  | MongoDB (via Mongoose)                      |
 | Auth      | NextAuth.js (JWT, role-based)               |
 | Licensing | SaaS — single deployment, multiple tenants  |
+| PDF       | Puppeteer (server-side HTML→PDF rendering)  |
 | Styling   | Tailwind CSS                                |
 
 ---
@@ -147,6 +148,14 @@ After submission, the school is provisioned, and you can log in at the chosen su
 | `NEXTAUTH_URL`           | Yes      | `http://localhost:3000` | Canonical URL for auth callbacks                                 |
 | `NEXT_PUBLIC_APP_DOMAIN` | Yes      | `localhost:3000`        | Domain exposed to client (used for subdomain routing in UI)      |
 | `INTERNAL_API_TOKEN`     | Yes      | —                       | Shared secret for internal API calls (`openssl rand -base64 32`) |
+| `SMTP_HOST`              | No       | —                       | SMTP server hostname for transactional emails. Not set → emails skipped |
+| `SMTP_PORT`              | No       | `587`                   | SMTP server port                                                  |
+| `SMTP_USER`              | No       | —                       | SMTP username                                                     |
+| `SMTP_PASS`              | No       | —                       | SMTP password                                                     |
+| `EMAIL_FROM_NAME`        | No       | `School Management`     | Sender display name for transactional emails                      |
+| `EMAIL_FROM_ADDRESS`     | No       | `noreply@schoolmanagement.com` | Sender address for transactional emails                    |
+| `LOG_LEVEL`              | No       | `info`                  | Structured logger level: `trace`, `debug`, `info`, `warn`, `error` |
+| `SEED_TOKEN`             | No       | —                       | One-time token for provisioning super admin on production         |
 
 All variables are documented in `.env.example`.
 
@@ -162,6 +171,7 @@ All variables are documented in `.env.example`.
 | `npm run lint`                                                    | Run ESLint across the codebase          |
 | `npm test`                                                        | Run Vitest test suite                   |
 | `npm run seed`                                                    | Seed the database with two demo schools |
+| `npm run typecheck`                                               | Run TypeScript compiler check (`tsc --noEmit`) |
 | `npx tsx --env-file .env.local scripts/drop-tenant.ts <schoolId>` | Delete all data for a specific tenant   |
 
 ---
@@ -178,7 +188,11 @@ app/
 │   ├── attendance/
 │   ├── classes/
 │   ├── report-cards/
+│   ├── feedback/
+│   ├── notifications/
 │   ├── school/
+│   ├── dashboard/
+│   ├── cron/                 # Cron job endpoints
 │   ├── onboarding/           # School onboarding (public)
 │   └── internal/             # Internal service endpoints
 ├── (dashboard)/              # Protected dashboard pages
@@ -189,22 +203,35 @@ app/
 │   ├── attendance/
 │   ├── classes/
 │   ├── report-cards/
-│   └── settings/             # School settings (admin only)
+│   ├── notifications/
+│   ├── feedback/
+│   ├── settings/             # School settings (admin only)
+│   └── dashboard/            # Dashboard overview
 ├── auth/                     # Auth pages (login)
 ├── onboarding/               # Public onboarding wizard
-└── layout.tsx
+├── portal/                   # Public portal pages
+├── layout.tsx
+├── page.tsx
+├── loading.tsx
+└── error.tsx
 components/                   # Shared React components
+├── ui/                       # Base UI primitives
+└── modules/                  # Feature-specific components
 lib/
 ├── models/                   # Mongoose schemas
 ├── middleware/                # Auth & tenant middleware
 ├── auth/                     # NextAuth configuration
 ├── db/                       # Database connection
+├── email/                    # Email templates & queue processing
 ├── api/                      # API response helpers
+├── logger.ts                 # Structured logger
 └── validation/               # Zod validation schemas
 types/                        # TypeScript interfaces
 utils/                        # Pure utility functions
+hooks/                        # Custom React hooks
 scripts/
 ├── seed-full.ts              # Database seeder
+└── drop-tenant.ts            # Tenant data deletion
 ```
 
 ---
@@ -232,6 +259,14 @@ Multistep onboarding wizard (school details, subdomain, currency, academic year,
 grading config, admin account creation). Settings panel for school profile, academic year
 configuration, grading mode/boundaries, and tenant deactivation (danger zone).
 
+### Notifications & Operations
+- **Feedback inbox** — Students/parents submit feedback; admins review and resolve
+- **Fee reminders** — Automated SMS reminders via Twilio (cron-based, queued)
+- **Bulk re-enrolment** — Wizard for reactivating withdrawn students for a new term
+- **Bulk withdrawal** — Wizard for withdrawing graduated/leaving students
+- **Email queue** — Async email processing (welcome emails, receipts, reminders)
+- **In-app notifications** — Real-time notifications via the `Notification` model
+
 ---
 
 ## API Conventions
@@ -242,6 +277,8 @@ configuration, grading mode/boundaries, and tenant deactivation (danger zone).
   - Error: `{ success: false, error: string, code?: string }`
 - All list endpoints support pagination (default page size: 20)
 - All inputs validated with Zod before reaching handler logic
+- All database queries scoped to `schoolId` (multi-tenant isolation)
+- Authentication via NextAuth.js JWT session; role-based access enforced at API layer
 
 ---
 
