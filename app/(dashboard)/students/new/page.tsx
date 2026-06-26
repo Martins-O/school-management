@@ -7,13 +7,10 @@ import {
   User, 
   GraduationCap, 
   Users, 
-  ArrowLeft, 
   ArrowRight, 
   Check, 
-  X, 
   Plus, 
   Trash2, 
-  Calendar,
   AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -269,7 +266,6 @@ export default function EnrolStudentPage() {
       <div className="bg-white border border-border/80 rounded-3xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
           {SECTIONS.map((sec, i) => {
-            const StepIcon = sec.icon;
             const isCompleted = i < step;
             const isActive = i === step;
             return (

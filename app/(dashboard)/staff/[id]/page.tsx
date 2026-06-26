@@ -7,7 +7,6 @@ import { ArrowLeft, AlertTriangle, KeyRound, Mail, Calendar, UserCheck, ShieldAl
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { StaffModal } from '@/components/modules/staff/StaffModal';
 
 interface StaffDetail {

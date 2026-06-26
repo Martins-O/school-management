@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { Plus, Pencil, Trash2, X, Check, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -43,7 +43,7 @@ export default function SubjectsPage() {
   const [confirmDeactivate, setConfirmDeactivate] = useState<string | null>(null);
   const [deactivating, setDeactivating] = useState(false);
 
-  async function fetchSubjects() {
+  const fetchSubjects = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -60,11 +60,11 @@ export default function SubjectsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [levelFilter]);
 
   useEffect(() => {
     fetchSubjects();
-  }, [levelFilter]);
+  }, [fetchSubjects]);
 
   function resetCreateForm() {
     setNewName('');

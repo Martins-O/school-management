@@ -19,7 +19,8 @@ describe('createClassSchema', () => {
   });
 
   it('accepts class data without teacherId', () => {
-    const { teacherId, ...rest } = validClassData;
+    const { teacherId: _teacherId, ...rest } = validClassData;
+    void _teacherId;
     const result = createClassSchema.safeParse(rest);
     expect(result.success).toBe(true);
   });

@@ -68,7 +68,7 @@ export default function GenerateInvoicesPage() {
         .then((j) => {
           if (j.success) {
             setStructures(j.data.structures);
-            if (step === 1 && selectedIds.size === 0 && j.data.structures.length > 0) {
+            if (step === 1 && j.data.structures.length > 0) {
               setSelectedIds(new Set(j.data.structures.map((s: FeeStructure) => s._id)));
             }
           }

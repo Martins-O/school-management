@@ -5,7 +5,6 @@ import { useSession } from 'next-auth/react';
 import { FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
-import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
@@ -13,12 +12,6 @@ import { deriveLetterGrade, getScorePercentage, getGradeColor } from '@/utils/gr
 import { useClasses } from '@/hooks/useClasses';
 import { useApi } from '@/hooks/useApi';
 import type { IGradeBoundary as GradeBoundary } from '@/types/school';
-
-interface ClassOption {
-  _id: string;
-  name: string;
-  level: string;
-}
 
 interface SubjectOption {
   _id: string;

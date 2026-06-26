@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import React from 'react';
 import { 
   ArrowLeft, 
   CheckSquare, 
@@ -39,7 +40,7 @@ interface ClassInfo {
   level: string;
 }
 
-const ATTENDANCE_TYPES: { status: AttendanceStatus; label: string; sub: string; icon: any; color: string; bg: string }[] = [
+const ATTENDANCE_TYPES: { status: AttendanceStatus; label: string; sub: string; icon: React.ComponentType<{ className?: string }>; color: string; bg: string }[] = [
   { status: 'PRESENT', label: 'Present', sub: 'On time', icon: UserCheck, color: 'text-success', bg: 'bg-success/10' },
   { status: 'ABSENT', label: 'Absent', sub: 'Unexcused', icon: UserX, color: 'text-danger', bg: 'bg-danger/10' },
   { status: 'LATE', label: 'Late', sub: 'Tardy arrival', icon: Clock, color: 'text-warning', bg: 'bg-warning/10' },

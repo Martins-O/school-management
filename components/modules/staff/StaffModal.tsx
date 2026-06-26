@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { X, UserPlus, Info, Check, AlertTriangle, ShieldCheck, ClipboardList, BookOpen } from 'lucide-react';
+import { X, UserPlus, Info, AlertTriangle, ClipboardList, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';

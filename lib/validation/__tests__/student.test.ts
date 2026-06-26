@@ -41,7 +41,8 @@ describe('createStudentSchema', () => {
   });
 
   it('defaults guardians to empty array', () => {
-    const { guardians, ...withoutGuardians } = validStudent;
+    const { guardians: _guardians, ...withoutGuardians } = validStudent;
+    void _guardians;
     const result = createStudentSchema.safeParse(withoutGuardians);
     expect(result.success).toBe(true);
     if (result.success) {

@@ -52,7 +52,6 @@ export default function ClassListPage() {
 
   function renderClassGroup(title: string, items: ClassItem[], colorTheme: 'primary' | 'info') {
     const isPrimaryTheme = colorTheme === 'primary';
-    const accentClass = isPrimaryTheme ? 'text-primary' : 'text-info';
     const borderAccentClass = isPrimaryTheme ? 'hover:border-primary/30' : 'hover:border-info/30';
     const bgAccentClass = isPrimaryTheme ? 'bg-primary/5 text-primary' : 'bg-info/5 text-info';
 
@@ -134,7 +133,7 @@ export default function ClassListPage() {
             </span>
           </h1>
           <p className="text-sm text-text-secondary mt-1">
-            Manage your school's class directories, primary/secondary cohorts, and assignments.
+            Manage your school&apos;s class directories, primary/secondary cohorts, and assignments.
           </p>
         </div>
         {isAdmin && (

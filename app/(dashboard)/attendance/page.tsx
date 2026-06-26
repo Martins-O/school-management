@@ -5,24 +5,16 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { UserCheck, UserX, UserMinus, Clock, ChevronRight, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useClasses } from '@/hooks/useClasses';
 import { useAttendance } from '@/hooks/useAttendance';
 
-type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
-
 interface ClassItem {
   _id: string;
   name: string;
   level: string;
-}
-
-interface AttendanceRecord {
-  classId: string;
-  status: AttendanceStatus;
 }
 
 interface ClassSummary {
@@ -298,7 +290,7 @@ function TeacherView({ classes: allClasses }: { classes: ClassItem[] }) {
       }
     }
     load();
-  }, [session?.user?.id]);
+  }, [userId]);
 
   const myClasses = allClasses.filter((c) => teacherClassIds.includes(c._id));
 

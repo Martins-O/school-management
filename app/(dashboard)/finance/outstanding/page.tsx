@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { Download, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -59,7 +59,7 @@ export default function OutstandingPage() {
       .catch(console.error);
   }, [isAdmin]);
 
-  async function fetchOutstanding() {
+  const fetchOutstanding = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -84,12 +84,12 @@ export default function OutstandingPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [term, academicYear, sortBy, sortDir, page, selectedClass]);
 
   useEffect(() => {
     if (!isAdmin) return;
     fetchOutstanding();
-  }, [page, sortBy, sortDir, isAdmin]);
+  }, [fetchOutstanding, isAdmin]);
 
   function toggleSort(field: 'amount' | 'name') {
     if (sortBy === field) {

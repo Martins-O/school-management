@@ -37,7 +37,7 @@ export default function Home() {
   
   // States
   const [activeTab, setActiveTab] = useState('students');
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [billingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   // Dynamic Content Tabs
@@ -273,7 +273,7 @@ export default function Home() {
   ];
 
   // pricing tier data
-  const pricingPlans = [
+  const _pricingPlans = [ // eslint-disable-line @typescript-eslint/no-unused-vars
     {
       name: 'Starter',
       price: billingCycle === 'yearly' ? 39 : 49,

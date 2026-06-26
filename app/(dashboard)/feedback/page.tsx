@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { MessageSquarePlus, ArrowUpRight, Building2, MessageSquare } from 'lucide-react';
@@ -58,7 +58,7 @@ export default function FeedbackListPage() {
   if (category) params.category = category;
   if (status) params.status = status;
 
-  const { feedbacks, pagination, loading, refetch } = useFeedback(params);
+  const { feedbacks, pagination, loading } = useFeedback(params);
 
   const setFilter = useCallback(
     (key: string, value: string) => {

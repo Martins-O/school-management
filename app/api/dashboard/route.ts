@@ -49,15 +49,15 @@ export async function GET(request: NextRequest) {
     if (isTeacher) {
       const teacher = await User.findOne({ _id: session.user.id, schoolId }).select('assignedClassIds assignedSubjectIds').lean();
       if (teacher) {
-        teacherClassIds = (teacher.assignedClassIds ?? []).map((id: any) => new mongoose.Types.ObjectId(id));
+        teacherClassIds = (teacher.assignedClassIds ?? []).map((id: string) => new mongoose.Types.ObjectId(id));
         teacherSubjectCount = (teacher.assignedSubjectIds ?? []).length;
       }
     }
 
     // Role-based filters
-    const studentFilter: Record<string, any> = { schoolId, status: 'ACTIVE' };
-    const attendanceFilter: Record<string, any> = { schoolId, date: dateFilter };
-    const yesterdayAttendanceFilter: Record<string, any> = { schoolId, date: yesterdayFilter };
+    const studentFilter: Record<string, unknown> = { schoolId, status: 'ACTIVE' };
+    const attendanceFilter: Record<string, unknown> = { schoolId, date: dateFilter };
+    const yesterdayAttendanceFilter: Record<string, unknown> = { schoolId, date: yesterdayFilter };
 
     if (isTeacher) {
       studentFilter.classId = { $in: teacherClassIds };

@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, FormEvent } from 'react';
-import { Check, GraduationCap, BookOpen, Building2, MapPin, Mail, Globe, Coins, Calendar, Award, User, Lock, ArrowRight, ArrowLeft, ChevronRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Check, GraduationCap, BookOpen, Building2, Globe, Coins, Calendar, Award, ArrowRight, ArrowLeft, ChevronRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { StepSchoolDetails } from '@/components/modules/onboarding/StepSchoolDetails';
 import { StepDomain } from '@/components/modules/onboarding/StepDomain';
 import { StepCurrency } from '@/components/modules/onboarding/StepCurrency';

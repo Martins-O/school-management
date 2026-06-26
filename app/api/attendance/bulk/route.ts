@@ -6,7 +6,6 @@ import connectDB from '@/lib/db/connect';
 import Attendance, { type AttendanceDocument } from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
 import { bulkAttendanceSchema } from '@/lib/validation/attendance';
-import mongoose from 'mongoose';
 import type { AnyBulkWriteOperation } from 'mongoose';
 import {
   apiCreated,

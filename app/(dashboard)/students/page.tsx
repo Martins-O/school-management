@@ -29,11 +29,6 @@ interface Student {
   guardians: Guardian[];
 }
 
-interface ClassOption {
-  _id: string;
-  name: string;
-}
-
 export default function StudentListPage() {
   const { data: session } = useSession();
   const router = useRouter();
@@ -48,7 +43,7 @@ export default function StudentListPage() {
   const isAdmin = session?.user?.role === 'ADMIN';
 
   const { classes } = useClasses();
-  const { students, pagination, counts, loading, error, refetch } = useStudents({
+  const { students, pagination, counts, loading, error } = useStudents({
     page: String(page),
     ...(search ? { search } : {}),
     ...(classFilter ? { classId: classFilter } : {}),
@@ -192,7 +187,7 @@ export default function StudentListPage() {
             </span>
           </h1>
           <p className="text-sm text-text-secondary mt-1">
-            Manage your school's student ledger, class assignments, and status lifecycles.
+            Manage your school&apos;s student ledger, class assignments, and status lifecycles.
           </p>
         </div>
         {isAdmin && (

@@ -7,7 +7,6 @@ import User from '@/lib/models/User';
 import SystemAdmin from '@/lib/models/SystemAdmin';
 import School from '@/lib/models/School';
 import RefreshToken from '@/lib/models/RefreshToken';
-import { parseSubdomain } from '@/lib/middleware/resolveTenant';
 import { generateRefreshToken, hashToken, getRefreshTokenExpiry } from '@/lib/auth/refreshToken';
 import type { UserRole } from '@/types/user';
 

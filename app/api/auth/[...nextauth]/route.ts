@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger';
 
 const handler = NextAuth(authOptions);
 
-export async function GET(request: NextRequest, context: { params: any }) {
+export async function GET(request: NextRequest, context: { params: Record<string, string | string[]> }) {
   return handler(request, context);
 }
 
@@ -23,7 +23,7 @@ function extractCookieFromHeaders(headers: Headers, name: string): string | unde
   return undefined;
 }
 
-export async function POST(request: NextRequest, context: { params: any }) {
+export async function POST(request: NextRequest, context: { params: Record<string, string | string[]> }) {
   const response = await handler(request, context);
 
   const pathname = request.nextUrl.pathname;

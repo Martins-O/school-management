@@ -5,7 +5,7 @@ import connectDB from '@/lib/db/connect';
 import RefreshToken from '@/lib/models/RefreshToken';
 import User from '@/lib/models/User';
 import { generateRefreshToken, hashToken, getRefreshTokenExpiry, getRefreshTokenMaxAge, ACCESS_TOKEN_MAX_AGE_SECONDS } from '@/lib/auth/refreshToken';
-import { apiUnauthorized, apiTooMany, apiServerError } from '@/lib/api/response';
+import { apiUnauthorized, apiServerError } from '@/lib/api/response';
 import { rateLimitDb } from '@/lib/api/rateLimit';
 
 export async function POST(request: NextRequest) {

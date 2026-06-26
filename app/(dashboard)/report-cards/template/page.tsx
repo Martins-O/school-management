@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Eye, Save, Sparkles, FileText, Check, AlertTriangle } from 'lucide-react';
@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Card } from '@/components/ui/Card';
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
 interface ColumnLabels {
   subject: string;
@@ -85,7 +84,7 @@ export default function TemplateEditorPage() {
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  function scheduleDebounce() {
+  const scheduleDebounce = useCallback(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       setDebouncedLogoUrl(logoUrl);
@@ -93,7 +92,7 @@ export default function TemplateEditorPage() {
       setDebouncedFooterText(footerText);
       setDebouncedShowAttendance(showAttendanceSummary);
     }, 300);
-  }
+  }, [logoUrl, headerText, footerText, showAttendanceSummary]);
 
   // Trigger debounce whenever fields change
   useEffect(() => {
@@ -101,7 +100,7 @@ export default function TemplateEditorPage() {
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
-  }, [logoUrl, headerText, footerText, showAttendanceSummary]);
+  }, [scheduleDebounce]);
 
   // Fetch template on mount
   useEffect(() => {
