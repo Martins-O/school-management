@@ -4,6 +4,7 @@ import { decode } from 'next-auth/jwt';
 import { NextRequest } from 'next/server';
 import { getRefreshTokenMaxAge } from '@/lib/auth/refreshToken';
 import { logger } from '@/lib/logger';
+import { rateLimit } from '@/lib/api/rateLimit';
 
 const handler = NextAuth(authOptions);
 
@@ -24,9 +25,14 @@ function extractCookieFromHeaders(headers: Headers, name: string): string | unde
 }
 
 export async function POST(request: NextRequest, context: { params: Record<string, string | string[]> }) {
+  const pathname = request.nextUrl.pathname;
+  if (pathname.endsWith('/callback/credentials')) {
+    const rateLimited = rateLimit(request, 10);
+    if (rateLimited) return rateLimited;
+  }
+
   const response = await handler(request, context);
 
-  const pathname = request.nextUrl.pathname;
   if (pathname.endsWith('/callback/credentials') && 'headers' in response) {
     const sessionToken = extractCookieFromHeaders(response.headers as Headers, 'next-auth.session-token');
     if (sessionToken) {
