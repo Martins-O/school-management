@@ -4,6 +4,7 @@ import { useState, FormEvent, Suspense } from 'react';
 import { signIn, getSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
+import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { 
   Mail, 
@@ -51,7 +52,7 @@ function LoginForm() {
 
       const session = await getSession()
       if (session?.user?.role === 'SUPER_ADMIN') {
-        router.push('/feedback')
+        router.push('/admin/schools')
       } else {
         router.push('/dashboard')
       }
@@ -114,12 +115,12 @@ function LoginForm() {
                 <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
                   Password
                 </label>
-                <button
-                  type="button"
+                <Link
+                  href="/auth/forgot-password"
                   className="text-xs font-bold text-primary hover:underline focus:outline-none"
                 >
                   Forgot?
-                </button>
+                </Link>
               </div>
               <div className="relative rounded-xl shadow-xs">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
