@@ -1,8 +1,25 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import type { IUser, UserRole } from '@/types/user';
+import type { IUser, UserRole, NotificationChannelPrefs, UserNotificationPreferences } from '@/types/user';
 import bcrypt from 'bcryptjs';
 
 export interface UserDocument extends Omit<IUser, '_id'>, Document {}
+
+const NotificationChannelPrefsSchema = new Schema<NotificationChannelPrefs>(
+  {
+    inApp: { type: Boolean, required: true, default: true },
+    email: { type: Boolean, required: true, default: true },
+    sms: { type: Boolean, required: true, default: false },
+  },
+  { _id: false }
+);
+
+const NotificationPreferencesSchema = new Schema<UserNotificationPreferences>(
+  {
+    defaults: { type: NotificationChannelPrefsSchema, required: true, default: () => ({ inApp: true, email: true, sms: false }) },
+    overrides: { type: Map, of: NotificationChannelPrefsSchema, default: {} },
+  },
+  { _id: false }
+);
 
 const UserSchema = new Schema(
   {
@@ -33,6 +50,10 @@ const UserSchema = new Schema(
         ref: 'Subject',
       },
     ],
+    notificationPreferences: { type: NotificationPreferencesSchema, required: true, default: () => ({
+      defaults: { inApp: true, email: true, sms: false },
+      overrides: {},
+    })},
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
