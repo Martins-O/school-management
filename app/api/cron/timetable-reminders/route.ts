@@ -32,14 +32,23 @@ export async function POST(request: NextRequest) {
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
     const windowEndMinutes = currentMinutes + REMINDER_WINDOW_MINUTES;
 
-    const entries = await Timetable.find()
-      .populate('subjectId', 'name')
-      .populate('classId', 'name')
-      .lean();
-
+    const BATCH_SIZE = 200;
     let remindedCount = 0;
+    let skip = 0;
+    let hasMore = true;
 
-    for (const entry of entries) {
+    while (hasMore) {
+      const batch = await Timetable.find()
+        .populate('subjectId', 'name')
+        .populate('classId', 'name')
+        .skip(skip)
+        .limit(BATCH_SIZE)
+        .lean();
+
+      if (batch.length < BATCH_SIZE) hasMore = false;
+      skip += BATCH_SIZE;
+
+      for (const entry of batch) {
       const raw = entry as unknown as Record<string, unknown>;
       const dayOfWeek = raw.dayOfWeek as number;
       const startTime = raw.startTime as string;
@@ -127,6 +136,7 @@ export async function POST(request: NextRequest) {
       }
 
       remindedCount++;
+      }
     }
 
     return apiSuccess({ reminded: remindedCount });
