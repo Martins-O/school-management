@@ -11,6 +11,9 @@ import {
   apiServerError,
 } from '@/lib/api/response';
 import { rateLimitDb } from '@/lib/api/rateLimit';
+import { queueEmail } from '@/lib/email/sendEmail';
+import { buildSchoolWelcomeHtml } from '@/lib/email/templates/schoolWelcome';
+import { provisionDefaults } from '@/lib/onboarding/provisionDefaults';
 
 export async function POST(request: NextRequest) {
   try {
@@ -73,6 +76,32 @@ export async function POST(request: NextRequest) {
       role: 'ADMIN',
       isActive: true,
     } as Record<string, unknown>);
+
+    try {
+      const domain = process.env.NEXT_PUBLIC_APP_DOMAIN || 'localhost:3000';
+      const loginUrl = `http://${slug}.${domain}/auth/login`;
+      const systemAddress = process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com';
+
+      await queueEmail({
+        schoolId: school._id.toString(),
+        to: [admin.email],
+        from: `"${name}" <${systemAddress}>`,
+        subject: `Welcome to ${name} — Your School Portal is Ready`,
+        html: buildSchoolWelcomeHtml({
+          schoolName: name,
+          adminName: `${admin.firstName} ${admin.lastName}`,
+          loginUrl,
+        }),
+      });
+    } catch (e) {
+      logger.warn('onboarding', 'Failed to send welcome email', e);
+    }
+
+    try {
+      await provisionDefaults(school._id.toString(), name);
+    } catch (e) {
+      logger.warn('onboarding', 'Failed to provision defaults', e);
+    }
 
     return apiCreated({ slug });
   } catch (error) {
