@@ -15,13 +15,15 @@ import {
   Trash2, 
   Check, 
   Globe, 
-  Coins
+  Coins,
+  Bell,
 } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import NotificationSettingsSection from '@/components/modules/settings/NotificationSettingsSection';
 
 interface SchoolData {
   name: string;
@@ -41,7 +43,7 @@ interface SchoolData {
   isActive: boolean;
 }
 
-type Tab = 'profile' | 'academic' | 'grading' | 'danger';
+type Tab = 'profile' | 'academic' | 'grading' | 'notifications' | 'danger';
 
 interface TermForm {
   name: string;
@@ -80,6 +82,7 @@ export default function SettingsPage() {
     { key: 'profile', label: 'School Profile', icon: Building },
     { key: 'academic', label: 'Academic Year', icon: Calendar },
     { key: 'grading', label: 'Grading System', icon: GraduationCap },
+    { key: 'notifications', label: 'Notifications', icon: Bell },
     { key: 'danger', label: 'Danger Zone', icon: Flame },
   ];
 
@@ -623,6 +626,11 @@ export default function SettingsPage() {
                   </Button>
                 </div>
               </form>
+            )}
+
+            {/* Notifications */}
+            {activeTab === 'notifications' && (
+              <NotificationSettingsSection />
             )}
 
             {/* Danger Zone */}
