@@ -11,6 +11,14 @@
     {
       "path": "/api/cron/timetable-reminders",
       "schedule": "0 7 * * 1-5"
+    },
+    {
+      "path": "/api/cron/fee-overdue-check",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/attendance-check",
+      "schedule": "0 6 * * 1"
     }
   ]
 }
