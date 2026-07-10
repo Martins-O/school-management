@@ -15,6 +15,7 @@ import {
   LogOut,
   MessageSquarePlus,
   BarChart3,
+  PlusCircle,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 
@@ -23,6 +24,7 @@ interface NavItem {
   href: string;
   icon: React.ReactNode;
   adminOnly: boolean;
+  superAdminOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -35,6 +37,8 @@ const navItems: NavItem[] = [
   { label: 'Academic', href: '/academic', icon: <BookOpen className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Finance', href: '/finance', icon: <Banknote className="h-5 w-5 shrink-0" />, adminOnly: true },
   { label: 'Report Cards', href: '/report-cards', icon: <ScrollText className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'All Schools', href: '/admin/schools', icon: <Building2 className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
+  { label: 'Onboard School', href: '/admin/onboard', icon: <PlusCircle className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
   { label: 'Feedback', href: '/feedback', icon: <MessageSquarePlus className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Settings', href: '/settings', icon: <Settings className="h-5 w-5 shrink-0" />, adminOnly: true },
 ];
@@ -53,8 +57,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const isLoading = status === 'loading';
 
   const visibleItems = isSuperAdmin
-    ? navItems.filter((item) => item.href === '/feedback')
-    : navItems.filter((item) => !item.adminOnly || isAdmin);
+    ? navItems.filter((item) => item.superAdminOnly || !item.adminOnly)
+    : navItems.filter((item) => !item.superAdminOnly && (!item.adminOnly || isAdmin));
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + '/');
