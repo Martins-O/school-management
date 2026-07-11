@@ -87,8 +87,6 @@ async function seed() {
   let SCHOOL_ID: mongoose.Types.ObjectId
   const ACADEMIC_YEAR = '2025/2026'
   const TERMS = ['First Term', 'Second Term', 'Third Term'] as const
-  const CURRENT_TERM = 'Third Term'
-
   const now = new Date()
   const termOneStart = new Date('2025-09-09')
   const termOneEnd = new Date('2025-12-19')
@@ -121,7 +119,7 @@ async function seed() {
   const existingSchool = await db.collection('schools').findOne({ slug: 'educare' })
   if (existingSchool) {
     SCHOOL_ID = existingSchool._id
-    const collections = ['users', 'students', 'classes', 'subjects', 'attendances', 'grades', 'timetables', 'feestructures', 'fees', 'reportcardtemplates', 'refreshTokens', 'feedbacks']
+    const collections = ['users', 'students', 'classes', 'subjects', 'attendances', 'grades', 'timetables', 'feestructures', 'fees', 'reportcardtemplates', 'refreshTokens', 'feedbacks', 'notifications', 'emailqueues']
     for (const coll of collections) {
       await db.collection(coll).deleteMany({ schoolId: SCHOOL_ID })
     }
@@ -146,11 +144,12 @@ async function seed() {
   const adminHash = await bcrypt.hash('Admin@123', SALT_ROUNDS)
   const teacherHash = await bcrypt.hash('Teacher@123', SALT_ROUNDS)
 
+  const defaultPrefs = { defaults: { inApp: true, email: true, sms: false }, overrides: {} }
   const users = [
-    { _id: ADMIN_ID, schoolId: SCHOOL_ID, firstName: 'Chidi', lastName: 'Okonkwo', email: 'admin@educare.edu', passwordHash: adminHash, role: 'ADMIN', assignedClassIds: [], assignedSubjectIds: [], isActive: true, createdAt: now, updatedAt: now },
-    { _id: TEACHER1_ID, schoolId: SCHOOL_ID, firstName: 'Funke', lastName: 'Adebayo', email: 'teacher.primary@educare.edu', passwordHash: teacherHash, role: 'TEACHER', assignedClassIds: [], assignedSubjectIds: [], isActive: true, createdAt: now, updatedAt: now },
-    { _id: TEACHER2_ID, schoolId: SCHOOL_ID, firstName: 'Emeka', lastName: 'Okafor', email: 'teacher.jss@educare.edu', passwordHash: teacherHash, role: 'TEACHER', assignedClassIds: [], assignedSubjectIds: [], isActive: true, createdAt: now, updatedAt: now },
-    { _id: TEACHER3_ID, schoolId: SCHOOL_ID, firstName: 'Ngozi', lastName: 'Eze', email: 'teacher.general@educare.edu', passwordHash: teacherHash, role: 'TEACHER', assignedClassIds: [], assignedSubjectIds: [], isActive: true, createdAt: now, updatedAt: now },
+    { _id: ADMIN_ID, schoolId: SCHOOL_ID, firstName: 'Chidi', lastName: 'Okonkwo', email: 'admin@educare.edu', passwordHash: adminHash, role: 'ADMIN', assignedClassIds: [], assignedSubjectIds: [], notificationPreferences: defaultPrefs, isActive: true, createdAt: now, updatedAt: now },
+    { _id: TEACHER1_ID, schoolId: SCHOOL_ID, firstName: 'Funke', lastName: 'Adebayo', email: 'teacher.primary@educare.edu', passwordHash: teacherHash, role: 'TEACHER', assignedClassIds: [], assignedSubjectIds: [], notificationPreferences: defaultPrefs, isActive: true, createdAt: now, updatedAt: now },
+    { _id: TEACHER2_ID, schoolId: SCHOOL_ID, firstName: 'Emeka', lastName: 'Okafor', email: 'teacher.jss@educare.edu', passwordHash: teacherHash, role: 'TEACHER', assignedClassIds: [], assignedSubjectIds: [], notificationPreferences: defaultPrefs, isActive: true, createdAt: now, updatedAt: now },
+    { _id: TEACHER3_ID, schoolId: SCHOOL_ID, firstName: 'Ngozi', lastName: 'Eze', email: 'teacher.general@educare.edu', passwordHash: teacherHash, role: 'TEACHER', assignedClassIds: [], assignedSubjectIds: [], notificationPreferences: defaultPrefs, isActive: true, createdAt: now, updatedAt: now },
   ]
   await db.collection('users').insertMany(users)
   console.log('Users created (1 admin + 3 teachers)')
@@ -565,7 +564,7 @@ async function seed() {
       status: 'RESOLVED',
       adminNote: 'Optimized attendance aggregation indexes. Should be under 2s now.',
       resolvedAt: new Date('2026-06-05'),
-      resolvedBy: new mongoose.Types.ObjectId(),
+      resolvedBy: ADMIN_ID,
       createdAt: new Date('2026-05-28'),
       updatedAt: new Date('2026-06-05'),
     },
@@ -613,6 +612,26 @@ async function seed() {
   )
   console.log('Teacher assignments updated')
 
+  const notifications = [
+    { schoolId: SCHOOL_ID, recipientId: ADMIN_ID, type: 'WELCOME', title: 'Welcome to EduCare', message: 'Your admin account has been created. You can now manage students, staff, and finances.', isRead: false, createdAt: now, updatedAt: now },
+    { schoolId: SCHOOL_ID, recipientId: TEACHER1_ID, type: 'WELCOME', title: 'Welcome to EduCare', message: 'Your teacher account has been created. You are assigned to Primary 1, Primary 2, and Primary 5.', isRead: false, createdAt: now, updatedAt: now },
+    { schoolId: SCHOOL_ID, recipientId: TEACHER2_ID, type: 'WELCOME', title: 'Welcome to EduCare', message: 'Your teacher account has been created. You are assigned to JSS 1, JSS 2, and JSS 3.', isRead: false, createdAt: now, updatedAt: now },
+    { schoolId: SCHOOL_ID, recipientId: TEACHER3_ID, type: 'WELCOME', title: 'Welcome to EduCare', message: 'Your teacher account has been created. You are assigned to Primary 3, Primary 4, and Primary 6.', isRead: false, createdAt: now, updatedAt: now },
+    { schoolId: SCHOOL_ID, recipientId: ADMIN_ID, type: 'STUDENT_ENROLLED', title: 'Students Enrolled', message: '60 students have been enrolled across 9 classes for the 2025/2026 academic year.', isRead: false, createdAt: new Date(now.getTime() - 86400000), updatedAt: new Date(now.getTime() - 86400000) },
+    { schoolId: SCHOOL_ID, recipientId: ADMIN_ID, type: 'PAYMENT_RECEIVED', title: 'Bulk Payment Received', message: 'Multiple tuition payments processed for Term 2. Total collected: ₦8,450,000.', isRead: true, readAt: now, createdAt: new Date(now.getTime() - 172800000), updatedAt: new Date(now.getTime() - 172800000) },
+    { schoolId: SCHOOL_ID, recipientId: TEACHER1_ID, type: 'GRADE_ENTERED', title: 'Grades Entered', message: 'Grades for English - Primary 2 have been entered for First Term.', isRead: false, createdAt: new Date(now.getTime() - 259200000), updatedAt: new Date(now.getTime() - 259200000) },
+  ]
+  await db.collection('notifications').insertMany(notifications)
+  console.log('Notifications created: 7')
+
+  const pendingEmails = [
+    { schoolId: SCHOOL_ID, from: `"EduCare International Schools" <${process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com'}>`, to: ['parent@example.com'], subject: 'Fee Reminder: Tuition payment due', html: '<p>Dear Parent,</p><p>Your child\'s tuition fee for Third Term is due on 15th May 2026. Please make payment at the school bursary or via bank transfer.</p>', text: 'Your child\'s tuition fee for Third Term is due on 15th May 2026.', status: 'PENDING', retryCount: 0, maxRetries: 3, scheduledAt: now, createdAt: now, updatedAt: now },
+    { schoolId: SCHOOL_ID, from: `"EduCare International Schools" <${process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com'}>`, to: ['guardian@example.com'], subject: 'Attendance Alert: Low attendance', html: '<p>Dear Guardian,</p><p>Your child has been marked absent for 4 of the last 20 school days (80% attendance). Regular attendance is important for academic success.</p>', text: 'Your child has been marked absent for 4 of the last 20 school days.', status: 'PENDING', retryCount: 1, maxRetries: 3, scheduledAt: new Date(now.getTime() - 3600000), createdAt: new Date(now.getTime() - 86400000), updatedAt: now },
+    { schoolId: SCHOOL_ID, from: `"EduCare International Schools" <${process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com'}>`, to: ['teacher.primary@educare.edu'], subject: 'Upcoming Class: Mathematics', html: '<p>Dear Funke,</p><p>Your Mathematics lesson for Primary 4 starts at 08:00 tomorrow.</p>', text: 'Your Mathematics lesson for Primary 4 starts at 08:00 tomorrow.', status: 'PENDING', retryCount: 0, maxRetries: 3, scheduledAt: new Date(now.getTime() + 43200000), createdAt: now, updatedAt: now },
+  ]
+  await db.collection('emailqueues').insertMany(pendingEmails)
+  console.log('Email queue entries created: 3')
+
   console.log('\n=== SEED COMPLETE ===')
   console.log(`School: EduCare International Schools (educare)`)
   console.log(`Admin: admin@educare.edu / Admin@123`)
@@ -622,6 +641,8 @@ async function seed() {
   console.log(`Grades: ${gradesBatch.length} (3 terms)`)
   console.log(`Timetable: ${timetableBatch.length} (3 terms, Mon-Fri)`)
   console.log(`Invoices: ${invoices.length} (3 terms)`)
+  console.log(`Notifications: ${notifications.length}`)
+  console.log(`Pending emails: ${pendingEmails.length}`)
 
   await mongoose.disconnect()
   console.log('Done.')
