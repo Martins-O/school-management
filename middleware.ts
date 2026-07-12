@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { resolveTenant, parseSubdomain } from './lib/middleware/resolveTenant'
-
-const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin'])
+import { resolveTenant, parseSubdomain, RESERVED_SUBDOMAINS } from './lib/middleware/resolveTenant'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
