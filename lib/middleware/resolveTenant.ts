@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { apiNotFound, apiForbidden } from '@/lib/api/response';
 import { logger } from '@/lib/logger';
 
-const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin']);
+export const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin']);
 
 // Two-part hosting domains where the project gets its own subdomain.
 // e.g. project.vercel.app → main app, slug.project.vercel.app → tenant.
