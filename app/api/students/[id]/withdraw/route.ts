@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
+import Class from '@/lib/models/Class';
 import {
   apiSuccess,
   apiUnauthorized,
@@ -13,6 +14,7 @@ import {
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { notify } from '@/lib/notification';
 
 export async function POST(
   request: NextRequest,
@@ -38,6 +40,28 @@ export async function POST(
     ).lean();
 
     if (!student) return apiNotFound('Active student not found');
+
+    try {
+      const cls = await Class.findById((student as unknown as Record<string, unknown>).classId)
+        .select('name')
+        .lean();
+      if (cls) {
+        const clsName = (cls as unknown as Record<string, unknown>).name as string;
+        const s = student as unknown as Record<string, unknown>;
+        await notify({
+          schoolId,
+          type: 'STUDENT_WITHDRAWN',
+          title: 'Student Withdrawn',
+          message: `${s.firstName} ${s.lastName} has been withdrawn from ${clsName}.`,
+          data: { studentId: id, classId: s.classId },
+          recipients: [
+            { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
+          ],
+        });
+      }
+    } catch (e) {
+      logger.warn('students', 'Failed to send withdrawal notification', e);
+    }
 
     return apiSuccess({ student });
   } catch (error) {
