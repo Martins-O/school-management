@@ -5,9 +5,9 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import School from '@/lib/models/School';
-import { createNotification, buildLoginUrl } from '@/lib/email/notificationHelpers';
-import { queueEmail } from '@/lib/email/sendEmail';
+import { buildLoginUrl } from '@/lib/email/notificationHelpers';
 import { buildWelcomeTeacherHtml } from '@/lib/email/templates/welcomeTeacher';
+import { notify } from '@/lib/notification';
 import { createStaffSchema, staffQuerySchema } from '@/lib/validation/staff';
 import {
   apiSuccess,
@@ -20,6 +20,7 @@ import {
 import { getSchoolId } from '@/lib/api/tenant';
 import { staffFilter } from '@/lib/api/filters';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { withIdempotency } from '@/lib/middleware/withIdempotency';
 
 export async function GET(request: NextRequest) {
   try {
@@ -89,104 +90,104 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const rateLimited = rateLimit(request);
-    if (rateLimited) return rateLimited;
-    const session = await getServerSession(authOptions);
-    if (!session) return apiUnauthorized('Authentication required');
-    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can create staff');
-
-    const schoolId = getSchoolId(request, session.user.schoolId);
-    if (!schoolId) return apiForbidden('Tenant mismatch');
-
-    let body: unknown;
+  return withIdempotency(request, async () => {
     try {
-      body = await request.json();
-    } catch {
-      return apiBadRequest('Invalid JSON body');
-    }
+      const rateLimited = rateLimit(request);
+      if (rateLimited) return rateLimited;
+      const session = await getServerSession(authOptions);
+      if (!session) return apiUnauthorized('Authentication required');
+      if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can create staff');
 
-    const parsed = createStaffSchema.safeParse(body);
-    if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
-    }
+      const schoolId = getSchoolId(request, session.user.schoolId);
+      if (!schoolId) return apiForbidden('Tenant mismatch');
 
-    const { firstName, lastName, email, role, assignedClassIds, assignedSubjectIds } =
-      parsed.data;
-
-    await connectDB();
-
-    const existing = await User.findOne({ schoolId, email }).select('_id').lean();
-    if (existing) {
-      return apiBadRequest('A user with this email already exists in your school');
-    }
-
-    const tempPassword = crypto.randomUUID().slice(0, 12);
-
-    const user = await User.create({
-      schoolId,
-      firstName,
-      lastName,
-      email,
-      passwordHash: tempPassword,
-      role,
-      assignedClassIds: assignedClassIds ?? [],
-      assignedSubjectIds: assignedSubjectIds ?? [],
-      isActive: true,
-    });
-
-    try {
-      const school = await School.findById(schoolId).select('name slug').lean();
-      if (school) {
-        const schoolName = (school as unknown as Record<string, unknown>).name as string;
-        const slug = (school as unknown as Record<string, unknown>).slug as string;
-        const loginUrl = buildLoginUrl(slug);
-        const emailFrom = `"${schoolName}" <${process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com'}>`;
-
-        await queueEmail({
-          schoolId,
-          to: [email],
-          from: emailFrom,
-          subject: `Welcome to ${schoolName} — Your Account Details`,
-          html: buildWelcomeTeacherHtml({
-            schoolName,
-            teacherName: `${firstName} ${lastName}`,
-            email,
-            temporaryPassword: tempPassword,
-            loginUrl,
-          }),
-        });
-
-        await createNotification({
-          schoolId,
-          recipientId: session.user.id,
-          type: 'STAFF_CREATED',
-          title: 'Staff Added',
-          message: `${firstName} ${lastName} (${role}) has been added to the staff. A welcome email has been sent.`,
-          data: { staffId: user._id.toString(), role },
-        });
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return apiBadRequest('Invalid JSON body');
       }
-    } catch (e) {
-      logger.warn('staff', 'Failed to send welcome email for new staff', e);
-    }
 
-    return apiCreated({
-      staff: {
-        _id: user._id.toString(),
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
-        role: user.role,
-        assignedClassIds: user.assignedClassIds,
-        assignedSubjectIds: user.assignedSubjectIds,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-      },
-      temporaryPassword: tempPassword,
-    });
-  } catch (error) {
-    logger.error('staff', 'POST /api/staff failed', error);
-    return apiServerError();
-  }
+      const parsed = createStaffSchema.safeParse(body);
+      if (!parsed.success) {
+        const firstError = parsed.error.issues[0];
+        return apiBadRequest(firstError.message);
+      }
+
+      const { firstName, lastName, email, role, assignedClassIds, assignedSubjectIds } =
+        parsed.data;
+
+      await connectDB();
+
+      const existing = await User.findOne({ schoolId, email }).select('_id').lean();
+      if (existing) {
+        return apiBadRequest('A user with this email already exists in your school');
+      }
+
+      const tempPassword = crypto.randomUUID().slice(0, 12);
+
+      const user = await User.create({
+        schoolId,
+        firstName,
+        lastName,
+        email,
+        passwordHash: tempPassword,
+        role,
+        assignedClassIds: assignedClassIds ?? [],
+        assignedSubjectIds: assignedSubjectIds ?? [],
+        isActive: true,
+      });
+
+      try {
+        const school = await School.findById(schoolId).select('name slug').lean();
+        if (school) {
+          const schoolName = (school as unknown as Record<string, unknown>).name as string;
+          const slug = (school as unknown as Record<string, unknown>).slug as string;
+          const loginUrl = buildLoginUrl(slug);
+
+          await notify({
+            schoolId,
+            type: 'STAFF_CREATED',
+            title: 'Staff Added',
+            message: `${firstName} ${lastName} (${role}) has been added to the staff. A welcome email has been sent.`,
+            data: { staffId: user._id.toString(), role },
+            recipients: [
+              { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
+              { userId: user._id.toString(), email, preferences: { inApp: false, email: true, sms: false } },
+            ],
+            email: {
+              subject: `Welcome to ${schoolName} — Your Account Details`,
+              html: buildWelcomeTeacherHtml({
+                schoolName,
+                teacherName: `${firstName} ${lastName}`,
+                email,
+                temporaryPassword: tempPassword,
+                loginUrl,
+              }),
+            },
+          });
+        }
+      } catch (e) {
+        logger.warn('staff', 'Failed to send notifications for new staff', e);
+      }
+
+      return apiCreated({
+        staff: {
+          _id: user._id.toString(),
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          role: user.role,
+          assignedClassIds: user.assignedClassIds,
+          assignedSubjectIds: user.assignedSubjectIds,
+          isActive: user.isActive,
+          createdAt: user.createdAt,
+        },
+        temporaryPassword: tempPassword,
+      });
+    } catch (error) {
+      logger.error('staff', 'POST /api/staff failed', error);
+      return apiServerError();
+    }
+  });
 }
