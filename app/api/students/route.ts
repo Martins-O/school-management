@@ -18,6 +18,8 @@ import {
 import { getSchoolId } from '@/lib/api/tenant';
 import { studentFilter } from '@/lib/api/filters';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { withIdempotency } from '@/lib/middleware/withIdempotency';
+import { notify } from '@/lib/notification';
 
 export async function GET(request: NextRequest) {
   try {
@@ -106,68 +108,89 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const rateLimited = rateLimit(request);
-    if (rateLimited) return rateLimited;
-    const session = await getServerSession(authOptions);
-    if (!session) return apiUnauthorized('Authentication required');
-    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can enrol students');
-
-    const schoolId = getSchoolId(request, session.user.schoolId);
-    if (!schoolId) return apiForbidden('Tenant mismatch');
-
-    let body: unknown;
+  return withIdempotency(request, async () => {
     try {
-      body = await request.json();
-    } catch {
-      return apiBadRequest('Invalid JSON body');
+      const rateLimited = rateLimit(request);
+      if (rateLimited) return rateLimited;
+      const session = await getServerSession(authOptions);
+      if (!session) return apiUnauthorized('Authentication required');
+      if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can enrol students');
+
+      const schoolId = getSchoolId(request, session.user.schoolId);
+      if (!schoolId) return apiForbidden('Tenant mismatch');
+
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return apiBadRequest('Invalid JSON body');
+      }
+
+      const parsed = createStudentSchema.safeParse(body);
+      if (!parsed.success) {
+        const firstError = parsed.error.issues[0];
+        return apiBadRequest(firstError.message);
+      }
+
+      const { firstName, lastName, dateOfBirth, gender, level, classId, enrollmentDate, guardians } =
+        parsed.data;
+
+      await connectDB();
+
+      const cls = await Class.findOne({ _id: classId, schoolId }).select('level').lean();
+      if (!cls) return apiBadRequest('Class not found');
+      if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
+
+      const student = await Student.create({
+        schoolId,
+        firstName,
+        lastName,
+        dateOfBirth: new Date(dateOfBirth),
+        gender,
+        level,
+        classId,
+        enrollmentDate: new Date(enrollmentDate),
+        guardians,
+        status: 'ACTIVE',
+      } as Record<string, unknown>);
+
+      try {
+        const cls = await Class.findById(classId).select('name').lean();
+        if (cls) {
+          const clsName = (cls as unknown as Record<string, unknown>).name as string;
+          await notify({
+            schoolId,
+            type: 'STUDENT_ENROLLED',
+            title: 'Student Enrolled',
+            message: `${firstName} ${lastName} has been enrolled in ${clsName}.`,
+            data: { studentId: student._id.toString(), classId },
+            recipients: [
+              { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
+            ],
+          });
+        }
+      } catch (e) {
+        logger.warn('students', 'Failed to send enrolment notification', e);
+      }
+
+      return apiCreated({
+        student: {
+          _id: student._id.toString(),
+          firstName: student.firstName,
+          lastName: student.lastName,
+          dateOfBirth: student.dateOfBirth,
+          gender: student.gender,
+          level: student.level,
+          classId: student.classId.toString(),
+          enrollmentDate: student.enrollmentDate,
+          status: student.status,
+          guardians: student.guardians,
+          createdAt: student.createdAt,
+        },
+      });
+    } catch (error) {
+      logger.error('students', 'POST /api/students failed', error);
+      return apiServerError();
     }
-
-    const parsed = createStudentSchema.safeParse(body);
-    if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
-    }
-
-    const { firstName, lastName, dateOfBirth, gender, level, classId, enrollmentDate, guardians } =
-      parsed.data;
-
-    await connectDB();
-
-    const cls = await Class.findOne({ _id: classId, schoolId }).select('level').lean();
-    if (!cls) return apiBadRequest('Class not found');
-    if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
-
-    const student = await Student.create({
-      schoolId,
-      firstName,
-      lastName,
-      dateOfBirth: new Date(dateOfBirth),
-      gender,
-      level,
-      classId,
-      enrollmentDate: new Date(enrollmentDate),
-      guardians,
-      status: 'ACTIVE',
-    } as Record<string, unknown>);
-
-    return apiCreated({
-      student: {
-        _id: student._id.toString(),
-        firstName: student.firstName,
-        lastName: student.lastName,
-        dateOfBirth: student.dateOfBirth,
-        gender: student.gender,
-        level: student.level,
-        classId: student.classId.toString(),
-        enrollmentDate: student.enrollmentDate,
-        status: student.status,
-        guardians: student.guardians,
-        createdAt: student.createdAt,
-      },
-    });
-  } catch (error) {
-    logger.error('students', 'POST /api/students failed', error);
-    return apiServerError();
-  }
+  });
 }
