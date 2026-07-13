@@ -19,6 +19,7 @@ import {
 import { getSchoolId } from '@/lib/api/tenant';
 import { gradeFilter } from '@/lib/api/filters';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { notify } from '@/lib/notification';
 import mongoose, { type AnyBulkWriteOperation } from 'mongoose';
 import type { GradeDocument } from '@/lib/models/Grade';
 
@@ -200,6 +201,22 @@ export async function POST(request: NextRequest) {
       .populate('studentId', 'firstName lastName')
       .populate('subjectId', 'name code')
       .lean();
+
+    try {
+      const subjectName = (subject as unknown as Record<string, unknown>).name as string;
+      await notify({
+        schoolId,
+        type: 'GRADE_ENTERED',
+        title: 'Grades Entered',
+        message: `Grades for ${subjectName} (${classId}, ${term}) have been saved.`,
+        data: { subjectId, classId, term, academicYear, count: operations.length },
+        recipients: [
+          { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
+        ],
+      });
+    } catch (e) {
+      logger.warn('academic/grades', 'Failed to send grade notification', e);
+    }
 
     return apiCreated({ grades: createdGrades });
   } catch (error) {
