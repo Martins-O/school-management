@@ -17,6 +17,7 @@ import {
 import { getSchoolId } from '@/lib/api/tenant';
 import { feeStructureFilter } from '@/lib/api/filters';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { withIdempotency } from '@/lib/middleware/withIdempotency';
 
 export async function GET(request: NextRequest) {
   try {
@@ -62,47 +63,49 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const rateLimited = rateLimit(request);
-    if (rateLimited) return rateLimited;
-    const session = await getServerSession(authOptions);
-    if (!session) return apiUnauthorized();
-    if (session.user.role !== 'ADMIN') return apiForbidden();
-
-    const schoolId = getSchoolId(request, session.user.schoolId);
-    if (!schoolId) return apiForbidden('Tenant mismatch');
-
-    let body: unknown;
+  return withIdempotency(request, async () => {
     try {
-      body = await request.json();
-    } catch {
-      return apiBadRequest('Invalid JSON body');
+      const rateLimited = rateLimit(request);
+      if (rateLimited) return rateLimited;
+      const session = await getServerSession(authOptions);
+      if (!session) return apiUnauthorized();
+      if (session.user.role !== 'ADMIN') return apiForbidden();
+
+      const schoolId = getSchoolId(request, session.user.schoolId);
+      if (!schoolId) return apiForbidden('Tenant mismatch');
+
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return apiBadRequest('Invalid JSON body');
+      }
+
+      const parsed = createFeeStructureSchema.safeParse(body);
+      if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+
+      await connectDB();
+
+      const school = await School.findById(schoolId).select('currency').lean();
+      if (!school) return apiBadRequest('School not found');
+
+      const data = parsed.data;
+
+      const structure = await FeeStructure.create({
+        schoolId,
+        name: data.name,
+        amount: data.amount,
+        currency: school.currency,
+        applicableTo: data.applicableTo,
+        classId: data.classId ?? undefined,
+        term: data.term,
+        academicYear: data.academicYear,
+      });
+
+      return apiCreated({ structure });
+    } catch (error) {
+      logger.error('finance/fee-structures', 'POST /api/finance/fee-structures failed', error);
+      return apiServerError();
     }
-
-    const parsed = createFeeStructureSchema.safeParse(body);
-    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
-
-    await connectDB();
-
-    const school = await School.findById(schoolId).select('currency').lean();
-    if (!school) return apiBadRequest('School not found');
-
-    const data = parsed.data;
-
-    const structure = await FeeStructure.create({
-      schoolId,
-      name: data.name,
-      amount: data.amount,
-      currency: school.currency,
-      applicableTo: data.applicableTo,
-      classId: data.classId ?? undefined,
-      term: data.term,
-      academicYear: data.academicYear,
-    });
-
-    return apiCreated({ structure });
-  } catch (error) {
-    logger.error('finance/fee-structures', 'POST /api/finance/fee-structures failed', error);
-    return apiServerError();
-  }
+  });
 }
