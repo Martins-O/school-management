@@ -34,6 +34,7 @@ TimetableReminderSchema.index(
   { timetableEntryId: 1, teacherId: 1, method: 1 },
   { unique: true }
 );
+TimetableReminderSchema.index({ createdAt: 1 }, { expireAfterSeconds: 604800 });
 
 const TimetableReminder =
   (mongoose.models.TimetableReminder as mongoose.Model<TimetableReminderDocument>) ||
