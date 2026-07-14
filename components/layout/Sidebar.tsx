@@ -14,6 +14,7 @@ import {
   Settings,
   LogOut,
   MessageSquarePlus,
+  BarChart3,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 
@@ -30,6 +31,7 @@ const navItems: NavItem[] = [
   { label: 'Classes', href: '/classes', icon: <GraduationCap className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Staff', href: '/staff', icon: <Building2 className="h-5 w-5 shrink-0" />, adminOnly: true },
   { label: 'Attendance', href: '/attendance', icon: <ClipboardCheck className="h-5 w-5 shrink-0" />, adminOnly: false },
+  { label: 'Analytics', href: '/analytics', icon: <BarChart3 className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Academic', href: '/academic', icon: <BookOpen className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Finance', href: '/finance', icon: <Banknote className="h-5 w-5 shrink-0" />, adminOnly: true },
   { label: 'Report Cards', href: '/report-cards', icon: <ScrollText className="h-5 w-5 shrink-0" />, adminOnly: false },
