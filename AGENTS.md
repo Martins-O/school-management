@@ -119,8 +119,6 @@ without explicit instruction.
 - Payroll
 - Exam board integrations
 - Curriculum mapping
-- SMS/email notification system
-- Analytics dashboards
 
 ---
 
@@ -186,9 +184,13 @@ These are the canonical shapes. Do not deviate without updating this file.
   lastName: string,
   email: string,
   passwordHash: string,
-  role: 'ADMIN' | 'TEACHER',
+  role: 'ADMIN' | 'TEACHER' | 'SUPER_ADMIN',
   assignedClassIds: ObjectId[],
   assignedSubjectIds: ObjectId[],
+  notificationPreferences: {
+    defaults: { inApp: boolean, email: boolean, sms: boolean },
+    overrides: Partial<Record<NotificationType, Partial<NotificationChannelPrefs>>>,
+  },
   isActive: boolean,
   createdAt: Date,
 }
@@ -511,7 +513,7 @@ a proxy. Document this in README.md.
 
 ---
 
-## 13. Module Completion Status
+## 14. Module Completion Status
 
 | Module | Status |
 |---|---|
@@ -521,6 +523,9 @@ a proxy. Document this in README.md.
 | Attendance | Complete |
 | Academic (Subjects, Timetable, Grades) | Complete |
 | Finance | Complete |
+| Analytics | Complete |
+| Notification System | Complete |
+| Feedback | Complete |
 
 ### Academic Module Details
 - **Subject**: Model with `schoolId`, `name`, `code`, `level`, `isActive`. Compound unique `{ schoolId, code }`. API: GET/POST list, PATCH/DELETE soft per ID. UI: list + inline create + deactivate.
@@ -537,7 +542,22 @@ a proxy. Document this in README.md.
 - **Outstanding Reporting**: Aggregated via `Fee.aggregate()` with `$lookup` to student and class collections. Returns paginated, sortable list. Separate endpoint for overview stats.
 - **Contribution**: Finance is admin-only. No teacher access to any finance data.
 
-## 13. Remaining Open Questions
+### Analytics Module Details
+- **API**: `GET /api/analytics` returns 6 aggregation pipelines in `Promise.allSettled`: attendance trend (monthly), grade distribution (dynamic `$switch` from school's `gradingConfig.boundaries`), fee collection trend (admin only), enrollment trend (monthly), class performance (avg score %), top performers (top 10). Teacher scoped to `assignedClassIds`/`assignedSubjectIds`. Current term auto-resolved from `GET /api/school`.
+- **UI**: Filter bar (year/term/class/subject) + 2-column chart grid. Admin sees all 6 panels; teachers see 5 panels (fee chart hidden). Charts use `recharts` (stacked area, bar, composed bars+lines, horizontal bar). Loading skeletons and empty states.
+- **Files**: 7 components in `components/modules/analytics/`, page at `app/(dashboard)/analytics/page.tsx`, sidebar nav item added to `components/layout/Sidebar.tsx`.
+
+### Notification System Module Details
+- **SMS (Dual Provider)**: Two REST providers (Twilio primary, AfricasTalking secondary) using native `fetch` — zero npm dependencies. Automatic failover: Twilio → AT. Enabled via `TWILIO_*` and `AT_*` env vars.
+- **Email**: Transactional emails queued in `EmailQueue` (MongoDB) and processed asynchronously by `POST /api/cron/process-emails` (Vercel cron, every 5 min). `From:` header constructed as `"${SchoolName}" <${EMAIL_FROM_ADDRESS}>`. Silently skipped if `SMTP_HOST` not set.
+- **In-App**: `Notification` model created inline, served via `GET /api/notifications` (paginated, filtered by read/unread), marked read via `PATCH /api/notifications/[id]`. Unread count via `GET .../unread-count`.
+- **Unified Orchestrator**: `lib/notification/notify.ts` — runs in-app/email/SMS channels per recipient in parallel via `Promise.allSettled`; errors logged, never thrown.
+- **User Preferences**: `notificationPreferences` sub-document on User model with `defaults` (`{ inApp: true, email: true, sms: false }`) + per-type `overrides`. UI at `/settings` → Notifications tab.
+- **Business Event Hooks**: Student CRUD (`STUDENT_ENROLLED`, `STUDENT_WITHDRAWN`), payments (`PAYMENT_RECEIVED`), grades (`GRADE_ENTERED`) — fire-and-forget `notify()` calls wrapped in try/catch.
+- **Cron Jobs** (all in `app/api/cron/`): `fee-overdue-check` (daily midnight), `attendance-check` (weekly Mon 6AM), `timetable-reminders` (weekday mornings). All secured via `x-internal-token`.
+- **Staff Welcome**: On staff creation, sends in-app `STAFF_CREATED` notification, queues welcome email via `buildStaffWelcomeHtml`, and falls back to SMS (if within 160 chars, e.g., `welcomeTeacher.ts` template).
+
+## 15. Remaining Open Questions
 
 None at this time. All scoping decisions are resolved for V1.
 If new questions arise during module development, add them here before
@@ -545,7 +565,72 @@ making assumptions in code.
 
 ---
 
-Last updated: May 2026. Update this file whenever architecture, scope, or
+## 16. Testing
+
+### Test Framework
+- **Vitest 4.x** with in-memory MongoDB via `mongodb-memory-server`.
+- `globals: true` — no need to import `describe`, `it`, `expect`, `vi` in test files.
+- TypeScript strict mode on for all test files.
+
+### Test Commands
+```bash
+npm test                    # Run all tests (unit + integration) — 408 tests
+npm run test:unit           # Unit tests only — 393 tests
+npm run test:integration    # Integration tests only — 15 tests
+npm run test:coverage       # Run with coverage report
+npm run test:endpoint       # Manual API endpoint smoke tests (bash script)
+```
+
+### Test Structure
+```
+__tests__/                   # Co-located test directories
+  route.test.ts              # Unit tests (mocked DB, mocked auth)
+  crud.int.test.ts           # Integration tests (real in-memory MongoDB)
+tests/
+  helpers/
+    db.ts                    # In-memory MongoDB lifecycle (start/stop/clear/connect)
+    seed.ts                  # Factory functions for all models (seedSchool, seedStudent, etc.)
+    int-utils.ts             # Session mocks and request builders for integration tests
+```
+
+### Unit vs Integration Tests
+
+**Unit tests** (`*.test.ts`):
+- Mock all DB and auth modules via `vi.mock()`.
+- Fast (~13s total). No real database.
+- Test route logic, validation, error handling in isolation.
+- Cover all API routes, middleware, validation schemas, utilities.
+
+**Integration tests** (`*.int.test.ts`):
+- Use `mongodb-memory-server` — real MongoDB, real Mongoose queries.
+- Mock only `next/server` (NextRequest/NextResponse) and `next-auth` (session).
+- Test full route → model → DB pipeline with actual data.
+- Cover tenant isolation (P0), CRUD operations (P1), business logic (P2).
+- Slower (~8s total, requires MongoDB binary download on first run).
+
+### Critical Integration Test Coverage
+
+| Test File | Tests | What It Verifies |
+|---|---|---|
+| `tenant-isolation.int.test.ts` | 4 | School A can't see School B's data, cross-tenant classId rejected, scoped creation |
+| `crud.int.test.ts` (classes) | 4 | Empty list, create, duplicate rejection, list with data |
+| `crud.int.test.ts` (attendance) | 4 | Empty list, bulk record, query by classId, invalid input rejected |
+| `crud.int.test.ts` (grades) | 3 | Empty list, bulk create with records array, query by class/subject/term |
+
+### Integration Test Conventions
+- Session userId must be a valid 24-char ObjectId hex string (e.g., `'00000000000000000000000a'`).
+- SchoolId in session must match the seeded school's `_id`.
+- Use `seedData()` helper in each test file for consistent setup.
+- Each test file has its own `beforeAll`/`afterAll` for DB lifecycle and `beforeEach` for data cleanup.
+
+### Coverage Thresholds
+```json
+{ "lines": 48, "functions": 40, "branches": 40, "statements": 45 }
+```
+
+---
+
+Last updated: July 2026. Update this file whenever architecture, scope, or
 conventions change. An outdated AGENTS.md is worse than none.
 
 ---
