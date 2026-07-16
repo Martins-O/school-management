@@ -7,7 +7,6 @@ import School from '@/lib/models/School';
 import Student from '@/lib/models/Student';
 import User from '@/lib/models/User';
 import { apiSuccess, apiUnauthorized, apiForbidden, apiServerError } from '@/lib/api/response';
-import { rateLimit } from '@/lib/api/rateLimit';
 
 export async function GET(request: NextRequest) {
   try {

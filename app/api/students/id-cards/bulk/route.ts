@@ -6,7 +6,7 @@ import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import Class from '@/lib/models/Class';
 import School from '@/lib/models/School';
-import { apiSuccess, apiBadRequest, apiUnauthorized, apiForbidden, apiNotFound, apiServerError } from '@/lib/api/response';
+import { apiUnauthorized, apiForbidden, apiNotFound, apiServerError } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { generateBulkIdCards } from '@/lib/idCard/generateIdCard';
 

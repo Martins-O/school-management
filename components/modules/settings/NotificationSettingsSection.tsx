@@ -122,9 +122,11 @@ export default function NotificationSettingsSection() {
       const newValue = !effective[channel];
 
       if (newValue === defaults[channel]) {
-        const { [channel]: _, ...rest } = current;
+        const rest = { ...current };
+        delete rest[channel as keyof typeof current];
         if (Object.keys(rest).length === 0) {
-          const { [type]: removed, ...remaining } = prev;
+          const remaining = { ...prev };
+          delete remaining[type as keyof typeof prev];
           return remaining;
         }
         return { ...prev, [type]: rest };

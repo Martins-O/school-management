@@ -11,11 +11,6 @@ const teacherSession = {
   expires: '2099-01-01',
 };
 
-const superAdminSession = {
-  user: { id: 'sa1', schoolId: undefined, role: 'SUPER_ADMIN' as const, email: 'sa@b.com', firstName: 'Super', lastName: 'Admin' },
-  expires: '2099-01-01',
-};
-
 describe('requireRole', () => {
   it('returns Forbidden when session is null', async () => {
     const result = requireRole(null, ['ADMIN']);

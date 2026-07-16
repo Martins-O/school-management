@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import ReportCardTemplate from '@/lib/models/ReportCardTemplate';
 
 export async function provisionDefaults(schoolId: string, schoolName: string): Promise<void> {

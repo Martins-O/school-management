@@ -236,6 +236,7 @@ export default function EditStudentPage() {
           <div className="flex items-center gap-4">
             <div className="relative h-20 w-20 rounded-full overflow-hidden bg-border/50 flex items-center justify-center">
               {photoData ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img src={photoData} alt="Student photo" className="h-full w-full object-cover" />
               ) : (
                 <Camera className="h-8 w-8 text-text-muted" />

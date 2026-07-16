@@ -62,7 +62,6 @@ describe('Grades CRUD', () => {
   it('GET /api/academic/grades — returns empty list initially', async () => {
     await seedData();
     const res = await GET(createGetRequest('http://localhost/api/academic/grades'));
-    const body = await res.json();
     expect(res.status).toBe(200);
   });
 

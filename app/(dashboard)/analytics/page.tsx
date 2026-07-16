@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
-import { BarChart3, ShieldAlert } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AnalyticsFilterBar } from '@/components/modules/analytics/AnalyticsFilterBar';

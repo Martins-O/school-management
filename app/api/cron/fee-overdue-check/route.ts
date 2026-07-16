@@ -75,7 +75,6 @@ export async function POST(request: NextRequest) {
         const amount = f.amount as number;
         const description = f.description as string;
         const dueDate = f.dueDate as Date;
-        const term = f.term as string;
 
         const studentDoc = studentMap.get(studentId);
         if (!studentDoc) continue;

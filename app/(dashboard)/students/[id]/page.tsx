@@ -283,6 +283,7 @@ export default function StudentProfilePage() {
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-xl font-bold text-primary overflow-hidden">
             {student.photoData ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={student.photoData} alt={student.firstName} className="h-full w-full object-cover" />
             ) : (
               getInitials(student.firstName, student.lastName)

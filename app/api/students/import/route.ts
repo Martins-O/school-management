@@ -63,7 +63,6 @@ export async function POST(request: NextRequest) {
     let skipped = 0;
 
     for (let i = 0; i < rows.length; i++) {
-      const rowErrors: string[] = [];
       const row = rows[i];
 
       if (!row.firstname && !row.lastname) {
