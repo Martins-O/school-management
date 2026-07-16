@@ -24,6 +24,7 @@ export interface SeedSchool {
     boundaries?: { label: string; min: number; max: number }[];
   };
   isActive: boolean;
+  [key: string]: unknown;
 }
 
 export function seedSchool(overrides: Partial<SeedSchool> = {}): SeedSchool {
@@ -73,6 +74,7 @@ export interface SeedUser {
     overrides: Record<string, { inApp: boolean; email: boolean; sms: boolean }>;
   };
   isActive: boolean;
+  [key: string]: unknown;
 }
 
 export function seedAdmin(schoolId: mongoose.Types.ObjectId, overrides: Partial<SeedUser> = {}): SeedUser {
@@ -123,6 +125,7 @@ export interface SeedClass {
   academicYear: string;
   teacherId: mongoose.Types.ObjectId | null;
   studentIds: mongoose.Types.ObjectId[];
+  [key: string]: unknown;
 }
 
 export function seedClass(schoolId: mongoose.Types.ObjectId, overrides: Partial<SeedClass> = {}): SeedClass {
@@ -150,6 +153,7 @@ export interface SeedStudent {
   enrollmentDate: Date;
   status: 'ACTIVE' | 'WITHDRAWN' | 'GRADUATED';
   guardians: { name: string; relationship: string; phone: string; email: string }[];
+  [key: string]: unknown;
 }
 
 export function seedStudent(
@@ -182,6 +186,7 @@ export interface SeedSubject {
   code: string;
   level: 'PRIMARY' | 'SECONDARY';
   isActive: boolean;
+  [key: string]: unknown;
 }
 
 export function seedSubject(schoolId: mongoose.Types.ObjectId, overrides: Partial<SeedSubject> = {}): SeedSubject {
@@ -205,6 +210,7 @@ export interface SeedAttendance {
   status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
   recordedBy: mongoose.Types.ObjectId;
   note?: string;
+  [key: string]: unknown;
 }
 
 export function seedAttendance(
@@ -238,6 +244,7 @@ export interface SeedGrade {
   score: number;
   maxScore: number;
   gradedBy: mongoose.Types.ObjectId;
+  [key: string]: unknown;
 }
 
 export function seedGrade(

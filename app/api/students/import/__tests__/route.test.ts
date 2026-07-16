@@ -89,7 +89,7 @@ describe('POST /api/students/import', () => {
   });
 
   it('returns 429 when rate limited', async () => {
-    mockRateLimit.mockReturnValueOnce(new Response('Too many', { status: 429 }));
+    mockRateLimit.mockReturnValueOnce({ status: 429, json: () => Promise.resolve({ error: 'Too many' }) } as never);
 
     const res = await POST(makeRequest(new Map([['file', csvBlob('a,b')]])));
     expect(res.status).toBe(429);

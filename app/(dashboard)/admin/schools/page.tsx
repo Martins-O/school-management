@@ -130,7 +130,7 @@ export default function AdminSchoolsPage() {
               <Button
                 onClick={() => toggleActive(school)}
                 loading={toggling === school._id}
-                variant={school.isActive ? 'outline' : 'default'}
+                variant={school.isActive ? 'outline' : 'secondary'}
                 size="sm"
                 className="gap-2"
               >

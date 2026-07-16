@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     const school = await School.findOne({ _id: schoolId }).lean();
     if (!school) return apiNotFound('School not found');
 
-    const classIds = [...new Set(students.map((s) => s.classId.toString()))];
+    const classIds = Array.from(new Set(students.map((s) => s.classId.toString())));
     const classes = await Class.find({ _id: { $in: classIds }, schoolId }).lean();
     const classMap = new Map(classes.map((c) => [c._id.toString(), c]));
 
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
 
     const pdfBuffer = await generateBulkIdCards(cards);
 
-    return new Response(pdfBuffer, {
+    return new Response(new Uint8Array(pdfBuffer), {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="id-cards-${students.length}-students.pdf"`,

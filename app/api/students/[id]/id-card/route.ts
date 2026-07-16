@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 
     const pdfBuffer = await generateSingleIdCard(cardData);
 
-    return new Response(pdfBuffer, {
+    return new Response(new Uint8Array(pdfBuffer), {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="id-card-${student.studentNumber || id}.pdf"`,

@@ -2,17 +2,17 @@ import { describe, it, expect } from 'vitest';
 import { requireRole, requireAdmin } from '../withRole';
 
 const adminSession = {
-  user: { id: 'a1', schoolId: 's1', role: 'ADMIN' as const, email: 'a@b.com' },
+  user: { id: 'a1', schoolId: 's1', role: 'ADMIN' as const, email: 'a@b.com', firstName: 'Admin', lastName: 'User' },
   expires: '2099-01-01',
 };
 
 const teacherSession = {
-  user: { id: 't1', schoolId: 's1', role: 'TEACHER' as const, email: 't@b.com' },
+  user: { id: 't1', schoolId: 's1', role: 'TEACHER' as const, email: 't@b.com', firstName: 'Teacher', lastName: 'User' },
   expires: '2099-01-01',
 };
 
 const superAdminSession = {
-  user: { id: 'sa1', schoolId: undefined, role: 'SUPER_ADMIN' as const, email: 'sa@b.com' },
+  user: { id: 'sa1', schoolId: undefined, role: 'SUPER_ADMIN' as const, email: 'sa@b.com', firstName: 'Super', lastName: 'Admin' },
   expires: '2099-01-01',
 };
 

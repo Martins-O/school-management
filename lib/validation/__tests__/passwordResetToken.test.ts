@@ -18,7 +18,7 @@ describe('PasswordResetToken schema', () => {
     const errors: string[] = [];
     for (const [key, field] of Object.entries(schema.paths)) {
       if (key === '__v' || key === '_id') continue;
-      if ((field as unknown as Record<string, unknown>).options?.required && (doc[key] === undefined || doc[key] === null)) {
+      if (((field as unknown as Record<string, unknown>).options as Record<string, unknown>)?.required && (doc[key] === undefined || doc[key] === null)) {
         errors.push(`${key} is required`);
       }
     }

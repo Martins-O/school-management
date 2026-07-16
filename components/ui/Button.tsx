@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline';
   size?: 'sm' | 'default' | 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
@@ -25,6 +25,8 @@ const variantStyles: Record<string, string> = {
     'bg-danger text-white hover:bg-red-700 focus:ring-danger focus:ring-opacity-40',
   ghost:
     'bg-transparent text-text-secondary hover:bg-background focus:ring-border',
+  outline:
+    'bg-transparent text-text-primary border border-border hover:bg-background focus:ring-border',
 };
 
 const sizeStyles: Record<string, string> = {
