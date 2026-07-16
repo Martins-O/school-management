@@ -30,6 +30,14 @@ const StudentSchema = new Schema(
       required: true,
     },
     enrollmentDate: { type: Date, required: true },
+    studentNumber: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    photoData: {
+      type: String,
+    },
     status: {
       type: String,
       required: true,

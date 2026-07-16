@@ -19,6 +19,8 @@ export interface IStudent {
   level: SchoolLevel;
   classId: string;
   enrollmentDate: Date;
+  studentNumber?: string;
+  photoData?: string;
   status: StudentStatus;
   guardians: Guardian[];
   createdAt: Date;

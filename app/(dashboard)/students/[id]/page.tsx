@@ -7,11 +7,13 @@ import {
   ArrowLeft,
   AlertTriangle,
   UserX,
+  CreditCard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { IdCardPreviewModal } from '@/components/modules/students/IdCardPreviewModal';
 
 interface Guardian {
   name: string;
@@ -61,6 +63,8 @@ interface StudentDetail {
   level: string;
   classId: string;
   enrollmentDate: string;
+  studentNumber?: string;
+  photoData?: string;
   status: string;
   guardians: Guardian[];
   createdAt: string;
@@ -95,6 +99,7 @@ export default function StudentProfilePage() {
 
   const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [showIdCard, setShowIdCard] = useState(false);
 
   const isAdmin = session?.user?.role === 'ADMIN';
   const id = params.id as string;
@@ -276,8 +281,12 @@ export default function StudentProfilePage() {
       {/* Profile Header */}
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-xl font-bold text-primary">
-            {getInitials(student.firstName, student.lastName)}
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-xl font-bold text-primary overflow-hidden">
+            {student.photoData ? (
+              <img src={student.photoData} alt={student.firstName} className="h-full w-full object-cover" />
+            ) : (
+              getInitials(student.firstName, student.lastName)
+            )}
           </div>
           <div>
             <h1
@@ -299,6 +308,13 @@ export default function StudentProfilePage() {
         </div>
         {isAdmin && (
           <div className="flex gap-3">
+            <Button
+              variant="secondary"
+              onClick={() => setShowIdCard(true)}
+            >
+              <CreditCard className="h-4 w-4 mr-2" />
+              ID Card
+            </Button>
             <Button
               variant="secondary"
               onClick={() => router.push(`/students/${student._id}/edit`)}
@@ -376,7 +392,7 @@ export default function StudentProfilePage() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-sm text-text-muted">Student ID</dt>
-                <dd className="text-sm font-mono text-text-muted">{student._id.slice(-8)}</dd>
+                <dd className="text-sm font-mono text-text-muted">{student.studentNumber || student._id.slice(-8)}</dd>
               </div>
             </dl>
           </Card>
@@ -646,6 +662,16 @@ export default function StudentProfilePage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* ID Card Modal */}
+      {showIdCard && student && (
+        <IdCardPreviewModal
+          studentId={student._id}
+          studentNumber={student.studentNumber || student._id.slice(-8).toUpperCase()}
+          studentName={`${student.firstName} ${student.lastName}`}
+          onClose={() => setShowIdCard(false)}
+        />
       )}
     </div>
   );

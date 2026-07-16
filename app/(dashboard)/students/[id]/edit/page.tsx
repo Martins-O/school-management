@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { Camera, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
@@ -33,6 +34,9 @@ export default function EditStudentPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [photoData, setPhotoData] = useState<string | undefined>(undefined);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     async function load() {
@@ -57,6 +61,7 @@ export default function EditStudentPage() {
         setClassId(s.classId);
         setEnrollmentDate(s.enrollmentDate ? s.enrollmentDate.slice(0, 10) : '');
         setGuardians(s.guardians || []);
+        setPhotoData(s.photoData);
 
         const classesJson = await classesRes.json();
         if (classesJson.success) {
@@ -84,6 +89,65 @@ export default function EditStudentPage() {
     const updated = [...guardians];
     updated[index] = { ...updated[index], [field]: value };
     setGuardians(updated);
+  }
+
+  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Photo must be less than 5MB');
+      return;
+    }
+
+    setUploadingPhoto(true);
+    setError('');
+
+    try {
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      const res = await fetch(`/api/students/${params.id}/photo`, {
+        method: 'PUT',
+        body: formData,
+      });
+
+      const json = await res.json();
+      if (!json.success) {
+        setError(json.error || 'Failed to upload photo');
+        return;
+      }
+
+      setPhotoData(json.data.photoData);
+    } catch {
+      setError('Failed to upload photo');
+    } finally {
+      setUploadingPhoto(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  async function handlePhotoDelete() {
+    setUploadingPhoto(true);
+    setError('');
+
+    try {
+      const res = await fetch(`/api/students/${params.id}/photo`, {
+        method: 'DELETE',
+      });
+
+      const json = await res.json();
+      if (!json.success) {
+        setError(json.error || 'Failed to remove photo');
+        return;
+      }
+
+      setPhotoData(undefined);
+    } catch {
+      setError('Failed to remove photo');
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -164,6 +228,48 @@ export default function EditStudentPage() {
               className="block w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40"
               style={{ height: '40px' }}
             />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-text-secondary mb-1">Student Photo</label>
+          <div className="flex items-center gap-4">
+            <div className="relative h-20 w-20 rounded-full overflow-hidden bg-border/50 flex items-center justify-center">
+              {photoData ? (
+                <img src={photoData} alt="Student photo" className="h-full w-full object-cover" />
+              ) : (
+                <Camera className="h-8 w-8 text-text-muted" />
+              )}
+            </div>
+            <div className="flex gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoUpload}
+                className="hidden"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingPhoto}
+              >
+                {uploadingPhoto ? 'Uploading...' : photoData ? 'Change Photo' : 'Upload Photo'}
+              </Button>
+              {photoData && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={handlePhotoDelete}
+                  disabled={uploadingPhoto}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
 

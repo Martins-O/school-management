@@ -33,6 +33,7 @@ export interface ISchool {
   currency: string;
   academicYearConfig: IAcademicYearConfig;
   gradingConfig: IGradingConfig;
+  studentIdPrefix?: string;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

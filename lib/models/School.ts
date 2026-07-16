@@ -69,6 +69,7 @@ const SchoolSchema = new Schema<SchoolDocument>(
     currency: { type: String, required: true },
     academicYearConfig: { type: AcademicYearConfigSchema, required: true },
     gradingConfig: { type: GradingConfigSchema, required: true },
+    studentIdPrefix: { type: String, default: 'STU' },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

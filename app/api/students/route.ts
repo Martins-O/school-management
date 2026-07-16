@@ -6,6 +6,8 @@ import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import Class from '@/lib/models/Class';
 import User from '@/lib/models/User';
+import School from '@/lib/models/School';
+import Counter from '@/lib/models/Counter';
 import { createStudentSchema, studentQuerySchema } from '@/lib/validation/student';
 import {
   apiSuccess,
@@ -141,6 +143,19 @@ export async function POST(request: NextRequest) {
       if (!cls) return apiBadRequest('Class not found');
       if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
 
+      const school = await School.findOne({ _id: schoolId }).select('studentIdPrefix').lean();
+      const prefix = (school as unknown as Record<string, unknown>)?.studentIdPrefix as string || 'STU';
+      const year = new Date(enrollmentDate).getFullYear();
+      const counterPrefix = `${prefix}-${year}`;
+
+      const counter = await Counter.findOneAndUpdate(
+        { schoolId, prefix: counterPrefix },
+        { $inc: { seq: 1 } },
+        { upsert: true, new: true },
+      );
+
+      const studentNumber = `${counterPrefix}-${String(counter.seq).padStart(4, '0')}`;
+
       const student = await Student.create({
         schoolId,
         firstName,
@@ -150,6 +165,7 @@ export async function POST(request: NextRequest) {
         level,
         classId,
         enrollmentDate: new Date(enrollmentDate),
+        studentNumber,
         guardians,
         status: 'ACTIVE',
       } as Record<string, unknown>);
@@ -183,6 +199,7 @@ export async function POST(request: NextRequest) {
           level: student.level,
           classId: student.classId.toString(),
           enrollmentDate: student.enrollmentDate,
+          studentNumber: student.studentNumber,
           status: student.status,
           guardians: student.guardians,
           createdAt: student.createdAt,

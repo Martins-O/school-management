@@ -168,6 +168,7 @@ These are the canonical shapes. Do not deviate without updating this file.
   address: string,
   contactEmail: string,
   currency: string,          // ISO 4217, e.g. "GBP", "NGN"
+  studentIdPrefix: string,   // prefix for student IDs, e.g. "STU" (default)
   academicYearConfig: { currentYear: string, terms: [{ name: string, startDate: Date, endDate: Date }] },
   gradingConfig: { mode: 'PERCENTAGE' | 'LETTER', boundaries?: [{ label: string, min: number, max: number }] },
   isActive: boolean,
@@ -201,11 +202,13 @@ These are the canonical shapes. Do not deviate without updating this file.
 {
   _id: ObjectId,
   schoolId: ObjectId,        // tenant scope — required
+  studentNumber: string,     // auto-generated e.g. "STU-2025-0001", unique per school
   firstName: string,
   lastName: string,
   dateOfBirth: Date,
   gender: 'MALE' | 'FEMALE' | 'OTHER',
   classId: ObjectId,
+  level: 'PRIMARY' | 'SECONDARY',
   enrollmentDate: Date,
   status: 'ACTIVE' | 'WITHDRAWN' | 'GRADUATED',
   guardians: [{
@@ -214,6 +217,7 @@ These are the canonical shapes. Do not deviate without updating this file.
     phone: string,
     email: string,
   }],
+  photoData?: string,        // base64 data URI of profile photo (JPEG/PNG, ~50KB)
   createdAt: Date,
 }
 ```

@@ -30,6 +30,7 @@ export function studentFilter(schoolId: string, params: {
     filter.$or = [
       { firstName: { $regex: escaped, $options: 'i' } },
       { lastName: { $regex: escaped, $options: 'i' } },
+      { studentNumber: { $regex: escaped, $options: 'i' } },
     ];
   }
 

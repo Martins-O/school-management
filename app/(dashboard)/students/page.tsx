@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Avatar } from '@/components/ui/Avatar';
 import { useStudents } from '@/hooks/useStudents';
 import { useClasses } from '@/hooks/useClasses';
 
@@ -25,6 +26,8 @@ interface Student {
   gender: string;
   level: string;
   classId: string;
+  studentNumber?: string;
+  photoData?: string;
   status: string;
   guardians: Guardian[];
 }
@@ -72,10 +75,6 @@ export default function StudentListPage() {
     return classes.find((c) => c._id === classId)?.name || classId.slice(-6);
   }
 
-  function getInitials(first: string, last: string) {
-    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
-  }
-
   function getGuardianContact(guardians: Guardian[]) {
     if (guardians.length === 0) return null;
     const g = guardians[0];
@@ -99,9 +98,11 @@ export default function StudentListPage() {
       header: 'Name',
       render: (s: Student) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light text-sm font-medium text-primary">
-            {getInitials(s.firstName, s.lastName)}
-          </div>
+          <Avatar
+            name={`${s.firstName} ${s.lastName}`}
+            image={s.photoData}
+            size="sm"
+          />
           <span className="font-medium text-text-primary">{s.firstName} {s.lastName}</span>
         </div>
       ),
@@ -110,7 +111,7 @@ export default function StudentListPage() {
       key: 'studentId',
       header: 'Student ID',
       render: (s: Student) => (
-        <span className="font-mono text-xs text-text-muted">{s._id.slice(-8)}</span>
+        <span className="font-mono text-xs text-text-muted">{s.studentNumber || s._id.slice(-8)}</span>
       ),
     },
     {
@@ -292,7 +293,7 @@ export default function StudentListPage() {
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               <input
                 type="text"
-                placeholder="Search students by name and press enter..."
+                placeholder="Search by name or student ID and press enter..."
                 defaultValue={search}
                 onKeyDown={handleSearchKeyDown}
                 className="block w-full rounded-xl border border-border pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
