@@ -3,6 +3,7 @@ import type { NotifyOptions } from './types';
 import { inAppChannel } from './channels/in-app';
 import { emailChannel } from './channels/email';
 import { smsChannel } from './channels/sms';
+import { processEmailQueue } from '@/lib/email/processQueue';
 
 const channels = [inAppChannel, emailChannel, smsChannel];
 
@@ -50,5 +51,11 @@ export async function notify(options: NotifyOptions): Promise<void> {
     if (result.status === 'rejected') {
       logger.error('notification', 'Recipient processing failed', result.reason);
     }
+  }
+
+  try {
+    await processEmailQueue();
+  } catch (err) {
+    logger.error('notification', 'Email queue processing failed', err);
   }
 }
