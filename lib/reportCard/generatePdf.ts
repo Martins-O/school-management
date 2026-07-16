@@ -1,9 +1,11 @@
 export async function generatePdf(html: string): Promise<Buffer> {
-  const puppeteer = await import('puppeteer');
+  const puppeteer = await import('puppeteer-core');
+  const chromium = await import('@sparticuz/chromium');
 
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--single-process', '--no-zygote'],
+  const browser = await puppeteer.default.launch({
+    args: chromium.default.args,
+    executablePath: await chromium.default.executablePath(),
+    defaultViewport: { width: 1920, height: 1080 },
   });
 
   try {

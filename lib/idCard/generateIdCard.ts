@@ -1,10 +1,13 @@
 import { buildIdCardHtml, IdCardData } from './htmlTemplate';
 
 async function launchBrowser() {
-  const puppeteer = await import('puppeteer');
-  return puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--single-process', '--no-zygote'],
+  const puppeteer = await import('puppeteer-core');
+  const chromium = await import('@sparticuz/chromium');
+
+  return puppeteer.default.launch({
+    args: chromium.default.args,
+    executablePath: await chromium.default.executablePath(),
+    defaultViewport: { width: 1920, height: 1080 },
   });
 }
 
