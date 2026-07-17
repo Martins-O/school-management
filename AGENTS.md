@@ -553,7 +553,7 @@ a proxy. Document this in README.md.
 
 ### Notification System Module Details
 - **SMS (Dual Provider)**: Two REST providers (Twilio primary, AfricasTalking secondary) using native `fetch` — zero npm dependencies. Automatic failover: Twilio → AT. Enabled via `TWILIO_*` and `AT_*` env vars.
-- **Email**: Transactional emails queued in `EmailQueue` (MongoDB) and processed asynchronously by `POST /api/cron/process-emails` (Vercel cron, every 5 min). `From:` header constructed as `"${SchoolName}" <${EMAIL_FROM_ADDRESS}>`. Silently skipped if `SMTP_HOST` not set.
+- **Email**: Transactional emails queued in `EmailQueue` (MongoDB) and processed inline in `notify()` after each send. `From:` header constructed as `"${SchoolName}" <${EMAIL_FROM_ADDRESS}>`. Silently skipped if `SMTP_HOST` is not set.
 - **In-App**: `Notification` model created inline, served via `GET /api/notifications` (paginated, filtered by read/unread), marked read via `PATCH /api/notifications/[id]`. Unread count via `GET .../unread-count`.
 - **Unified Orchestrator**: `lib/notification/notify.ts` — runs in-app/email/SMS channels per recipient in parallel via `Promise.allSettled`; errors logged, never thrown.
 - **User Preferences**: `notificationPreferences` sub-document on User model with `defaults` (`{ inApp: true, email: true, sms: false }`) + per-type `overrides`. UI at `/settings` → Notifications tab.
