@@ -293,3 +293,34 @@ Deploy to [Vercel](https://vercel.com/):
 5. Configure wildcard DNS `*.schools.com` → your Vercel deployment
 
 For production, configure a proper MongoDB instance (Atlas or self-hosted).
+
+### Environments
+
+| Branch | Vercel Target | Purpose |
+|---|---|---|
+| `main` | Production | Live SaaS |
+| `indev` | Preview | Staging / integration testing |
+| PR to `main` | Preview | Pre-merge QA |
+
+Preview deployments use Vercel's built-in preview URLs (e.g. `school-management-abc123.vercel.app`).
+
+Set the following Vercel environment variables **per environment** (Settings → Environment Variables → Environment):
+
+- **Preview**: Use a dedicated `MONGODB_URI` pointing to a staging database (e.g. `mongodb+srv://...school-management-staging`)
+- **Production**: Use the production MongoDB instance
+
+### Required GitHub Secrets
+
+| Secret | Purpose |
+|---|---|
+| `VERCEL_TOKEN` | Vercel deploy token (Settings → Tokens) |
+| `RENDER_DEPLOY_HOOK` | Render deploy hook for PDF converter service |
+
+### PDF Converter (Render)
+
+The PDF converter runs as a separate Docker service on [Render](https://render.com/):
+
+1. The `Dockerfile` builds a Chromium-based container for Puppeteer PDF rendering
+2. `render.yaml` defines the service (free tier)
+3. On push to `main`, `.github/workflows/docker.yml` triggers a Render redeploy if Dockerfile/server/lib files changed
+4. Set `ALLOWED_ORIGIN` env var in Render to your Vercel deployment URL
