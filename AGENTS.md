@@ -390,7 +390,7 @@ EMAIL_FROM_ADDRESS  # Static sender email address (e.g. noreply@schoolmanagement
 - At send time, the `From:` header is constructed as `"${SchoolName}" <${EMAIL_FROM_ADDRESS}>`
   so the recipient sees the school (tenant) name as the display name.
 - Emails are queued in `EmailQueue` (MongoDB) and processed asynchronously by a cron job
-  (`POST /api/cron/process-emails`).
+  (processed inline in `notify()`).
 - If `SMTP_HOST` is not set, emails are silently skipped (logged as warning).
 - In-app notifications (`Notification` model) are created inline and do not depend on SMTP.
 
