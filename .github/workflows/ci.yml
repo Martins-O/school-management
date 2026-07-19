@@ -21,9 +21,9 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
 
-  deploy:
+  deploy-production:
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,5 +32,22 @@ jobs:
           node-version: 20
           cache: 'npm'
       - run: npm ci
-      - name: Deploy to Vercel
+      - name: Deploy to Vercel (production)
         run: npx vercel --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+  deploy-preview:
+    needs: test
+    if: github.ref == 'refs/heads/indev' || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - name: Deploy to Vercel (preview)
+        run: |
+          URL=$(npx vercel --token=${{ secrets.VERCEL_TOKEN }} 2>&1 | grep -oP 'https://[^\s]+')
+          echo "preview_url=$URL" >> $GITHUB_ENV
+          echo "Preview deployed: $URL"
