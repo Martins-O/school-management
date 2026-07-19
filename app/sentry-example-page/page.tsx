@@ -7,7 +7,7 @@ export default function SentryExamplePage() {
       <p>Click the button below to trigger a test error.</p>
       <button
         onClick={() => {
-          myUndefinedFunction();
+          throw new Error('Sentry test error — triggered from /sentry-example-page');
         }}
         style={{
           padding: '0.75rem 1.5rem',
