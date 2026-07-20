@@ -7,6 +7,7 @@ import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import PasswordResetToken from '@/lib/models/PasswordResetToken';
 import { apiSuccess, apiBadRequest, apiServerError } from '@/lib/api/response';
+import { rateLimit } from '@/lib/api/rateLimit';
 
 const resetPasswordSchema = z.object({
   token: z.string().min(1),
@@ -16,6 +17,9 @@ const resetPasswordSchema = z.object({
 const SALT_ROUNDS = 12;
 
 export async function POST(request: NextRequest) {
+  const rateLimited = rateLimit(request, 5);
+  if (rateLimited) return rateLimited;
+
   try {
     let body: unknown;
     try {
