@@ -9,6 +9,7 @@ import PasswordResetToken from '@/lib/models/PasswordResetToken';
 import { queueEmail } from '@/lib/email/sendEmail';
 import { buildResetLinkHtml } from '@/lib/email/templates/resetLink';
 import { apiSuccess, apiBadRequest, apiServerError } from '@/lib/api/response';
+import { rateLimit } from '@/lib/api/rateLimit';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email(),
@@ -16,6 +17,9 @@ const forgotPasswordSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const rateLimited = rateLimit(request, 5);
+  if (rateLimited) return rateLimited;
+
   try {
     let body: unknown;
     try {
