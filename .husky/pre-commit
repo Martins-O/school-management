@@ -1,0 +1,10 @@
+npx lint-staged
+
+# Scan staged files for accidentally committed secrets
+SECRETS=$(git diff --cached --diff-filter=ACM -p | grep -iE '(MONGODB_URI=mongodb|NEXTAUTH_SECRET=|API_KEY=|AUTH_TOKEN=|password\s*[:=]\s*["\x27][^"\x27]{8,})' | grep -vE '^\+.*(change-me|example|your-|xxx|placeholder|example\.com)' || true)
+if [ -n "$SECRETS" ]; then
+  echo "⚠ Possible secrets detected in staged files:"
+  echo "$SECRETS"
+  echo "Commit blocked. Use environment variables instead of hardcoding secrets."
+  exit 1
+fi
