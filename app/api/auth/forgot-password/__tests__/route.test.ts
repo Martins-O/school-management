@@ -20,6 +20,7 @@ vi.mock('@/lib/email/sendEmail', () => ({ queueEmail: mocks.mockQueueEmail }));
 vi.mock('bcryptjs', () => ({ default: { hash: mocks.mockBcryptHash } }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: mocks.mockLoggerWarn, error: mocks.mockLoggerError, info: vi.fn() } }));
 vi.mock('@/lib/email/templates/resetLink', () => ({ buildResetLinkHtml: vi.fn(() => '<p>reset</p>') }));
+vi.mock('@/lib/api/rateLimit', () => ({ rateLimit: vi.fn(() => null) }));
 
 import { NextRequest } from 'next/server';
 import { POST } from '../route';

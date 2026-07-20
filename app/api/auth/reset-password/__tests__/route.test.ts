@@ -18,6 +18,7 @@ vi.mock('@/lib/models/PasswordResetToken', () => ({
 vi.mock('@/lib/models/User', () => ({ default: { updateOne: mocks.mockUserUpdateOne } }));
 vi.mock('bcryptjs', () => ({ default: { compare: mocks.mockBcryptCompare, hash: mocks.mockBcryptHash } }));
 vi.mock('@/lib/logger', () => ({ logger: { error: mocks.mockLoggerError, warn: vi.fn(), info: vi.fn() } }));
+vi.mock('@/lib/api/rateLimit', () => ({ rateLimit: vi.fn(() => null) }));
 
 import { NextRequest } from 'next/server';
 import { POST } from '../route';
