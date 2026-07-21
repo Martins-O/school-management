@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Attendance from '@/lib/models/Attendance';
@@ -157,6 +158,7 @@ export async function POST(request: NextRequest) {
     return apiSuccess({ checked: true, schools: schools.length, alerts: totalAlerts });
   } catch (error) {
     logger.error('cron', 'attendance-check failed', error);
+    Sentry.captureException(error);
     return apiServerError();
   }
 }
