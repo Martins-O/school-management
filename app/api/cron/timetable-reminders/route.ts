@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
 import mongoose from 'mongoose';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
@@ -142,6 +143,7 @@ export async function POST(request: NextRequest) {
     return apiSuccess({ reminded: remindedCount });
   } catch (error) {
     logger.error('cron', 'timetable-reminders failed', error);
+    Sentry.captureException(error);
     return apiServerError();
   }
 }
