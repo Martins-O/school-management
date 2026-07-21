@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
 import mongoose from 'mongoose';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
@@ -124,6 +125,7 @@ export async function POST(request: NextRequest) {
     return apiSuccess({ checked: true, overdue: overdueFees.length, notified: notifiedCount });
   } catch (error) {
     logger.error('cron', 'fee-overdue-check failed', error);
+    Sentry.captureException(error);
     return apiServerError();
   }
 }
