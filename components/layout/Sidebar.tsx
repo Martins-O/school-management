@@ -16,6 +16,9 @@ import {
   MessageSquarePlus,
   BarChart3,
   PlusCircle,
+  Flag,
+  Gauge,
+  FileCode2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 
@@ -39,6 +42,9 @@ const navItems: NavItem[] = [
   { label: 'Report Cards', href: '/report-cards', icon: <ScrollText className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'All Schools', href: '/admin/schools', icon: <Building2 className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
   { label: 'Onboard School', href: '/admin/onboard', icon: <PlusCircle className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
+  { label: 'Feature Flags', href: '/admin/feature-flags', icon: <Flag className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
+  { label: 'Rate Limits', href: '/admin/rate-limits', icon: <Gauge className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
+  { label: 'API Docs', href: '/api-docs', icon: <FileCode2 className="h-5 w-5 shrink-0" />, adminOnly: false, superAdminOnly: true },
   { label: 'Feedback', href: '/feedback', icon: <MessageSquarePlus className="h-5 w-5 shrink-0" />, adminOnly: false },
   { label: 'Settings', href: '/settings', icon: <Settings className="h-5 w-5 shrink-0" />, adminOnly: true },
 ];
