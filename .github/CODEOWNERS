@@ -1,0 +1,19 @@
+# Default reviewers for all files
+* @Martins-O
+
+# API routes — require review for tenant isolation changes
+app/api/ @Martins-O
+lib/middleware/ @Martins-O
+
+# Auth & security
+lib/auth/ @Martins-O
+middleware.ts @Martins-O
+
+# CI/CD & infrastructure
+.github/ @Martins-O
+Dockerfile @Martins-O
+vercel.json @Martins-O
+render.yaml @Martins-O
+
+# Data models — schema changes require review
+lib/models/ @Martins-O
