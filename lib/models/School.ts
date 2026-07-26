@@ -7,6 +7,7 @@ import type {
   IGradeBoundary,
   IAcademicYearConfig,
   IGradingConfig,
+  IRateLimitConfig,
 } from '@/types/school';
 
 export interface SchoolDocument extends Omit<ISchool, '_id'>, Document {}
@@ -49,6 +50,14 @@ const GradingConfigSchema = new Schema<IGradingConfig>(
   { _id: false }
 );
 
+const RateLimitConfigSchema = new Schema<IRateLimitConfig>(
+  {
+    requestsPerMinute: { type: Number, default: 120, min: 10, max: 10000 },
+    burstLimit: { type: Number, default: 20, min: 1, max: 500 },
+  },
+  { _id: false }
+);
+
 const SchoolSchema = new Schema<SchoolDocument>(
   {
     name: { type: String, required: true },
@@ -70,6 +79,7 @@ const SchoolSchema = new Schema<SchoolDocument>(
     academicYearConfig: { type: AcademicYearConfigSchema, required: true },
     gradingConfig: { type: GradingConfigSchema, required: true },
     studentIdPrefix: { type: String, default: 'STU' },
+    rateLimitConfig: { type: RateLimitConfigSchema, default: undefined },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
