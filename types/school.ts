@@ -23,6 +23,11 @@ export interface IGradingConfig {
   boundaries?: IGradeBoundary[];
 }
 
+export interface IRateLimitConfig {
+  requestsPerMinute: number;
+  burstLimit: number;
+}
+
 export interface ISchool {
   _id: string;
   name: string;
@@ -34,6 +39,7 @@ export interface ISchool {
   academicYearConfig: IAcademicYearConfig;
   gradingConfig: IGradingConfig;
   studentIdPrefix?: string;
+  rateLimitConfig?: IRateLimitConfig;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
