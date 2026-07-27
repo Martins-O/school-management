@@ -1,0 +1,1338 @@
+openapi: 3.0.3
+info:
+  title: School Management System API
+  description: |
+    Multi-tenant SaaS API for managing schools, students, staff, academics, and finance.
+    All endpoints require authentication via NextAuth session cookies.
+    Tenant scoping is enforced via `schoolId` in the session or `x-school-id` header.
+  version: 1.0.0
+  contact:
+    name: EduCore Support
+
+servers:
+  - url: /api
+    description: Relative API base
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: next-auth.session-token
+      description: NextAuth JWT session cookie
+
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+        code:
+          type: string
+
+    Student:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        studentNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum: [MALE, FEMALE, OTHER]
+        level:
+          type: string
+          enum: [PRIMARY, SECONDARY]
+        classId:
+          type: string
+        enrollmentDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [ACTIVE, WITHDRAWN, GRADUATED]
+        guardians:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              relationship:
+                type: string
+              phone:
+                type: string
+              email:
+                type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Staff:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [ADMIN, TEACHER]
+        assignedClassIds:
+          type: array
+          items:
+            type: string
+        assignedSubjectIds:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    Class:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        name:
+          type: string
+        level:
+          type: string
+        academicYear:
+          type: string
+        teacherId:
+          type: string
+        studentIds:
+          type: array
+          items:
+            type: string
+
+    Attendance:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        studentId:
+          type: string
+        classId:
+          type: string
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [PRESENT, ABSENT, LATE, EXCUSED]
+        recordedBy:
+          type: string
+
+    Grade:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        studentId:
+          type: string
+        subjectId:
+          type: string
+        classId:
+          type: string
+        term:
+          type: string
+        academicYear:
+          type: string
+        score:
+          type: number
+        maxScore:
+          type: number
+        gradedBy:
+          type: string
+
+    FeeStructure:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        name:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        applicableTo:
+          type: string
+          enum: [ALL, CLASS, STUDENT]
+        classId:
+          type: string
+        term:
+          type: string
+        academicYear:
+          type: string
+        isActive:
+          type: boolean
+
+    Fee:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        studentId:
+          type: string
+        feeStructureId:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [UNPAID, PARTIAL, PAID]
+        payments:
+          type: array
+          items:
+            type: object
+            properties:
+              amount:
+                type: number
+              paidAt:
+                type: string
+                format: date-time
+
+    FeatureFlag:
+      type: object
+      properties:
+        _id:
+          type: string
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+        rolloutPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        allowedSchoolIds:
+          type: array
+          items:
+            type: string
+        deniedSchoolIds:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Notification:
+      type: object
+      properties:
+        _id:
+          type: string
+        schoolId:
+          type: string
+        recipientId:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        uptime:
+          type: number
+        db:
+          type: object
+          properties:
+            status:
+              type: string
+              enum: [connected, disconnected]
+            latency:
+              type: number
+
+    School:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        type:
+          type: string
+          enum: [PRIMARY, SECONDARY, BOTH]
+        address:
+          type: string
+        contactEmail:
+          type: string
+        currency:
+          type: string
+        isActive:
+          type: boolean
+        rateLimitConfig:
+          type: object
+          properties:
+            requestsPerMinute:
+              type: number
+            burstLimit:
+              type: number
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+    SearchParam:
+      name: search
+      in: query
+      schema:
+        type: string
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Health check
+      description: Returns system health status. Add `?probe=db` to check database connectivity.
+      parameters:
+        - name: probe
+          in: query
+          schema:
+            type: string
+            enum: [db]
+      responses:
+        '200':
+          description: System healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/HealthResponse'
+
+  /students:
+    get:
+      tags: [Students]
+      summary: List students
+      description: Returns paginated list of students for the authenticated school.
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, WITHDRAWN, GRADUATED]
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum: [PRIMARY, SECONDARY]
+      responses:
+        '200':
+          description: Students list
+        '401':
+          description: Unauthorized
+    post:
+      tags: [Students]
+      summary: Create student
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, lastName, dateOfBirth, gender, level, classId, enrollmentDate]
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                dateOfBirth:
+                  type: string
+                  format: date
+                gender:
+                  type: string
+                  enum: [MALE, FEMALE, OTHER]
+                level:
+                  type: string
+                  enum: [PRIMARY, SECONDARY]
+                classId:
+                  type: string
+                enrollmentDate:
+                  type: string
+                  format: date
+                guardians:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      relationship:
+                        type: string
+                      phone:
+                        type: string
+                      email:
+                        type: string
+      responses:
+        '201':
+          description: Student created
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized
+
+  /students/{id}:
+    get:
+      tags: [Students]
+      summary: Get student by ID
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Student details
+        '404':
+          description: Not found
+    patch:
+      tags: [Students]
+      summary: Update student
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Student updated
+    delete:
+      tags: [Students]
+      summary: Withdraw student
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Student withdrawn
+
+  /students/import:
+    post:
+      tags: [Students]
+      summary: Bulk import students via CSV
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                classId:
+                  type: string
+      responses:
+        '200':
+          description: Import results
+        '400':
+          description: Invalid file
+
+  /students/export:
+    get:
+      tags: [Students]
+      summary: Export students as CSV
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: CSV file
+
+  /staff:
+    get:
+      tags: [Staff]
+      summary: List staff members
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [ADMIN, TEACHER]
+      responses:
+        '200':
+          description: Staff list
+    post:
+      tags: [Staff]
+      summary: Create staff member
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, lastName, email, password, role]
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                role:
+                  type: string
+                  enum: [ADMIN, TEACHER]
+      responses:
+        '201':
+          description: Staff created
+        '409':
+          description: Email already exists
+
+  /staff/{id}:
+    get:
+      tags: [Staff]
+      summary: Get staff member
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Staff details
+    patch:
+      tags: [Staff]
+      summary: Update staff member
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Staff updated
+
+  /classes:
+    get:
+      tags: [Classes]
+      summary: List classes
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum: [PRIMARY, SECONDARY]
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Classes list
+    post:
+      tags: [Classes]
+      summary: Create class
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, level, academicYear]
+              properties:
+                name:
+                  type: string
+                level:
+                  type: string
+                academicYear:
+                  type: string
+                teacherId:
+                  type: string
+      responses:
+        '201':
+          description: Class created
+
+  /attendance:
+    get:
+      tags: [Attendance]
+      summary: List attendance records
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Attendance records
+    post:
+      tags: [Attendance]
+      summary: Record attendance (bulk)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classId, date, records]
+              properties:
+                classId:
+                  type: string
+                date:
+                  type: string
+                  format: date
+                records:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      studentId:
+                        type: string
+                      status:
+                        type: string
+                        enum: [PRESENT, ABSENT, LATE, EXCUSED]
+                      note:
+                        type: string
+      responses:
+        '201':
+          description: Attendance recorded
+
+  /academic/grades:
+    get:
+      tags: [Grades]
+      summary: List grades
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Grades list
+    post:
+      tags: [Grades]
+      summary: Create or update grades (bulk)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subjectId, classId, term, academicYear, records]
+              properties:
+                subjectId:
+                  type: string
+                classId:
+                  type: string
+                term:
+                  type: string
+                academicYear:
+                  type: string
+                records:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      studentId:
+                        type: string
+                      score:
+                        type: number
+                      maxScore:
+                        type: number
+      responses:
+        '201':
+          description: Grades saved
+
+  /finance/structures:
+    get:
+      tags: [Finance]
+      summary: List fee structures
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Fee structures list
+    post:
+      tags: [Finance]
+      summary: Create fee structure
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, amount, applicableTo, term, academicYear]
+              properties:
+                name:
+                  type: string
+                amount:
+                  type: number
+                applicableTo:
+                  type: string
+                  enum: [ALL, CLASS, STUDENT]
+                classId:
+                  type: string
+                term:
+                  type: string
+                academicYear:
+                  type: string
+      responses:
+        '201':
+          description: Fee structure created
+
+  /finance/invoices:
+    get:
+      tags: [Finance]
+      summary: List invoices
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [UNPAID, PARTIAL, PAID]
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Invoices list
+    post:
+      tags: [Finance]
+      summary: Generate invoices from fee structures
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [term, academicYear]
+              properties:
+                term:
+                  type: string
+                academicYear:
+                  type: string
+                classId:
+                  type: string
+                feeStructureIds:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Invoices generated
+
+  /finance/invoices/{id}/payments:
+    post:
+      tags: [Finance]
+      summary: Record payment against invoice
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount:
+                  type: number
+      responses:
+        '200':
+          description: Payment recorded
+
+  /finance/outstanding:
+    get:
+      tags: [Finance]
+      summary: Outstanding balance report
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Outstanding balances
+
+  /finance/outstanding/stats:
+    get:
+      tags: [Finance]
+      summary: Finance overview stats
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Finance stats
+
+  /report-cards/template:
+    get:
+      tags: [Report Cards]
+      summary: Get report card template
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Template config
+    put:
+      tags: [Report Cards]
+      summary: Update report card template (admin only)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Template updated
+
+  /report-cards/{studentId}:
+    get:
+      tags: [Report Cards]
+      summary: Get report card data for student
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Report card data
+
+  /report-cards/{studentId}/export:
+    post:
+      tags: [Report Cards]
+      summary: Export single report card as PDF
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: PDF file
+
+  /report-cards/export/bulk:
+    post:
+      tags: [Report Cards]
+      summary: Bulk export report cards as ZIP
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentIds, term, academicYear]
+              properties:
+                studentIds:
+                  type: array
+                  items:
+                    type: string
+                term:
+                  type: string
+                academicYear:
+                  type: string
+      responses:
+        '200':
+          description: ZIP file
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: List notifications
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Notifications list
+
+  /notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: Get unread notification count
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Unread count
+
+  /notifications/{id}:
+    patch:
+      tags: [Notifications]
+      summary: Mark notification as read
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification marked read
+
+  /admin/schools:
+    get:
+      tags: [Admin]
+      summary: List all schools (super admin only)
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Schools list
+
+  /admin/feature-flags:
+    get:
+      tags: [Feature Flags]
+      summary: List all feature flags (super admin only)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Feature flags list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      flags:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/FeatureFlag'
+    post:
+      tags: [Feature Flags]
+      summary: Create feature flag (super admin only)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, name]
+              properties:
+                key:
+                  type: string
+                  pattern: '^[a-z0-9_-]+$'
+                name:
+                  type: string
+                description:
+                  type: string
+                enabled:
+                  type: boolean
+                  default: false
+                rolloutPercentage:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                  default: 0
+                allowedSchoolIds:
+                  type: array
+                  items:
+                    type: string
+                deniedSchoolIds:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Flag created
+        '400':
+          description: Validation error
+        '409':
+          description: Duplicate key
+
+  /admin/feature-flags/{id}:
+    patch:
+      tags: [Feature Flags]
+      summary: Update feature flag (super admin only)
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                enabled:
+                  type: boolean
+                rolloutPercentage:
+                  type: number
+                allowedSchoolIds:
+                  type: array
+                  items:
+                    type: string
+                deniedSchoolIds:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Flag updated
+    delete:
+      tags: [Feature Flags]
+      summary: Delete feature flag (super admin only)
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Flag deleted
+
+  /admin/rate-limits:
+    get:
+      tags: [Rate Limits]
+      summary: Get rate limit configs (super admin: all schools, admin: own school)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Rate limit configs
+    patch:
+      tags: [Rate Limits]
+      summary: Update rate limit config for a school (super admin only)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolId]
+              properties:
+                schoolId:
+                  type: string
+                requestsPerMinute:
+                  type: number
+                  minimum: 10
+                  maximum: 10000
+                burstLimit:
+                  type: number
+                  minimum: 1
+                  maximum: 500
+      responses:
+        '200':
+          description: Updated school config
+
+  /school:
+    get:
+      tags: [School]
+      summary: Get current school settings
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: School settings
+    patch:
+      tags: [School]
+      summary: Update school settings (admin only)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: School updated
+
+  /analytics:
+    get:
+      tags: [Analytics]
+      summary: Get analytics dashboard data
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: string
+        - name: term
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Analytics data
+
+  /feedback:
+    get:
+      tags: [Feedback]
+      summary: List feedback submissions
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Feedback list
+    post:
+      tags: [Feedback]
+      summary: Submit feedback
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, message]
+              properties:
+                type:
+                  type: string
+                  enum: [BUG, FEATURE, IMPROVEMENT]
+                message:
+                  type: string
+      responses:
+        '201':
+          description: Feedback submitted
