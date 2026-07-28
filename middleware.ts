@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveTenant, parseSubdomain, RESERVED_SUBDOMAINS } from './lib/middleware/resolveTenant'
+import { detectRegion } from './lib/middleware/region'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  const region = detectRegion(request.headers)
 
   if (
     pathname.startsWith('/api/auth') ||
@@ -12,11 +15,13 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon')
   ) {
-    return NextResponse.next()
+    const response = NextResponse.next()
+    response.headers.set('x-region', region.region)
+    response.headers.set('x-region-country', region.country)
+    response.headers.set('x-region-continent', region.continent)
+    return response
   }
 
-  // On school subdomains, redirect root '/' to '/dashboard'
-  // so users don't see the marketing landing page
   const host = request.headers.get('host') ?? ''
   const slug = parseSubdomain(host) ?? request.nextUrl.searchParams.get('slug')
   if (slug && !RESERVED_SUBDOMAINS.has(slug) && pathname === '/') {
@@ -25,7 +30,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  return resolveTenant(request)
+  const response = await resolveTenant(request)
+  response.headers.set('x-region', region.region)
+  response.headers.set('x-region-country', region.country)
+  response.headers.set('x-region-continent', region.continent)
+  return response
 }
 
 export const config = {
