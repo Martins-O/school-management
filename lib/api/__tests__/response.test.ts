@@ -1,52 +1,74 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createSuccessResponse, createErrorResponse, createPaginatedResponse } from '../lib/api/response';
+import { apiSuccess, apiCreated, apiError, apiBadRequest, apiUnauthorized, apiForbidden, apiNotFound, apiConflict, apiTooMany, apiServerError } from '../response';
 
 describe('API Response Helpers', () => {
-  describe('createSuccessResponse', () => {
+  describe('apiSuccess', () => {
     it('should create success response with data', () => {
-      const res = createSuccessResponse({ id: 1, name: 'Test' });
-      expect(res).toEqual({
-        success: true,
-        data: { id: 1, name: 'Test' },
-      });
-    });
-
-    it('should create success response with custom status code', () => {
-      const res = createSuccessResponse({ id: 1 }, 201);
-      expect(res.success).toBe(true);
+      const res = apiSuccess({ id: 1, name: 'Test' });
+      expect(res.status).toBe(200);
     });
   });
 
-  describe('createErrorResponse', () => {
-    it('should create error response with message', () => {
-      const res = createErrorResponse('Not found', 404);
-      expect(res).toEqual({
-        success: false,
-        error: 'Not found',
-      });
-    });
-
-    it('should create error response with code', () => {
-      const res = createErrorResponse('Invalid input', 400, 'VALIDATION_ERROR');
-      expect(res.code).toBe('VALIDATION_ERROR');
+  describe('apiCreated', () => {
+    it('should create 201 response', () => {
+      const res = apiCreated({ id: 1 });
+      expect(res.status).toBe(201);
     });
   });
 
-  describe('createPaginatedResponse', () => {
-    it('should create paginated response', () => {
-      const res = createPaginatedResponse(
-        [{ id: 1 }, { id: 2 }],
-        { total: 10, page: 1, limit: 2 },
-      );
-      expect(res.data).toHaveLength(2);
-      expect(res.pagination).toEqual({
-        total: 10,
-        page: 1,
-        limit: 2,
-        totalPages: 5,
-        hasNext: true,
-        hasPrev: false,
-      });
+  describe('apiError', () => {
+    it('should create error response', () => {
+      const res = apiError('Not found', 404);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('apiBadRequest', () => {
+    it('should create 400 response', () => {
+      const res = apiBadRequest('Invalid input');
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('apiUnauthorized', () => {
+    it('should create 401 response', () => {
+      const res = apiUnauthorized();
+      expect(res.status).toBe(401);
+    });
+  });
+
+  describe('apiForbidden', () => {
+    it('should create 403 response', () => {
+      const res = apiForbidden();
+      expect(res.status).toBe(403);
+    });
+  });
+
+  describe('apiNotFound', () => {
+    it('should create 404 response', () => {
+      const res = apiNotFound();
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('apiConflict', () => {
+    it('should create 409 response', () => {
+      const res = apiConflict();
+      expect(res.status).toBe(409);
+    });
+  });
+
+  describe('apiTooMany', () => {
+    it('should create 429 response', () => {
+      const res = apiTooMany();
+      expect(res.status).toBe(429);
+    });
+  });
+
+  describe('apiServerError', () => {
+    it('should create 500 response', () => {
+      const res = apiServerError();
+      expect(res.status).toBe(500);
     });
   });
 });

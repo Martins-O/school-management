@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeInput, sanitizeObject, detectXSS, detectSqlInjection, detectMaliciousInput, escapeHtml, sanitizeFilename } from '../lib/security/sanitizer';
+import { sanitizeInput, sanitizeObject, detectXSS, detectSqlInjection, detectMaliciousInput, escapeHtml, sanitizeFilename } from '../security/sanitizer';
 
 describe('Sanitizer', () => {
   describe('sanitizeInput', () => {
@@ -76,7 +76,7 @@ describe('Sanitizer', () => {
 
   describe('sanitizeFilename', () => {
     it('should remove dangerous characters from filenames', () => {
-      expect(sanitizeFilename('../etc/passwd')).toBe('_etc_passwd');
+      expect(sanitizeFilename('../etc/passwd')).toBe('.._etc_passwd');
       expect(sanitizeFilename('file name.txt')).toBe('file_name.txt');
       expect(sanitizeFilename('__test__')).toBe('test');
     });

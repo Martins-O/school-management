@@ -9,6 +9,6 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    exclude: ['**/*.int.test.ts', '**/node_modules/**'],
+    exclude: ['**/*.int.test.ts', '**/node_modules/**', 'tests/e2e/**'],
   },
 });

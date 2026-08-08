@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    exclude: ['**/*.int.test.ts', 'node_modules/**'],
     coverage: {
       provider: 'v8',
       thresholds: {
