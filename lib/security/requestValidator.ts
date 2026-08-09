@@ -1,6 +1,5 @@
 const MAX_BODY_SIZE = 1024 * 1024;
 const MAX_URL_LENGTH = 2048;
-const MAX_HEADER_SIZE = 8192;
 
 export function validateRequestSize(request: Request): { valid: boolean; error?: string } {
   const contentLength = request.headers.get('content-length');

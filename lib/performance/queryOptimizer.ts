@@ -10,7 +10,6 @@ interface QueryPlan {
 export async function analyzeQuery<T>(
   model: mongoose.Model<T>,
   filter: Record<string, unknown>,
-  options?: { explain?: boolean },
 ): Promise<QueryPlan> {
   const startTime = Date.now();
 
