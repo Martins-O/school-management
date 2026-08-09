@@ -14,7 +14,7 @@ import {
 } from '@/lib/api/response';
 import { rateLimit } from '@/lib/api/rateLimit';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
