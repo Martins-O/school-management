@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { withTimeout, withRetry } from '../../lib/performance/middleware';
+import { describe, it, expect } from 'vitest';
+import { withTimeout, withRetry } from '../performance/middleware';
 
 describe('Performance Middleware', () => {
   describe('withTimeout', () => {

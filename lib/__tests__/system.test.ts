@@ -12,7 +12,7 @@ describe('System Metrics', () => {
   });
 
   it('should calculate CPU deltas', () => {
-    const m1 = getSystemMetrics();
+    getSystemMetrics();
     const m2 = getSystemMetrics();
     expect(m2.cpu.user).toBeGreaterThanOrEqual(0);
     expect(m2.cpu.system).toBeGreaterThanOrEqual(0);

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { withTimeout, withRetry } from '../performance/middleware';
 import { MemoryCache } from '../cache/memory';
 import { recordRequest, getMetrics, resetMetrics } from '../performance/monitoring';
@@ -57,7 +57,7 @@ describe('Integration: API Middleware Pipeline', () => {
     const maxRequests = 5;
 
     const results = await Promise.all(
-      Array.from({ length: 10 }, async (_, i) => {
+      Array.from({ length: 10 }, async () => {
         const key = `ratelimit:user1`;
         const count = (rateLimitCache.get<number>(key) || 0) + 1;
         rateLimitCache.set(key, count);

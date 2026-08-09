@@ -76,7 +76,6 @@ describe('GET /api/admin/feature-flags', () => {
   it('returns 401 when not authenticated', async () => {
     vi.mocked(getServerSession).mockResolvedValueOnce(null);
 
-    const request = new NextRequest('http://localhost:3000/api/admin/feature-flags');
     const response = await GET();
     expect(response.status).toBe(401);
   });

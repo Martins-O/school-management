@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { TrackedCache, getCacheStats, resetCacheStats } from '../cache/tracked';
+import { TrackedCache, resetCacheStats } from '../cache/tracked';
 
 describe('Tracked Cache', () => {
   it('should track hits and misses', () => {
