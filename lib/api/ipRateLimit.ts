@@ -66,7 +66,7 @@ export function withIpRateLimit(
 ) {
   return (request: NextRequest): NextResponse | null => {
     const ip = getClientIp(request);
-    const { allowed, remaining, resetAt } = ipRateLimit(ip, maxRequests, windowMs);
+    const { allowed, resetAt } = ipRateLimit(ip, maxRequests, windowMs);
 
     if (!allowed) {
       const response = NextResponse.json(
