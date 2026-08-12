@@ -125,7 +125,7 @@ export async function GET(request: NextRequest) {
 
     const outstandingFees = isAdmin && feeAggregation.length > 0 ? feeAggregation[0].totalOwed : 0;
     const previousOutstandingFees = isAdmin && previousFeeAggregation.length > 0 ? previousFeeAggregation[0].totalOwed : 0;
-    const currency = (schoolData as unknown as Record<string, unknown>)?.currency as string ?? 'USD';
+    const currency = (schoolData as unknown as Record<string, unknown>)?.currency as string | undefined;
 
     const computeTrend = (current: number, previous: number): number => {
       if (previous === 0) return current > 0 ? 100 : 0;
@@ -163,6 +163,7 @@ export async function GET(request: NextRequest) {
     return apiSuccess({
       totalStudents: studentCount,
       totalStaff: staffCount,
+      assignedClassCount: isTeacher ? teacherClassIds.length : 0,
       totalSubjects: isTeacher ? teacherSubjectCount : 0,
       attendanceToday: attendanceToday,
       attendanceTotal: attendanceTotal,

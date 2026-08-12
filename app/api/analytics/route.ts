@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
     const school = await School.findById(schoolId)
       .select('academicYearConfig gradingConfig currency')
       .lean() as unknown as SchoolConfig | null;
-    const currency = school?.currency ?? 'USD';
+    const currency = school?.currency;
     const boundaries = school?.gradingConfig?.boundaries?.length
       ? school.gradingConfig.boundaries
       : defaultBoundaries;
