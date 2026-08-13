@@ -2,7 +2,7 @@
 
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, UserPlus, Users } from 'lucide-react';
+import { Search, UserPlus, Users, Download } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
@@ -192,13 +192,30 @@ export default function StudentListPage() {
           </p>
         </div>
         {isAdmin && (
-          <Button 
-            onClick={() => router.push('/students/new')}
-            className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group shrink-0"
-          >
-            <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
-            <span>Enrol New Student</span>
-          </Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                const params = new URLSearchParams();
+                if (search) params.set('search', search);
+                if (classFilter) params.set('classId', classFilter);
+                if (levelFilter) params.set('level', levelFilter);
+                if (statusFilter) params.set('status', statusFilter);
+                window.location.href = `/api/students/export?${params}`;
+              }}
+              className="shadow-sm hover:shadow-md transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2"
+            >
+              <Download className="h-4 w-4" />
+              <span>Export CSV</span>
+            </Button>
+            <Button 
+              onClick={() => router.push('/students/new')}
+              className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group"
+            >
+              <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+              <span>Enrol New Student</span>
+            </Button>
+          </div>
         )}
       </div>
 
