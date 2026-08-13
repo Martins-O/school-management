@@ -2,9 +2,11 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { Menu, User, Settings, LogOut } from 'lucide-react';
+import { Menu, User, Settings, LogOut, Sun, Moon } from 'lucide-react';
 import { NotificationBell } from '@/components/modules/notifications/NotificationBell';
 import { useEffect, useState, useRef } from 'react';
+import { useTheme } from 'next-themes';
+import { fetchSchoolInfo, SchoolInfo } from '@/lib/school';
 
 const routeTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -36,10 +38,6 @@ function getTitle(pathname: string): string {
   return 'Dashboard';
 }
 
-interface SchoolInfo {
-  name: string;
-}
-
 interface TopbarProps {
   onMenuClick: () => void;
 }
@@ -48,6 +46,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, status } = useSession();
+  const { theme, setTheme } = useTheme();
   const [school, setSchool] = useState<SchoolInfo | null>(null);
   const isLoading = status === 'loading';
   const isAdmin = session?.user?.role === 'ADMIN';
@@ -75,12 +74,9 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   };
 
   useEffect(() => {
-    fetch('/api/school')
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success) setSchool(json.data.school);
-      })
-      .catch(console.error);
+    fetchSchoolInfo().then((info) => {
+      if (info) setSchool(info);
+    });
   }, []);
 
   // Close profile menu on click outside
@@ -125,6 +121,14 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         )}
 
         <NotificationBell />
+
+        <button
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className="rounded-md p-2 text-text-secondary hover:bg-background hover:text-text-primary transition-colors"
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
+        </button>
 
         {/* Profile Avatar & Interactive Dropdown */}
         <div className="relative" ref={profileMenuRef}>
