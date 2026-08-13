@@ -2,6 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
+import { fetchSchoolInfo, getInitials } from '@/lib/school';
 import {
   LayoutDashboard,
   Users,
@@ -61,6 +63,13 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const isSuperAdmin = session?.user?.role === 'SUPER_ADMIN';
   const isTeacher = session?.user?.role === 'TEACHER';
   const isLoading = status === 'loading';
+  const [schoolName, setSchoolName] = useState('School');
+
+  useEffect(() => {
+    fetchSchoolInfo().then((info) => {
+      if (info?.name) setSchoolName(info.name);
+    });
+  }, []);
 
   const visibleItems = isSuperAdmin
     ? navItems.filter((item) => item.superAdminOnly || !item.adminOnly)
@@ -102,11 +111,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       >
         <div className="flex h-16 items-center gap-2.5 px-6 border-b border-border shrink-0">
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-white text-sm font-bold shrink-0">
-            EC
+            {getInitials(schoolName)}
           </div>
-          <span className="font-display text-xl">
-            <span className="text-primary">Edu</span>
-            <span className="text-text-secondary">Core</span>
+          <span className="font-display text-xl truncate text-text-primary">
+            {schoolName}
           </span>
         </div>
 
