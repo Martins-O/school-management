@@ -6,6 +6,7 @@ import Attendance from '@/lib/models/Attendance';
 import School from '@/lib/models/School';
 import Class from '@/lib/models/Class';
 import User from '@/lib/models/User';
+import TermRemark from '@/lib/models/TermRemark';
 import '@/lib/models/Subject';
 import { deriveLetterGrade } from '@/utils/grading';
 
@@ -16,6 +17,7 @@ export interface GradeEntry {
   maxScore: number;
   percentage: number;
   letterGrade?: string;
+  remarks?: string;
 }
 
 export interface AttendanceSummary {
@@ -42,6 +44,7 @@ export interface ReportCardData {
   academicYear: string;
   grades: GradeEntry[];
   attendance: AttendanceSummary | null;
+  termRemark?: string;
 }
 
 export async function aggregateReportCard(
@@ -98,6 +101,7 @@ export async function aggregateReportCard(
       maxScore: g.maxScore,
       percentage: Math.round(pct * 100) / 100,
       letterGrade: isLetterMode ? deriveLetterGrade(g.score, g.maxScore, boundaries) : '',
+      remarks: (g as unknown as { remarks?: string }).remarks ?? '',
     };
   });
 
@@ -144,6 +148,19 @@ export async function aggregateReportCard(
     }
   }
 
+  let termRemark = '';
+  const remarkDoc = await TermRemark.findOne({
+    schoolId,
+    studentId,
+    term,
+    academicYear,
+  })
+    .select('remarks')
+    .lean();
+  if (remarkDoc) {
+    termRemark = (remarkDoc as unknown as { remarks: string }).remarks ?? '';
+  }
+
   return {
     school: { name: school.name, address: school.address },
     student: {
@@ -162,5 +179,6 @@ export async function aggregateReportCard(
     academicYear,
     grades: gradeEntries,
     attendance: attendanceSummary,
+    termRemark,
   };
 }
