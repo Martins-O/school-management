@@ -31,6 +31,7 @@ interface GradeRecord {
   lastName: string;
   score: string;
   maxScore: string;
+  remarks: string;
 }
 
 interface GradingConfig {
@@ -61,7 +62,7 @@ interface StaffProfileResponse {
 }
 
 export default function GradesPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
   const userId = session?.user?.id;
 
@@ -134,19 +135,20 @@ export default function GradesPage() {
       const gradeJson = await gradeRes.json();
 
       const existing = new Set<string>();
-      const gradeMap = new Map<string, { score: number; maxScore: number }>();
+      const gradeMap = new Map<string, { score: number; maxScore: number; remarks: string }>();
 
       interface PopulatedGrade {
         studentId: { _id: string } | string;
         score: number;
         maxScore: number;
+        remarks?: string;
       }
 
       if (gradeJson.success) {
         for (const g of gradeJson.data.grades as PopulatedGrade[]) {
           const sid = typeof g.studentId === 'object' ? g.studentId._id : g.studentId;
           existing.add(sid);
-          gradeMap.set(sid, { score: g.score, maxScore: g.maxScore });
+          gradeMap.set(sid, { score: g.score, maxScore: g.maxScore, remarks: g.remarks ?? '' });
         }
       }
       setExistingSet(existing);
@@ -160,6 +162,7 @@ export default function GradesPage() {
             lastName: s.lastName,
             score: existing ? existing.score.toString() : '',
             maxScore: existing ? existing.maxScore.toString() : '100',
+            remarks: existing?.remarks ?? '',
           };
         })
       );
@@ -170,7 +173,7 @@ export default function GradesPage() {
     }
   }, [selectedClass, selectedSubject, term, academicYear]);
 
-  function updateGrade(studentId: string, field: 'score' | 'maxScore', value: string) {
+  function updateGrade(studentId: string, field: 'score' | 'maxScore' | 'remarks', value: string) {
     setGrades((prev) =>
       prev.map((g) => (g.studentId === studentId ? { ...g, [field]: value } : g))
     );
@@ -216,6 +219,7 @@ export default function GradesPage() {
         studentId: g.studentId,
         score: parseFloat(g.score),
         maxScore: parseFloat(g.maxScore) || 100,
+        remarks: g.remarks ?? '',
       }))
       .filter((r) => !isNaN(r.score));
 
@@ -254,6 +258,10 @@ export default function GradesPage() {
   }
 
   const showGrid = Boolean(selectedClass && selectedSubject && term && academicYear);
+
+  if (status === 'loading') {
+    return <LoadingSkeleton lines={8} />;
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
@@ -399,6 +407,7 @@ export default function GradesPage() {
                     {gradingConfig?.mode === 'LETTER' ? 'Derived Grade' : '% Score'}
                   </th>
                   <th className="px-6 py-3.5 text-center text-xs font-extrabold text-text-secondary uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3.5 text-left text-xs font-extrabold text-text-secondary tracking-wider">Remarks</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -467,6 +476,16 @@ export default function GradesPage() {
                         ) : (
                           <span className="text-xs text-text-muted italic">—</span>
                         )}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <input
+                          type="text"
+                          value={g.remarks}
+                          onChange={(e) => updateGrade(g.studentId, 'remarks', e.target.value)}
+                          placeholder="Optional remark"
+                          className="w-full rounded-xl border border-border px-3 py-1.5 text-xs text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          style={{ height: '36px' }}
+                        />
                       </td>
                     </tr>
                   );
