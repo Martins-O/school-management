@@ -17,6 +17,30 @@ import {
 import { getSchoolId } from '@/lib/api/tenant';
 import { rateLimit } from '@/lib/api/rateLimit';
 
+async function checkTeacherGradeAccess(
+  userId: string,
+  schoolId: string,
+  gradeId: string
+): Promise<{ allowed: boolean; error?: string }> {
+  await connectDB();
+
+  const existing = await Grade.findOne({ _id: gradeId, schoolId }).select('subjectId').lean();
+  if (!existing) return { allowed: false, error: 'Grade not found' };
+
+  const teacher = await mongoose
+    .model('User')
+    .findOne({
+      _id: userId,
+      schoolId,
+      assignedSubjectIds: existing.subjectId,
+    })
+    .select('_id')
+    .lean();
+
+  if (!teacher) return { allowed: false, error: 'You can only modify grades for your assigned subjects' };
+  return { allowed: true };
+}
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -41,23 +65,9 @@ export async function PATCH(
     const parsed = updateGradeSchema.safeParse(body);
     if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
 
-    await connectDB();
-
-    const existing = await Grade.findOne({ _id: id, schoolId }).select('subjectId').lean();
-    if (!existing) return apiNotFound('Grade not found');
-
     if (session.user.role === 'TEACHER') {
-      const teacher = await mongoose
-        .model('User')
-        .findOne({
-          _id: session.user.id,
-          schoolId,
-          assignedSubjectIds: existing.subjectId,
-        })
-        .select('_id')
-        .lean();
-
-      if (!teacher) return apiForbidden('You can only edit grades for your assigned subjects');
+      const access = await checkTeacherGradeAccess(session.user.id, schoolId, id);
+      if (!access.allowed) return apiForbidden(access.error);
     }
 
     const grade = await Grade.findOneAndUpdate(
@@ -66,6 +76,7 @@ export async function PATCH(
         $set: {
           score: parsed.data.score,
           ...(parsed.data.maxScore !== undefined && { maxScore: parsed.data.maxScore }),
+          ...(parsed.data.remarks !== undefined && { remarks: parsed.data.remarks }),
         },
       },
       { new: true, runValidators: true }
@@ -76,6 +87,37 @@ export async function PATCH(
     return apiSuccess({ grade });
   } catch (error) {
     logger.error('academic/grades', 'PATCH /api/academic/grades/[id] failed', error);
+    return apiServerError();
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const rateLimited = rateLimit(request);
+    if (rateLimited) return rateLimited;
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+
+    const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
+    const { id } = await params;
+
+    if (session.user.role === 'TEACHER') {
+      const access = await checkTeacherGradeAccess(session.user.id, schoolId, id);
+      if (!access.allowed) return apiForbidden(access.error);
+    }
+
+    await connectDB();
+
+    const grade = await Grade.findOneAndDelete({ _id: id, schoolId }).lean();
+    if (!grade) return apiNotFound('Grade not found');
+
+    return apiSuccess({ grade });
+  } catch (error) {
+    logger.error('academic/grades', 'DELETE /api/academic/grades/[id] failed', error);
     return apiServerError();
   }
 }
