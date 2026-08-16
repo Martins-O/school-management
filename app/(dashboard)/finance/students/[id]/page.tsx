@@ -263,7 +263,7 @@ export default function StudentLedgerPage() {
             fetch(`/api/finance/fees?studentId=${studentId}&limit=100`)
               .then((r) => r.json())
               .then((j) => { if (j.success) setFees(j.data.fees); })
-              .catch(console.error);
+              .catch(() => setError('Failed to refresh invoices'));
           }}
         />
       )}

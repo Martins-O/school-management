@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface Fee {
   _id: string;
@@ -37,6 +38,7 @@ export default function InvoicesPage() {
   const router = useRouter();
   const isAdmin = session?.user?.role === 'ADMIN';
   const isLoadingSession = status === 'loading';
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [fees, setFees] = useState<Fee[]>([]);
@@ -45,10 +47,17 @@ export default function InvoicesPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [term, setTerm] = useState('Term 1');
-  const [academicYear, setAcademicYear] = useState('2025/2026');
+  const [term, setTerm] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
   const [selectedClass, setSelectedClass] = useState('');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    if (configYear && !academicYear) {
+      setAcademicYear(configYear);
+      if (!term && terms.length > 0) setTerm(terms[0].name);
+    }
+  }, [configYear, terms, academicYear, term]);
 
   const [generating, setGenerating] = useState(false);
   const [generateResult, setGenerateResult] = useState<{
@@ -68,7 +77,7 @@ export default function InvoicesPage() {
     fetch('/api/classes?limit=100')
       .then((r) => r.json())
       .then((j) => { if (j.success) setClasses(j.data.classes); })
-      .catch(console.error);
+      .catch(() => {});
   }, []);
 
   async function fetchFees() {
