@@ -147,7 +147,7 @@ export default function StudentProfilePage() {
         .then((json) => {
           if (json.success) setAttendanceRecords(json.data.attendance ?? json.data.records ?? []);
         })
-        .catch(console.error)
+        .catch(() => setError('Failed to load attendance'))
         .finally(() => setAttendanceLoading(false));
     }
 
@@ -158,7 +158,7 @@ export default function StudentProfilePage() {
         .then((json) => {
           if (json.success) setGrades(json.data.grades ?? []);
         })
-        .catch(console.error)
+        .catch(() => setError('Failed to load grades'))
         .finally(() => setGradesLoading(false));
     }
 
@@ -169,7 +169,7 @@ export default function StudentProfilePage() {
         .then((json) => {
           if (json.success) setFees(json.data.fees ?? []);
         })
-        .catch(console.error)
+        .catch(() => setError('Failed to load fee records'))
         .finally(() => setFeesLoading(false));
     }
   }, [activeTab, student, id, isAdmin]);
