@@ -12,18 +12,30 @@ import { FeeCollectionTrendChart } from '@/components/modules/analytics/FeeColle
 import { EnrollmentTrendChart } from '@/components/modules/analytics/EnrollmentTrendChart';
 import { ClassPerformanceChart } from '@/components/modules/analytics/ClassPerformanceChart';
 import { TopPerformersTable } from '@/components/modules/analytics/TopPerformersTable';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 import type { AnalyticsData } from '@/types/analytics';
 
 export default function AnalyticsPage() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [filters, setFilters] = useState({
-    academicYear: '2025/2026',
-    term: 'Term 3',
+    academicYear: '',
+    term: '',
     classId: '',
     subjectId: '',
   });
+
+  useEffect(() => {
+    if (configYear && !filters.academicYear) {
+      setFilters((prev) => ({
+        ...prev,
+        academicYear: configYear,
+        term: prev.term || (terms.length > 0 ? terms[terms.length - 1].name : ''),
+      }));
+    }
+  }, [configYear, terms, filters.academicYear, filters.term]);
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -84,7 +96,13 @@ export default function AnalyticsPage() {
         </div>
       )}
 
-      <AnalyticsFilterBar values={filters} onChange={setFilters} onRefresh={fetchAnalytics} />
+      <AnalyticsFilterBar
+        values={filters}
+        onChange={setFilters}
+        onRefresh={fetchAnalytics}
+        academicYears={configYear ? [configYear] : []}
+        terms={terms}
+      />
 
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
