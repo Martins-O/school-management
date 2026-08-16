@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Class from '@/lib/models/Class';
+import Student from '@/lib/models/Student';
 import { updateClassSchema } from '@/lib/validation/class';
 import {
   apiSuccess,
@@ -85,6 +86,38 @@ export async function PATCH(
     return apiSuccess({ class: cls });
   } catch (error) {
     logger.error('classes', 'PATCH /api/classes/[id] failed', error);
+    return apiServerError();
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const rateLimited = rateLimit(request);
+    if (rateLimited) return rateLimited;
+    const { id } = await params;
+    const session = await getServerSession(authOptions);
+    if (!session) return apiUnauthorized('Authentication required');
+    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can delete classes');
+
+    const schoolId = getSchoolId(request, session.user.schoolId);
+    if (!schoolId) return apiForbidden('Tenant mismatch');
+
+    await connectDB();
+
+    const enrolledCount = await Student.countDocuments({ schoolId, classId: id, status: 'ACTIVE' });
+    if (enrolledCount > 0) {
+      return apiBadRequest(`Cannot delete: ${enrolledCount} active student(s) still enrolled in this class`);
+    }
+
+    const cls = await Class.findOneAndDelete({ _id: id, schoolId }).lean();
+    if (!cls) return apiNotFound('Class not found');
+
+    return apiSuccess({ class: cls });
+  } catch (error) {
+    logger.error('classes', 'DELETE /api/classes/[id] failed', error);
     return apiServerError();
   }
 }
