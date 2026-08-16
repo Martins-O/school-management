@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Attendance from '@/lib/models/Attendance';
+import User from '@/lib/models/User';
 import { updateAttendanceSchema } from '@/lib/validation/attendance';
 import {
   apiSuccess,
@@ -26,7 +27,6 @@ export async function PATCH(
     const { id } = await params;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
-    if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can correct attendance records');
 
     const schoolId = getSchoolId(request, session.user.schoolId);
     if (!schoolId) return apiForbidden('Tenant mismatch');
@@ -44,10 +44,24 @@ export async function PATCH(
       return apiBadRequest(firstError.message);
     }
 
-    const { status, note } = parsed.data;
-
     await connectDB();
 
+    const existing = await Attendance.findOne({ _id: id, schoolId }).select('classId').lean();
+    if (!existing) return apiNotFound('Attendance record not found');
+
+    if (session.user.role === 'TEACHER') {
+      const teacher = await User.findOne({
+        _id: session.user.id,
+        schoolId,
+        assignedClassIds: existing.classId,
+      })
+        .select('_id')
+        .lean();
+
+      if (!teacher) return apiForbidden('You can only correct attendance for your assigned classes');
+    }
+
+    const { status, note } = parsed.data;
     const update: Record<string, unknown> = { status };
     if (note !== undefined) {
       update.note = note;
