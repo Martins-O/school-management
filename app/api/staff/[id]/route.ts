@@ -86,6 +86,7 @@ export async function PATCH(
       'role',
       'assignedClassIds',
       'assignedSubjectIds',
+      'isActive',
     ];
 
     for (const key of allowedFields) {

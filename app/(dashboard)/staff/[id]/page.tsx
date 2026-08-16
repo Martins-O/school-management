@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, AlertTriangle, KeyRound, Mail, Calendar, UserCheck, ShieldAlert, GraduationCap, Edit3, Trash2 } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, KeyRound, Mail, Calendar, UserCheck, ShieldAlert, GraduationCap, Edit3, Trash2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -45,6 +45,9 @@ export default function StaffDetailPage() {
 
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
+
+  const [showReactivateConfirm, setShowReactivateConfirm] = useState(false);
+  const [reactivating, setReactivating] = useState(false);
 
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [resettingPassword, setResettingPassword] = useState(false);
@@ -108,6 +111,32 @@ export default function StaffDetailPage() {
       setError('Failed to deactivate');
     } finally {
       setDeactivating(false);
+    }
+  }
+
+  async function handleReactivate() {
+    setReactivating(true);
+    setError('');
+
+    try {
+      const res = await fetch(`/api/staff/${params.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: true }),
+      });
+      const json = await res.json();
+
+      if (!json.success) {
+        setError(json.error || 'Failed to reactivate');
+        return;
+      }
+
+      setStaff(json.data.staff);
+      setShowReactivateConfirm(false);
+    } catch {
+      setError('Failed to reactivate');
+    } finally {
+      setReactivating(false);
     }
   }
 
@@ -228,6 +257,16 @@ export default function StaffDetailPage() {
                 >
                   <Trash2 className="mr-1.5 h-4 w-4" />
                   Deactivate
+                </Button>
+              )}
+              {!staff.isActive && (
+                <Button
+                  variant="primary"
+                  onClick={() => setShowReactivateConfirm(true)}
+                  className="rounded-xl px-5 font-bold shadow-xs hover:shadow-md"
+                >
+                  <RotateCcw className="mr-1.5 h-4 w-4" />
+                  Reactivate
                 </Button>
               )}
             </div>
@@ -448,6 +487,42 @@ export default function StaffDetailPage() {
                 className="rounded-xl font-bold"
               >
                 {deactivating ? 'Deactivating...' : 'Deactivate Member'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reactivate confirmation modal */}
+      {showReactivateConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="rounded-3xl bg-surface p-6 shadow-xl border border-border/60 max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3.5 mb-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-success/10 text-success">
+                <RotateCcw className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-bold text-text-primary tracking-tight">
+                Reactivate Member?
+              </h3>
+            </div>
+            <p className="text-xs text-text-secondary leading-relaxed mb-6">
+              Reactivating <strong className="text-text-primary">{staff.firstName} {staff.lastName}</strong> will restore their system access immediately.
+            </p>
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="secondary"
+                onClick={() => setShowReactivateConfirm(false)}
+                className="rounded-xl font-bold border-border/80"
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleReactivate}
+                loading={reactivating}
+                className="rounded-xl font-bold"
+              >
+                {reactivating ? 'Reactivating...' : 'Reactivate Member'}
               </Button>
             </div>
           </div>
