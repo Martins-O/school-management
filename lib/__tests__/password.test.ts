@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { hashPassword, verifyPassword, validatePasswordStrength, generateRandomPassword } from '../lib/security/password';
+import { hashPassword, verifyPassword, validatePasswordStrength, generateRandomPassword } from '../security/password';
 
 describe('Password Utility', () => {
   describe('hashPassword', () => {

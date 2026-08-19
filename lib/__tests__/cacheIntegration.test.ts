@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { MemoryCache } from '../lib/cache/memory';
-import { globalCache, cacheKey } from '../lib/cache/memory';
+import { MemoryCache } from '../cache/memory';
+import { globalCache, cacheKey } from '../cache/memory';
 
 describe('Integration: Cache Operations', () => {
   it('should store, retrieve, and expire in sequence', async () => {

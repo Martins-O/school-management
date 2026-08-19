@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { recordRequest, getMetrics, resetMetrics, getSlowRequests, getErrorRate } from '../lib/performance/monitoring';
-import { MemoryCache } from '../lib/cache/memory';
+import { recordRequest, getMetrics, resetMetrics, getSlowRequests, getErrorRate } from '../performance/monitoring';
+import { MemoryCache } from '../cache/memory';
 
 describe('Integration: Monitoring + Caching', () => {
   beforeEach(() => {

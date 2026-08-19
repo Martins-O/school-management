@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createAccessToken, verifyAccessToken } from '../lib/security/tokens';
+import { createAccessToken, verifyAccessToken } from '../security/tokens';
 
 describe('Integration: Token Lifecycle', () => {
   it('should create and verify token with full payload', () => {

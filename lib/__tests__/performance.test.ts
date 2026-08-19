@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { recordRequest, getMetrics, getSlowRequests, getErrorRate, resetMetrics } from '../lib/performance/monitoring';
+import { recordRequest, getMetrics, getSlowRequests, getErrorRate, resetMetrics } from '../performance/monitoring';
 
 describe('Performance Monitoring', () => {
   beforeEach(() => {

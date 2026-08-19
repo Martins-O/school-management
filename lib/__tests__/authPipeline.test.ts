@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { encrypt, decrypt } from '../lib/security/encryption';
-import { createAccessToken, verifyAccessToken } from '../lib/security/tokens';
-import { hashPassword, verifyPassword } from '../lib/security/password';
+import { encrypt, decrypt } from '../security/encryption';
+import { createAccessToken, verifyAccessToken } from '../security/tokens';
+import { hashPassword, verifyPassword } from '../security/password';
 
 describe('Integration: Encryption + Auth Pipeline', () => {
   it('should encrypt sensitive data and create tokens', () => {

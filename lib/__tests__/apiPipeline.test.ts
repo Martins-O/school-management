@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { withTimeout, withRetry } from '../lib/performance/middleware';
-import { MemoryCache } from '../lib/cache/memory';
-import { recordRequest, getMetrics, resetMetrics } from '../lib/performance/monitoring';
+import { withTimeout, withRetry } from '../performance/middleware';
+import { MemoryCache } from '../cache/memory';
+import { recordRequest, getMetrics, resetMetrics } from '../performance/monitoring';
 
 describe('Integration: API Middleware Pipeline', () => {
   let cache: MemoryCache;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MemoryCache, cacheKey, globalCache } from '../lib/cache/memory';
+import { MemoryCache, cacheKey, globalCache } from '../cache/memory';
 
 describe('MemoryCache', () => {
   it('should store and retrieve values', () => {

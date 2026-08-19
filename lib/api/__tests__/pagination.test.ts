@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildPaginationMeta } from '../../lib/performance/queryOptimizer';
+import { buildPaginationMeta } from '../../performance/queryOptimizer';
 
 describe('Query Optimizer', () => {
   describe('buildPaginationMeta', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { encrypt, decrypt, hashData, generateSecureToken, generateApiKey } from '../lib/security/encryption';
+import { encrypt, decrypt, hashData, generateSecureToken, generateApiKey } from '../security/encryption';
 
 describe('Encryption Utility', () => {
   const testSecret = 'test-secret-key-12345';
