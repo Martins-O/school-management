@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateCsrfToken, hashCsrfToken, validateCsrfToken } from '../lib/security/csrf';
+import { generateCsrfToken, hashCsrfToken, validateCsrfToken } from '../security/csrf';
 
 describe('CSRF Protection', () => {
   it('should generate a CSRF token', () => {

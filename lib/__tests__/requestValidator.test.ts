@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateRequestSize, validateContentType, validateMethod } from '../lib/security/requestValidator';
+import { validateRequestSize, validateContentType, validateMethod } from '../security/requestValidator';
 
 describe('Request Validator', () => {
   describe('validateRequestSize', () => {

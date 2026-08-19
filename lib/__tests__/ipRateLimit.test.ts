@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ipRateLimit, getClientIp } from '../lib/api/ipRateLimit';
+import { ipRateLimit, getClientIp } from '../api/ipRateLimit';
 
 describe('IP Rate Limiting', () => {
   it('should allow requests within limit', () => {

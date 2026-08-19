@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getSystemMetrics, formatBytes, formatDuration, getUptimeFormatted } from '../lib/performance/system';
+import { getSystemMetrics, formatBytes, formatDuration, getUptimeFormatted } from '../performance/system';
 
 describe('System Metrics', () => {
   it('should return system metrics', () => {

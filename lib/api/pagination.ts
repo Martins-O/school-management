@@ -11,10 +11,10 @@ export type PaginationInput = z.infer<typeof paginationSchema>;
 
 export function parsePagination(searchParams: URLSearchParams): PaginationInput {
   return paginationSchema.parse({
-    page: searchParams.get('page'),
-    limit: searchParams.get('limit'),
-    sortBy: searchParams.get('sortBy'),
-    sortOrder: searchParams.get('sortOrder'),
+    page: searchParams.get('page') ?? undefined,
+    limit: searchParams.get('limit') ?? undefined,
+    sortBy: searchParams.get('sortBy') ?? undefined,
+    sortOrder: searchParams.get('sortOrder') ?? undefined,
   });
 }
 

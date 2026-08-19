@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRequestContext, getRequestDuration, logRequest, getRecentLogs } from '../lib/api/requestContext';
+import { createRequestContext, getRequestDuration, logRequest, getRecentLogs } from '../api/requestContext';
 
 describe('Request Context', () => {
   it('should create a request context with unique ID', () => {

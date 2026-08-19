@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AppError, BadRequestError, UnauthorizedError, ForbiddenError, NotFoundError, ConflictError, TenantError, handleApiError } from '../lib/api/errors';
+import { AppError, BadRequestError, UnauthorizedError, ForbiddenError, NotFoundError, ConflictError, TenantError, handleApiError } from '../api/errors';
 
 describe('API Errors', () => {
   it('should create AppError with correct properties', () => {

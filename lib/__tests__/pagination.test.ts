@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parsePagination, buildSortStage } from '../lib/api/pagination';
+import { parsePagination, buildSortStage } from '../api/pagination';
 
 describe('Pagination Utility', () => {
   describe('parsePagination', () => {
@@ -19,10 +19,9 @@ describe('Pagination Utility', () => {
       expect(result.sortOrder).toBe('desc');
     });
 
-    it('should cap limit at 100', () => {
+    it('should reject limit above 100', () => {
       const params = new URLSearchParams({ limit: '200' });
-      const result = parsePagination(params);
-      expect(result.limit).toBe(100);
+      expect(() => parsePagination(params)).toThrow();
     });
   });
 

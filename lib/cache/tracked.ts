@@ -93,4 +93,12 @@ export class TrackedCache<T = unknown> {
       totalEntries: this.size(),
     };
   }
+
+  getOrSet(key: string, factory: () => T, ttlMs?: number): T {
+    const cached = this.get(key);
+    if (cached !== null) return cached;
+    const value = factory();
+    this.set(key, value, ttlMs);
+    return value;
+  }
 }

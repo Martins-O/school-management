@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evaluateCondition } from '../lib/performance/alerts';
+import { evaluateCondition } from '../performance/alerts';
 
 describe('Alert Conditions', () => {
   it('should evaluate gt correctly', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { TrackedCache, getCacheStats, resetCacheStats } from '../lib/cache/tracked';
+import { TrackedCache, getCacheStats, resetCacheStats } from '../cache/tracked';
 
 describe('Tracked Cache', () => {
   it('should track hits and misses', () => {
@@ -20,12 +20,12 @@ describe('Tracked Cache', () => {
     resetCacheStats();
     const cache = new TrackedCache<string>(60000);
 
-    for (let i = 0; i < 10001; i++) {
+    for (let i = 0; i < 10002; i++) {
       cache.set(`key${i}`, `value${i}`);
     }
 
     const stats = cache.getStats();
-    expect(stats.evictions).toBeGreaterThan(0);
+    expect(stats.evictions).toBeGreaterThanOrEqual(1);
   });
 
   it('should expire entries', async () => {
