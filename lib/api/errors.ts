@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export interface ApiError {
   message: string;
   code: string;
@@ -61,12 +63,10 @@ export function handleApiError(error: unknown): { message: string; code: string;
   }
 
   if (error instanceof z.ZodError) {
-    const messages = error.errors.map((e) => `${e.path.join('.')}: ${e.message}`);
+    const messages = error.issues.map((e) => `${e.path.join('.')}: ${e.message}`);
     return { message: messages.join('; '), code: 'VALIDATION_ERROR', statusCode: 400 };
   }
 
   console.error('Unhandled API error:', error);
   return { message: 'Internal server error', code: 'INTERNAL_ERROR', statusCode: 500 };
 }
-
-import { z } from 'zod';

@@ -15,7 +15,7 @@ function cleanup(): void {
   if (now - lastCleanup < CLEANUP_INTERVAL) return;
   lastCleanup = now;
 
-  for (const [ip, entry] of ipStore) {
+  for (const [ip, entry] of Array.from(ipStore.entries())) {
     if (now > entry.resetAt) ipStore.delete(ip);
   }
 }

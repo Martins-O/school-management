@@ -29,7 +29,7 @@ export function validateAndSanitize<T>(schema: z.ZodSchema<T>, data: unknown): {
     return { success: true, data: result.data };
   }
 
-  const errors = result.error.errors.map((e) => {
+  const errors = result.error.issues.map((e) => {
     const path = e.path.join('.');
     return path ? `${path}: ${e.message}` : e.message;
   });

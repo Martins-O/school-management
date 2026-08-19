@@ -47,7 +47,7 @@ export class MemoryCache {
 
   private cleanup(): void {
     const now = Date.now();
-    for (const [key, entry] of this.store) {
+    for (const [key, entry] of Array.from(this.store.entries())) {
       if (now > entry.expiresAt) this.store.delete(key);
     }
   }

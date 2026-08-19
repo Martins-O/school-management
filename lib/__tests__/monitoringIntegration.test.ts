@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { recordRequest, getMetrics, resetMetrics, getSlowRequests, getErrorRate } from '../performance/monitoring';
 import { MemoryCache } from '../cache/memory';
 

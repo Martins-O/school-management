@@ -50,8 +50,12 @@ export function getSystemMetrics(): SystemMetrics {
       external: mem.external,
     },
     eventLoopLag: 0,
-    activeHandles: (process as Record<string, unknown>)._getActiveHandles ? (process as unknown as { _getActiveHandles: () => number })._getActiveHandles() : 0,
-    activeRequests: (process as Record<string, unknown>)._getActiveRequests ? (process as unknown as { _getActiveRequests: () => number })._getActiveRequests() : 0,
+    activeHandles: typeof (process as unknown as Record<string, unknown>)._getActiveHandles === 'function'
+      ? (process as unknown as { _getActiveHandles: () => number })._getActiveHandles()
+      : 0,
+    activeRequests: typeof (process as unknown as Record<string, unknown>)._getActiveRequests === 'function'
+      ? (process as unknown as { _getActiveRequests: () => number })._getActiveRequests()
+      : 0,
     timestamp: Date.now(),
   };
 }
