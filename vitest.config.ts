@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    exclude: ['**/*.int.test.ts', 'node_modules/**'],
+    exclude: ['**/*.int.test.ts', 'tests/e2e/**', 'node_modules/**', '.opencode/**'],
     coverage: {
       provider: 'v8',
       thresholds: {
