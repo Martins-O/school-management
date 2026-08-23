@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,7 +38,7 @@ jobs:
       - run: npm ci
       - name: Deploy to Vercel (production)
         if: env.VERCEL_TOKEN != ''
-        run: npx vercel --prod --token=$VERCEL_TOKEN
+        run: npx vercel --yes --prod --token=$VERCEL_TOKEN
       - name: Skip deploy (no token)
         if: env.VERCEL_TOKEN == ''
         run: echo "Skipping deploy — VERCEL_TOKEN secret not set"
@@ -47,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,7 +61,11 @@ jobs:
       - name: Deploy to Vercel (preview)
         if: env.VERCEL_TOKEN != ''
         run: |
-          URL=$(npx vercel --token=$VERCEL_TOKEN 2>&1 | grep -oP 'https://[^\s]+')
+          npx vercel --yes --token=$VERCEL_TOKEN 2>&1 | tee deploy-output.txt
+          URL=$(grep -oP 'https://[^\s]+\.vercel\.app[^\s]*' deploy-output.txt | head -1 || true)
+          if [ -z "$URL" ]; then
+            URL=$(grep -oP 'Preview: \Khttps://[^\s]+' deploy-output.txt | head -1 || true)
+          fi
           echo "preview_url=$URL" >> $GITHUB_ENV
           echo "Preview deployed: $URL"
       - name: Skip deploy (no token)
