@@ -12,17 +12,40 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
-      - name: Write Vercel project.json
+      - name: Create Sentry env vars via Vercel API
         run: |
-          mkdir -p .vercel
-          echo '{"orgId":"$VERCEL_ORG_ID","projectId":"$VERCEL_PROJECT_ID"}' > .vercel/project.json
-      - name: Set Sentry env vars on Vercel
-        run: |
+          TOKEN="$VERCEL_TOKEN"
+          ORG="$VERCEL_ORG_ID"
+          PROJECT="$VERCEL_PROJECT_ID"
+
+          create_var() {
+            local name="$1"
+            local value="$2"
+            local env="$3"
+            curl -s -X POST "https://api.vercel.com/v10/projects/$PROJECT/env?teamId=$ORG" \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "{\"key\":\"$name\",\"value\":\"$value\",\"target\":[\"$env\"]}" \
+              | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('key','') or d.get('error',{}).get('message','FAIL'))" 2>/dev/null || echo "FAIL"
+          }
+
           for ENV in production preview development; do
-            echo 'https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136' | npx vercel env add SENTRY_DSN "$ENV" --token="$VERCEL_TOKEN" || true
-            echo 'educore-ry' | npx vercel env add SENTRY_ORG "$ENV" --token="$VERCEL_TOKEN" || true
-            echo 'javascript-nextjs' | npx vercel env add SENTRY_PROJECT "$ENV" --token="$VERCEL_TOKEN" || true
-            echo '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' | npx vercel env add SENTRY_AUTH_TOKEN "$ENV" --token="$VERCEL_TOKEN" || true
+            echo "Adding SENTRY_DSN ($ENV)..."
+            create_var "SENTRY_DSN" "https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136" "$ENV"
+            echo "Adding SENTRY_ORG ($ENV)..."
+            create_var "SENTRY_ORG" "educore-ry" "$ENV"
+            echo "Adding SENTRY_PROJECT ($ENV)..."
+            create_var "SENTRY_PROJECT" "javascript-nextjs" "$ENV"
+            echo "Adding SENTRY_AUTH_TOKEN ($ENV)..."
+            create_var "SENTRY_AUTH_TOKEN" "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" "$ENV"
           done
       - name: Verify env vars
-        run: npx vercel env ls --token="$VERCEL_TOKEN" 2>&1 | grep -i sentry || echo "No Sentry vars found"
+        run: |
+          curl -s "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID/env?teamId=$VERCEL_ORG_ID" \
+            -H "Authorization: Bearer $VERCEL_TOKEN" | python3 -c "
+          import sys, json
+          data = json.load(sys.stdin)
+          envs = data.get('envs', [])
+          sentry = [e['key'] for e in envs if 'SENTRY' in e.get('key','')]
+          print('Found Sentry vars:', sentry if sentry else 'NONE')
+          "
