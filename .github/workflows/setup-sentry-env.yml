@@ -1,0 +1,28 @@
+name: Setup Sentry Env Vars
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add SENTRY_DSN to Vercel
+        run: |
+          echo 'https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136' | npx vercel env add SENTRY_DSN production preview development --token="$VERCEL_TOKEN" || true
+      - name: Add SENTRY_ORG to Vercel
+        run: |
+          echo 'educore-ry' | npx vercel env add SENTRY_ORG production preview development --token="$VERCEL_TOKEN" || true
+      - name: Add SENTRY_PROJECT to Vercel
+        run: |
+          echo 'javascript-nextjs' | npx vercel env add SENTRY_PROJECT production preview development --token="$VERCEL_TOKEN" || true
+      - name: Add SENTRY_AUTH_TOKEN to Vercel
+        run: |
+          echo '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' | npx vercel env add SENTRY_AUTH_TOKEN production preview development --token="$VERCEL_TOKEN" || true
+      - name: Verify env vars
+        run: npx vercel env ls --token="$VERCEL_TOKEN" 2>&1 | grep -i sentry || echo "No Sentry vars found"
