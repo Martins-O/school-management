@@ -12,17 +12,14 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
-      - name: Add SENTRY_DSN to Vercel
+      - name: Set Sentry env vars on Vercel
         run: |
-          echo 'https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136' | npx vercel env add SENTRY_DSN production preview development --token="$VERCEL_TOKEN" || true
-      - name: Add SENTRY_ORG to Vercel
-        run: |
-          echo 'educore-ry' | npx vercel env add SENTRY_ORG production preview development --token="$VERCEL_TOKEN" || true
-      - name: Add SENTRY_PROJECT to Vercel
-        run: |
-          echo 'javascript-nextjs' | npx vercel env add SENTRY_PROJECT production preview development --token="$VERCEL_TOKEN" || true
-      - name: Add SENTRY_AUTH_TOKEN to Vercel
-        run: |
-          echo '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' | npx vercel env add SENTRY_AUTH_TOKEN production preview development --token="$VERCEL_TOKEN" || true
+          TOKEN="$VERCEL_TOKEN"
+          for ENV in production preview development; do
+            echo 'https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136' | npx vercel env add SENTRY_DSN "$ENV" --token="$TOKEN" || true
+            echo 'educore-ry' | npx vercel env add SENTRY_ORG "$ENV" --token="$TOKEN" || true
+            echo 'javascript-nextjs' | npx vercel env add SENTRY_PROJECT "$ENV" --token="$TOKEN" || true
+            echo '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' | npx vercel env add SENTRY_AUTH_TOKEN "$ENV" --token="$TOKEN" || true
+          done
       - name: Verify env vars
         run: npx vercel env ls --token="$VERCEL_TOKEN" 2>&1 | grep -i sentry || echo "No Sentry vars found"
