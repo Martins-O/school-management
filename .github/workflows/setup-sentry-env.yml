@@ -12,14 +12,17 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Write Vercel project.json
+        run: |
+          mkdir -p .vercel
+          echo '{"orgId":"$VERCEL_ORG_ID","projectId":"$VERCEL_PROJECT_ID"}' > .vercel/project.json
       - name: Set Sentry env vars on Vercel
         run: |
-          TOKEN="$VERCEL_TOKEN"
           for ENV in production preview development; do
-            echo 'https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136' | npx vercel env add SENTRY_DSN "$ENV" --token="$TOKEN" || true
-            echo 'educore-ry' | npx vercel env add SENTRY_ORG "$ENV" --token="$TOKEN" || true
-            echo 'javascript-nextjs' | npx vercel env add SENTRY_PROJECT "$ENV" --token="$TOKEN" || true
-            echo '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' | npx vercel env add SENTRY_AUTH_TOKEN "$ENV" --token="$TOKEN" || true
+            echo 'https://06d8dbc38e064b9db7bb8939fc4907aa@o4511926354051072.ingest.us.sentry.io/4511926376923136' | npx vercel env add SENTRY_DSN "$ENV" --token="$VERCEL_TOKEN" || true
+            echo 'educore-ry' | npx vercel env add SENTRY_ORG "$ENV" --token="$VERCEL_TOKEN" || true
+            echo 'javascript-nextjs' | npx vercel env add SENTRY_PROJECT "$ENV" --token="$VERCEL_TOKEN" || true
+            echo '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' | npx vercel env add SENTRY_AUTH_TOKEN "$ENV" --token="$VERCEL_TOKEN" || true
           done
       - name: Verify env vars
         run: npx vercel env ls --token="$VERCEL_TOKEN" 2>&1 | grep -i sentry || echo "No Sentry vars found"
