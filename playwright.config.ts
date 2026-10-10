@@ -19,12 +19,16 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-  webServer: process.env.CI
-    ? undefined
-    : {
-        command: 'npm run dev',
-        url: baseURL,
-        reuseExistingServer: true,
-        timeout: 120_000,
-      },
+  // Always manage the server. This was `undefined` when CI was set, so the CI
+  // job had nothing listening and every spec failed with ECONNREFUSED :3000.
+  // `reuseExistingServer` is disabled in CI so a run cannot silently attach to
+  // a stale local process.
+  webServer: {
+    command: 'npm run dev',
+    url: baseURL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+    stdout: 'ignore',
+    stderr: 'pipe',
+  },
 });
