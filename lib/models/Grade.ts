@@ -28,9 +28,12 @@ const GradeSchema = new Schema(
     },
     term: { type: String, required: true },
     academicYear: { type: String, required: true },
-    score: { type: Number, required: true },
-    maxScore: { type: Number, required: true },
-    remarks: { type: String, default: '' },
+    // Bounded so a negative or absurd score cannot enter a legally-required
+    // record. `score <= maxScore` is enforced in Zod (lib/validation/grade.ts),
+    // which is the layer that can see both fields.
+    score: { type: Number, required: true, min: 0, max: 100000 },
+    maxScore: { type: Number, required: true, min: 1, max: 100000 },
+    remarks: { type: String, default: '', maxlength: 2000 },
     gradedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

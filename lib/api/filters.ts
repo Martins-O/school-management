@@ -118,6 +118,7 @@ export function gradeFilter(schoolId: string, params: {
   term?: string;
   academicYear?: string;
   teacherAssignedSubjectIds?: mongoose.Types.ObjectId[];
+  teacherAssignedClassIds?: mongoose.Types.ObjectId[];
 }) {
   const filter: Record<string, unknown> = { schoolId };
 
@@ -142,6 +143,22 @@ export function gradeFilter(schoolId: string, params: {
   if (params.classId) filter.classId = new mongoose.Types.ObjectId(params.classId);
   if (params.term) filter.term = params.term;
   if (params.academicYear) filter.academicYear = params.academicYear;
+
+  // Teachers are scoped to their assigned classes as well as their subjects.
+  // Scoping by subject alone let a Maths teacher read and write grades for
+  // every class in the school (AUTH-05).
+  if (params.teacherAssignedClassIds) {
+    if (params.classId) {
+      const allowed = params.teacherAssignedClassIds.some(
+        (c) => c.toString() === params.classId
+      );
+      filter.classId = allowed
+        ? new mongoose.Types.ObjectId(params.classId)
+        : { $in: params.teacherAssignedClassIds };
+    } else {
+      filter.classId = { $in: params.teacherAssignedClassIds };
+    }
+  }
 
   return filter;
 }

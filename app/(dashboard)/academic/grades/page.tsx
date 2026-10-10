@@ -461,7 +461,7 @@ export default function GradesPage() {
                       </td>
                       <td className="px-6 py-3.5 text-center">
                         {pct !== null ? (
-                          <span className={`text-sm font-black ${getGradeColor(pct)} font-mono`}>
+                          <span className={`text-sm font-black ${getGradeColor(pct, gradingConfig?.boundaries)} font-mono`}>
                             {displayGrade}
                           </span>
                         ) : (

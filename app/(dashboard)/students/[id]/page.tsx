@@ -50,8 +50,15 @@ interface FeeRecord {
   _id: string;
   description: string;
   amount: number;
+  currency?: string;
+  payments?: { amount: number }[];
   dueDate: string;
   status: 'UNPAID' | 'PARTIAL' | 'PAID';
+}
+
+/** Total actually paid against an invoice, derived from its payments ledger. */
+function paidToDate(fee: FeeRecord): number {
+  return (fee.payments ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 }
 
 interface StudentDetail {
@@ -560,9 +567,19 @@ export default function StudentProfilePage() {
           ) : (
             <>
               {(() => {
+                // Outstanding is amount MINUS what has actually been paid.
+                // Summing `f.amount` for every non-PAID fee counted a partially
+                // paid invoice at its full value, overstating the balance.
                 const outstandingTotal = fees
                   .filter((f) => f.status !== 'PAID')
-                  .reduce((sum, f) => sum + f.amount, 0);
+                  .reduce(
+                    (sum, f) => sum + Math.max(0, f.amount - paidToDate(f)),
+                    0
+                  );
+                // AGENTS.md §12.1: every fee in a school shares one currency,
+                // inherited from School.currency. This page previously hardcoded
+                // '$', which mis-stated balances for GBP/NGN tenants.
+                const currency = fees.find((f) => f.currency)?.currency ?? 'GBP';
                 return outstandingTotal > 0 ? (
                   <Card className="border-warning">
                     <div className="flex items-center justify-between">
@@ -570,7 +587,7 @@ export default function StudentProfilePage() {
                         Total Outstanding
                       </span>
                       <span className="text-xl font-bold text-warning">
-                        ${outstandingTotal.toFixed(2)}
+                        {currency} {outstandingTotal.toFixed(2)}
                       </span>
                     </div>
                   </Card>
@@ -597,7 +614,7 @@ export default function StudentProfilePage() {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-semibold text-text-primary">
-                          ${fee.amount.toFixed(2)}
+                          {fee.currency ?? 'GBP'} {fee.amount.toFixed(2)}
                         </span>
                         <Badge variant={feeStatusVariant(fee.status)}>
                           {fee.status === 'UNPAID'

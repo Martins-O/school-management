@@ -50,21 +50,36 @@ export async function GET(request: NextRequest) {
     await connectDB();
 
     let teacherAssignedSubjectIds: mongoose.Types.ObjectId[] | undefined;
+    let teacherAssignedClassIds: mongoose.Types.ObjectId[] | undefined;
 
     if (session.user.role === 'TEACHER') {
       const teacher = await User.findOne({ _id: session.user.id, schoolId })
-        .select('assignedSubjectIds')
-        .lean() as { assignedSubjectIds: mongoose.Types.ObjectId[] } | null;
+        .select('assignedSubjectIds assignedClassIds')
+        .lean() as { assignedSubjectIds: mongoose.Types.ObjectId[]; assignedClassIds: mongoose.Types.ObjectId[] } | null;
 
       if (!teacher) return apiForbidden();
 
-      teacherAssignedSubjectIds = teacher.assignedSubjectIds;
+      teacherAssignedSubjectIds = teacher.assignedSubjectIds ?? [];
+      teacherAssignedClassIds = teacher.assignedClassIds ?? [];
 
       if (subjectId) {
         const hasAccess = teacherAssignedSubjectIds.some(
           (s) => s.toString() === subjectId
         );
         if (!hasAccess) return apiForbidden('You can only view grades for your assigned subjects');
+      }
+
+      // A subject assignment alone must not grant read access to every class.
+      if (classId) {
+        const hasClassAccess = teacherAssignedClassIds.some((c) => c.toString() === classId);
+        if (!hasClassAccess) {
+          return apiForbidden('You can only view grades for your assigned classes');
+        }
+      }
+
+      if (!classId && teacherAssignedClassIds.length === 0) {
+        // Teacher with no classes has nothing to see.
+        return apiSuccess({ grades: [], pagination: { page, limit, total: 0, totalPages: 0 } });
       }
     }
 
@@ -75,6 +90,7 @@ export async function GET(request: NextRequest) {
       term,
       academicYear,
       teacherAssignedSubjectIds,
+      teacherAssignedClassIds,
     });
 
     const skip = (page - 1) * limit;
@@ -133,18 +149,20 @@ export async function POST(request: NextRequest) {
     if (!subject) return apiBadRequest('Subject not found or inactive');
 
     if (session.user.role === 'TEACHER') {
-      const teacher = await mongoose
-        .model('User')
-        .findOne({
-          _id: session.user.id,
-          schoolId,
-          assignedSubjectIds: new mongoose.Types.ObjectId(subjectId),
-        })
+      // Check subject AND class. Previously only the subject was verified, so a
+      // teacher could post a grade sheet for a class they were never assigned.
+      const teacher = await User.findOne({
+        _id: session.user.id,
+        schoolId,
+        assignedSubjectIds: subjectId,
+        assignedClassIds: classId,
+      })
         .select('_id')
         .lean();
 
-      if (!teacher)
-        return apiForbidden('You are not assigned to this subject');
+      if (!teacher) {
+        return apiForbidden('You are not assigned to teach this subject in this class');
+      }
     }
 
     const studentIds = records.map((r) => r.studentId);

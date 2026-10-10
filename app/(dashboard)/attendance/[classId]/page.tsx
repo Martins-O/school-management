@@ -25,6 +25,7 @@ interface StudentItem {
   _id: string;
   firstName: string;
   lastName: string;
+  studentNumber?: string;
 }
 
 interface AttendanceRecord {
@@ -349,7 +350,13 @@ export default function DailyAttendanceSheetPage() {
                             <div className="text-sm font-black text-text-primary tracking-tight">
                               {student.firstName} {student.lastName}
                             </div>
-                            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">ID: STU-{student._id.slice(-6).toUpperCase()}</div>
+                            {/* Use the real student number from the system of
+                                record. This previously fabricated an ID from the
+                                Mongo _id, so the legally-required attendance
+                                register showed an identifier that does not exist. */}
+                            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">
+                              ID: {student.studentNumber || 'Not assigned'}
+                            </div>
                           </div>
                         </div>
                       </td>

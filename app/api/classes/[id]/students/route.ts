@@ -5,14 +5,20 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Class from '@/lib/models/Class';
 import Student from '@/lib/models/Student';
+import User from '@/lib/models/User';
 import {
   apiSuccess,
   apiUnauthorized,
   apiForbidden,
   apiNotFound,
   apiServerError,
+  apiBadRequest,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
+import { idParamSchema } from '@/lib/api/validation';
+
+/** A single class roster is bounded in practice; cap it so it cannot exhaust memory. */
+const MAX_ROSTER_SIZE = 500;
 
 export async function GET(
   request: NextRequest,
@@ -20,6 +26,12 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+
+    // Validate the path param before it reaches the database. An unvalidated
+    // id raises a Mongoose CastError, which surfaces as a 500 instead of a 400.
+    const parsedId = idParamSchema.safeParse({ id });
+    if (!parsedId.success) return apiBadRequest('Invalid class id');
+
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
 
@@ -32,8 +44,20 @@ export async function GET(
 
     if (!cls) return apiNotFound('Class not found');
 
+    // Authorise on `User.assignedClassIds`, which is the definition every other
+    // teacher-scoped route uses. This route previously checked `Class.teacherId`
+    // (form teacher), so revoking access via assignedClassIds did not revoke it
+    // here, and the two definitions could disagree.
     if (session.user.role === 'TEACHER') {
-      if (cls.teacherId?.toString() !== session.user.id) {
+      const teacher = await User.findOne({ _id: session.user.id, schoolId })
+        .select('assignedClassIds')
+        .lean();
+
+      const assigned = ((teacher as { assignedClassIds?: unknown[] } | null)?.assignedClassIds ?? []).map(
+        (cid) => String(cid)
+      );
+
+      if (!assigned.includes(id)) {
         return apiForbidden('You are not assigned to this class');
       }
     }
@@ -44,6 +68,7 @@ export async function GET(
       status: 'ACTIVE',
     })
       .sort({ firstName: 1, lastName: 1 })
+      .limit(MAX_ROSTER_SIZE)
       .lean();
 
     return apiSuccess({ students, class: cls });

@@ -6,11 +6,16 @@ import connectDB from '@/lib/db/connect';
 import Student from '@/lib/models/Student';
 import Class from '@/lib/models/Class';
 import School from '@/lib/models/School';
+import User from '@/lib/models/User';
 import { apiBadRequest, apiUnauthorized, apiForbidden, apiNotFound, apiServerError } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { generateSingleIdCard } from '@/lib/idCard/generateIdCard';
+import { idParamSchema } from '@/lib/api/validation';
 
-export async function GET(request: NextRequest) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
@@ -18,13 +23,39 @@ export async function GET(request: NextRequest) {
     const schoolId = getSchoolId(request, session.user.schoolId);
     if (!schoolId) return apiForbidden('Tenant mismatch');
 
-    const id = request.nextUrl.pathname.split('/').at(-2);
-    if (!id) return apiBadRequest('Student ID is required');
+    // Read the id from the route params rather than splitting the pathname,
+    // which breaks under rewrites and trailing slashes. An unvalidated id would
+    // otherwise reach Mongoose and surface as a 500 instead of a 400.
+    const { id } = await params;
+    const parsedId = idParamSchema.safeParse({ id });
+    if (!parsedId.success) return apiBadRequest('Invalid student id');
 
     await connectDB();
 
     const student = await Student.findOne({ _id: id, schoolId }).lean();
     if (!student) return apiNotFound('Student not found');
+
+    // This route previously had no role check, so any teacher could render an ID
+    // card — including the student's photograph — for any student in the school,
+    // bypassing the class check that guards /api/students/[id]. Enforce the same
+    // rule here.
+    if (session.user.role === 'TEACHER') {
+      const classId = student.classId ? String(student.classId) : '';
+
+      const teacher = classId
+        ? await User.findOne({
+            _id: session.user.id,
+            schoolId,
+            assignedClassIds: classId,
+          })
+            .select('_id')
+            .lean()
+        : null;
+
+      if (!teacher) {
+        return apiForbidden('You do not have access to this student');
+      }
+    }
 
     const school = await School.findOne({ _id: schoolId }).lean();
     if (!school) return apiNotFound('School not found');
