@@ -81,6 +81,18 @@ jobs:
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
+    env:
+      # lib/env.ts validates these at boot via instrumentation.ts and the app
+      # refuses to start without them. The suite's DB-independent specs
+      # (unauthenticated 401 guards, security headers, login page a11y, the
+      # OpenAPI spec) only need the process to boot; a value is never actually
+      # dialled. Credential-gated specs stay skipped until a seeded tenant and
+      # TEST_ADMIN_* are provided.
+      MONGODB_URI: mongodb://127.0.0.1:27017/educore_e2e
+      NEXTAUTH_SECRET: ci-e2e-placeholder-not-a-real-secret
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_DOMAIN: localhost:3000
+      INTERNAL_API_TOKEN: ci-e2e-placeholder-token
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,6 +101,6 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Run E2E suite
         run: npm run test:e2e
