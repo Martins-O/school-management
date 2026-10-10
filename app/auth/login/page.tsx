@@ -89,7 +89,7 @@ function LoginForm() {
             
             {/* Email Address Input */}
             <div className="space-y-1.5">
-              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
+              <label htmlFor="login-email" className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
                 Official Email
               </label>
               <div className="relative rounded-xl shadow-xs">
@@ -97,7 +97,11 @@ function LoginForm() {
                   <Mail className="h-4.5 w-4.5 text-text-muted" />
                 </div>
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
+                  aria-label="Official Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@school.com"
@@ -112,12 +116,12 @@ function LoginForm() {
             {/* Password Input */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
+                <label htmlFor="login-password" className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
                   Password
                 </label>
                 <Link
                   href="/auth/forgot-password"
-                  className="text-xs font-bold text-primary hover:underline focus:outline-none"
+                  className="text-xs font-bold text-primary hover:underline"
                 >
                   Forgot?
                 </Link>
@@ -127,7 +131,11 @@ function LoginForm() {
                   <Lock className="h-4.5 w-4.5 text-text-muted" />
                 </div>
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  aria-label="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -138,8 +146,10 @@ function LoginForm() {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-muted hover:text-text-primary focus:outline-none"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-muted hover:text-text-primary rounded-r-xl focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
                 </button>

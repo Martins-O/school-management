@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { MemoryCache, cacheKey } from '../cache/memory';
 
 describe('Integration: Cache Operations', () => {
@@ -15,8 +15,12 @@ describe('Integration: Cache Operations', () => {
     expect(cache.get('user:1')).toBeNull();
     expect(cache.get('user:2')).toEqual({ name: 'Jane', role: 'TEACHER' });
 
-    await new Promise((r) => setTimeout(r, 60));
+    // Fake timers: the cache expires on Date.now(), so a real 60ms sleep was a
+    // load-bearing assumption that could flake on a saturated CI runner.
+    vi.useFakeTimers();
+    vi.advanceTimersByTime(60);
     expect(cache.get('user:2')).toBeNull();
+    vi.useRealTimers();
   });
 
   it('should use cacheKey for consistent key generation', () => {
@@ -44,4 +48,8 @@ describe('Integration: Cache Operations', () => {
     expect(cached).toEqual({ data: [1, 2, 3] });
     expect(callCount).toBe(1);
   });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });

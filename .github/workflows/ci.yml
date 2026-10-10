@@ -3,8 +3,11 @@ name: CI/CD
 on:
   push:
     branches: [main, indev]
+  # `main` did not exist on this repository — the default branch is `indev` —
+  # so PRs never triggered this workflow and PRs #17/#18 showed no test run.
+  # Both are listed so the trigger is correct either way.
   pull_request:
-    branches: [main]
+    branches: [main, indev]
 
 jobs:
   test:
@@ -18,7 +21,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm run test:coverage
+      # `npm test` runs unit AND integration (vitest.config.ts). The tenant
+      # isolation suite lives here and previously never executed in CI.
+      - name: Unit + integration tests
+        run: npm run test:coverage
       - run: npm run build
 
   deploy-production:
@@ -71,3 +77,18 @@ jobs:
       - name: Skip deploy (no token)
         if: env.VERCEL_TOKEN == ''
         run: echo "Skipping deploy — VERCEL_TOKEN secret not set"
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run E2E suite
+        run: npm run test:e2e

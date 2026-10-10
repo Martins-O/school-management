@@ -1228,7 +1228,7 @@ paths:
   /admin/rate-limits:
     get:
       tags: [Rate Limits]
-      summary: Get rate limit configs (super admin: all schools, admin: own school)
+      summary: 'Get rate limit configs (super admin: all schools, admin: own school)'
       security:
         - sessionAuth: []
       responses:

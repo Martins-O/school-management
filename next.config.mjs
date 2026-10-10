@@ -2,6 +2,13 @@ import { withSentryConfig } from '@sentry/nextjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // `next build` and `next dev` shared `.next/` and corrupted each other's
+  // module registry whenever both ran (symptom: "__webpack_modules__[moduleId]
+  // is not a function" in the browser, or a 500 from an API route that was fine
+  // seconds earlier). Give dev its own output directory so the two can never
+  // collide.
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
+  poweredByHeader: false,
   eslint: {
     ignoreDuringBuilds: true,
   },

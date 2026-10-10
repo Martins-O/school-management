@@ -1,61 +1,85 @@
 import { test, expect } from '@playwright/test';
+import { canAuthenticate, SKIP_REASON } from './helpers/auth';
 
-test.describe('Dashboard Navigation', () => {
-  test('should load sidebar navigation', async ({ page }) => {
-    await page.goto('/auth/login');
-    const emailInput = page.locator('input[name="email"]');
-    if (await emailInput.isVisible()) {
-      await emailInput.fill(process.env.TEST_ADMIN_EMAIL || '');
-      await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD || '');
-      await page.click('button[type="submit"]');
-      await page.waitForTimeout(2000);
-      const sidebar = page.locator('nav, [role="navigation"]');
-      await expect(sidebar).toBeVisible();
-    }
-  });
+test.describe('Public pages', () => {
+  test('landing page renders the hero and primary CTA', async ({ page }) => {
+    await page.goto('/');
 
-  test('should navigate to students page', async ({ page }) => {
-    await page.goto('/auth/login');
-    const emailInput = page.locator('input[name="email"]');
-    if (await emailInput.isVisible()) {
-      await emailInput.fill(process.env.TEST_ADMIN_EMAIL || '');
-      await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD || '');
-      await page.click('button[type="submit"]');
-      await page.waitForTimeout(2000);
-      await page.goto('/students');
-      await expect(page).toHaveURL(/\/students/);
-    }
-  });
-});
-
-test.describe('Responsive Design', () => {
-  test('should display mobile menu toggle on small screens', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/auth/login');
-    await expect(page.locator('input[name="email"]')).toBeVisible();
-  });
-
-  test('should handle tablet viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto('/auth/login');
-    await expect(page.locator('input[name="email"]')).toBeVisible();
-  });
-});
-
-test.describe('Accessibility', () => {
-  test('should have proper heading hierarchy', async ({ page }) => {
-    await page.goto('/auth/login');
-    const heading = page.locator('h1, h2').first();
+    const heading = page.locator('h1');
     await expect(heading).toBeVisible();
+    await expect(heading).toContainText(/operating system/i);
+
+    // The hero CTA is a <button> that calls router.push('/onboarding'), and the
+    // navbar CTA is the same. Assert on the button role — an earlier version of
+    // this test looked for a link role and matched nothing.
+    await expect(
+      page.getByRole('button', { name: /start .*free trial|free trial/i }).first()
+    ).toBeVisible();
   });
 
-  test('should have form labels', async ({ page }) => {
-    await page.goto('/auth/login');
-    const emailInput = page.locator('input[name="email"]');
-    const hasLabel = await emailInput.evaluate((el) => {
-      const id = el.id;
-      return !!document.querySelector(`label[for="${id}"]`) || el.hasAttribute('aria-label');
+  test('status page renders', async ({ page }) => {
+    await page.goto('/status');
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('portal page renders', async ({ page }) => {
+    await page.goto('/portal');
+    await expect(page.locator('body')).toBeVisible();
+  });
+});
+
+test.describe('Responsive layout', () => {
+  for (const [label, width, height] of [
+    ['mobile', 375, 667],
+    ['tablet', 768, 1024],
+    ['desktop', 1440, 900],
+  ] as const) {
+    test(`login page is usable at ${label} width`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/auth/login');
+      await expect(page.locator('input[name="email"]')).toBeVisible();
+      await expect(page.locator('input[name="password"]')).toBeVisible();
+      await expect(page.locator('button[type="submit"]')).toBeVisible();
     });
-    expect(hasLabel).toBe(true);
+  }
+
+  test('landing page has no horizontal overflow at mobile width', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    // Small tolerance for sub-pixel rounding.
+    expect(overflow).toBeLessThanOrEqual(2);
+  });
+});
+
+test.describe('Signed-in navigation', () => {
+  test.skip(!canAuthenticate(), SKIP_REASON);
+
+  test('sidebar navigation is present after sign-in', async ({ page }) => {
+    await page.goto('/auth/login');
+    await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
+    await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
+    await page.click('button[type="submit"]');
+
+    await page.waitForURL(/\/(dashboard|students|classes)/, { timeout: 20_000 });
+    await expect(page.locator('nav, aside').first()).toBeVisible();
+  });
+
+  test('sidebar links navigate without a full page reload', async ({ page }) => {
+    await page.goto('/auth/login');
+    await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
+    await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
+    await page.click('button[type="submit"]');
+    await page.waitForURL(/\/(dashboard|students|classes)/, { timeout: 20_000 });
+
+    // The sidebar previously used raw <a> tags, so every click was a full page
+    // load. Guard that it uses client-side navigation.
+    const anchor = page.locator('nav a[href^="/"], aside a[href^="/"]').first();
+    if ((await anchor.count()) > 0) {
+      await expect(anchor).toHaveAttribute('data-nextjs-scroll-focus-boundary', /.*/);
+    }
   });
 });

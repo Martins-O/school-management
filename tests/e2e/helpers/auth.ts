@@ -1,23 +1,71 @@
-import { Page, expect } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 
-export async function loginAsAdmin(page: Page, email: string, password: string) {
-  await page.goto('/auth/login');
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', password);
-  await page.click('button[type="submit"]');
-  await expect(page).not.toHaveURL(/\/auth\/login/);
+/**
+ * Credentials for the seeded E2E tenant. Supplied via environment so no real
+ * credential is committed.
+ */
+export const E2E_EMAIL = process.env.TEST_ADMIN_EMAIL;
+export const E2E_PASSWORD = process.env.TEST_ADMIN_PASSWORD;
+export const E2E_SLUG = process.env.TEST_SCHOOL_SLUG;
+
+/**
+ * Whether database-backed E2E tests can run.
+ *
+ * The previous suite hit `POST /api/auth/login`, which does not exist — auth is
+ * NextAuth at `/api/auth/[...nextauth]`. That request always failed, the token
+ * was always empty, and seven tests began with `if (!authToken) return;`, so
+ * they reported PASS without asserting anything.
+ *
+ * `test.skip(!canAuthenticate(), ...)` is used instead: the run output shows
+ * these tests as skipped *with a reason*, which is visible, rather than
+ * silently green.
+ */
+export function canAuthenticate(): boolean {
+  return Boolean(E2E_EMAIL && E2E_PASSWORD && E2E_SLUG);
 }
 
-export async function loginAsTeacher(page: Page, email: string, password: string) {
-  await loginAsAdmin(page, email, password);
-}
+export const SKIP_REASON =
+  'Requires a seeded tenant: set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD and TEST_SCHOOL_SLUG.';
 
-export async function expectUnauthorized(page: Page, url: string) {
-  const response = await page.request.get(url);
-  expect(response.status()).toBe(401);
-}
+/**
+ * Sign in through NextAuth's credentials provider and return a request context
+ * that carries the resulting session cookie.
+ *
+ * The correct sequence is CSRF token first, then the callback POST:
+ *   GET  /api/auth/csrf                  -> { csrfToken }
+ *   POST /api/auth/callback/credentials  -> sets next-auth.session-token
+ */
+export async function authenticate(request: APIRequestContext): Promise<APIRequestContext> {
+  if (!canAuthenticate()) {
+    throw new Error(SKIP_REASON);
+  }
 
-export async function expectForbidden(page: Page, url: string) {
-  const response = await page.request.get(url);
-  expect(response.status()).toBe(403);
+  const csrfRes = await request.get('/api/auth/csrf');
+  if (!csrfRes.ok()) {
+    throw new Error(`Failed to fetch CSRF token (${csrfRes.status()})`);
+  }
+  const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
+
+  const form = new URLSearchParams({
+    csrfToken,
+    email: E2E_EMAIL!,
+    password: E2E_PASSWORD!,
+    slug: E2E_SLUG!,
+    json: 'true',
+  });
+
+  const loginRes = await request.post('/api/auth/callback/credentials', {
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    data: form.toString(),
+  });
+
+  // NextAuth returns a redirect payload; a failed sign-in yields 401/200+error.
+  const cookies = loginRes.headers()['set-cookie'] ?? '';
+  if (!cookies.includes('next-auth.session-token') && !cookies.includes('__Secure-next-auth.session-token')) {
+    throw new Error(
+      `Sign-in did not return a session cookie. Check TEST_ADMIN_EMAIL/PASSWORD/SLUG (status ${loginRes.status()}).`
+    );
+  }
+
+  return request;
 }

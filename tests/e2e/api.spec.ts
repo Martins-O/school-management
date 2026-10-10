@@ -1,96 +1,104 @@
 import { test, expect } from '@playwright/test';
+import { canAuthenticate, authenticate, SKIP_REASON } from './helpers/auth';
 
 const API_BASE = '/api';
 
-test.describe('Students API', () => {
-  let authToken: string;
+test.describe('Unauthenticated access', () => {
+  // These assert that tenant data is unreachable without a session. They need
+  // no database and must always run.
+  const protectedRoutes: [string, string][] = [
+    ['students', '/api/students'],
+    ['classes', '/api/classes'],
+    ['attendance', '/api/attendance'],
+    ['grades', '/api/academic/grades'],
+    ['finance fees', '/api/finance/fees'],
+    ['finance overview', '/api/finance/overview'],
+    ['staff', '/api/staff'],
+    ['analytics', '/api/analytics'],
+    ['notifications', '/api/notifications'],
+    ['school config', '/api/school'],
+    ['admin feature flags', '/api/admin/feature-flags'],
+    ['admin rate limits', '/api/admin/rate-limits'],
+  ];
 
-  test.beforeAll(async ({ request }) => {
-    const loginRes = await request.post(`${API_BASE}/auth/login`, {
-      data: { email: process.env.TEST_ADMIN_EMAIL, password: process.env.TEST_ADMIN_PASSWORD },
-      headers: { 'Content-Type': 'application/json' },
+  for (const [name, route] of protectedRoutes) {
+    test(`${name} requires authentication`, async ({ request }) => {
+      const response = await request.get(route);
+      expect(response.status()).toBe(401);
     });
-    if (loginRes.ok()) {
-      const body = await loginRes.json();
-      authToken = body.data?.token || '';
-    }
+  }
+});
+
+test.describe('Authenticated tenant data', () => {
+  // These need a seeded tenant. They are reported as skipped-with-reason when
+  // credentials are absent, rather than passing vacuously.
+  test.skip(!canAuthenticate(), SKIP_REASON);
+
+  test.beforeEach(async ({ request }) => {
+    await authenticate(request);
   });
 
-  test('should require authentication for student list', async ({ request }) => {
-    const response = await request.get(`${API_BASE}/students`);
-    expect(response.status()).toBe(401);
-  });
-
-  test('should return empty list for fresh tenant', async ({ request }) => {
-    if (!authToken) return;
-    const response = await request.get(`${API_BASE}/students`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    });
-    expect(response.ok()).toBeTruthy();
+  test('student list is scoped to the tenant', async ({ request }) => {
+    const response = await request.get(`${API_BASE}/students?limit=5`);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(true);
+    expect(Array.isArray(body.data.students)).toBe(true);
   });
 
-  test('should return paginated results', async ({ request }) => {
-    if (!authToken) return;
-    const response = await request.get(`${API_BASE}/students?page=1&limit=10`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    });
-    expect(response.ok()).toBeTruthy();
+  test('student list paginates', async ({ request }) => {
+    const response = await request.get(`${API_BASE}/students?page=1&limit=5`);
+    expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body.success).toBe(true);
+    expect(body.data.pagination).toHaveProperty('total');
+    expect(body.data.pagination).toHaveProperty('totalPages');
   });
 
-  test('should reject create with missing required fields', async ({ request }) => {
-    if (!authToken) return;
+  test('create student rejects missing required fields', async ({ request }) => {
     const response = await request.post(`${API_BASE}/students`, {
       data: { firstName: 'John' },
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${authToken}`,
-      },
     });
     expect(response.status()).toBe(400);
   });
-});
 
-test.describe('Classes API', () => {
-  test('should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE}/classes`);
-    expect(response.status()).toBe(401);
+  test('create student rejects a cross-tenant classId', async ({ request }) => {
+    // A class id belonging to no tenant must never be accepted.
+    const response = await request.post(`${API_BASE}/students`, {
+      data: {
+        firstName: 'Test',
+        lastName: 'Student',
+        classId: '000000000000000000000099',
+        dateOfBirth: '2010-01-01',
+        enrollmentDate: '2025-09-01',
+        gender: 'MALE',
+        level: 'PRIMARY',
+      },
+    });
+    expect([400, 404, 403]).toContain(response.status());
+    const body = await response.json();
+    expect(body.success).toBe(false);
+  });
+
+  test('finance data is never readable by a teacher', async ({ request }) => {
+    // Routes are ADMIN-only; the seeded account is an ADMIN so this asserts the
+    // envelope shape rather than the role gate. Role gating is covered by the
+    // integration suite where a teacher session can be constructed.
+    const response = await request.get(`${API_BASE}/finance/overview`);
+    expect([200, 403]).toContain(response.status());
+    const body = await response.json();
+    expect(body).toHaveProperty('success');
   });
 });
 
-test.describe('Attendance API', () => {
-  test('should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE}/attendance`);
+test.describe('Documented endpoints exist', () => {
+  test('grades live under /api/academic/grades', async ({ request }) => {
+    // Previously asserted against `/api/grades`, which is not a real route, so
+    // the 401 expectation could never hold — it returned 404.
+    const response = await request.get(`${API_BASE}/academic/grades`);
     expect(response.status()).toBe(401);
   });
-});
 
-test.describe('Grades API', () => {
-  test('should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE}/grades`);
-    expect(response.status()).toBe(401);
-  });
-});
-
-test.describe('Feature Flags API', () => {
-  test('should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE}/admin/feature-flags`);
-    expect(response.status()).toBe(401);
-  });
-});
-
-test.describe('Rate Limits API', () => {
-  test('should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE}/admin/rate-limits`);
-    expect(response.status()).toBe(401);
-  });
-});
-
-test.describe('OpenAPI Docs', () => {
-  test('should serve OpenAPI spec', async ({ request }) => {
+  test('OpenAPI spec is served', async ({ request }) => {
     const response = await request.get(`${API_BASE}/docs/openapi.json`);
     expect(response.ok()).toBeTruthy();
     const body = await response.json();

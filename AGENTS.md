@@ -573,50 +573,72 @@ making assumptions in code.
 
 ### Test Framework
 - **Vitest 4.x** with in-memory MongoDB via `mongodb-memory-server`.
+- **Playwright** for end-to-end browser tests.
 - `globals: true` — no need to import `describe`, `it`, `expect`, `vi` in test files.
 - TypeScript strict mode on for all test files.
 
 ### Test Commands
 ```bash
-npm test                    # Run all tests (unit + integration) — 408 tests
-npm run test:unit           # Unit tests only — 393 tests
-npm run test:integration    # Integration tests only — 15 tests
-npm run test:coverage       # Run with coverage report
+npm test                    # Unit + integration — 630 tests
+npm run test:unit           # Unit only — 611 tests (fast inner loop, no DB)
+npm run test:integration    # Integration only — 19 tests
+npm run test:coverage       # All tests + coverage report
+npm run test:e2e            # Playwright end-to-end
+npm run test:e2e:ui         # Playwright interactive UI
 npm run test:endpoint       # Manual API endpoint smoke tests (bash script)
 ```
 
+`npm test` runs the integration suite too. The default `vitest.config.ts`
+**includes** `*.int.test.ts`; use `test:unit` for the fast signal. CI runs
+`test:coverage`, so the tenant-isolation suite always executes.
+
 ### Test Structure
 ```
-__tests__/                   # Co-located test directories
-  route.test.ts              # Unit tests (mocked DB, mocked auth)
-  crud.int.test.ts           # Integration tests (real in-memory MongoDB)
+app/**/__tests__/           # Co-located API route tests
+  route.test.ts             # Unit (mocked DB, mocked auth)
+  *.int.test.ts             # Integration (real in-memory MongoDB)
+lib/**/__tests__/           # Library tests (models, middleware, validation, utils)
+utils/__tests__/            # Pure utility tests
 tests/
   helpers/
-    db.ts                    # In-memory MongoDB lifecycle (start/stop/clear/connect)
-    seed.ts                  # Factory functions for all models (seedSchool, seedStudent, etc.)
-    int-utils.ts             # Session mocks and request builders for integration tests
+    db.ts                   # In-memory MongoDB lifecycle (start/stop/clear/connect)
+    seed.ts                 # Factory functions for all models
+    int-utils.ts            # Session mocks and request builders
+  e2e/                      # Playwright specs
+    helpers/auth.ts         # NextAuth sign-in helper + skip guards
 ```
 
-### Unit vs Integration Tests
+### Unit vs Integration vs E2E
 
 **Unit tests** (`*.test.ts`):
 - Mock all DB and auth modules via `vi.mock()`.
-- Fast (~13s total). No real database.
+- Fast, no real database.
 - Test route logic, validation, error handling in isolation.
-- Cover all API routes, middleware, validation schemas, utilities.
 
 **Integration tests** (`*.int.test.ts`):
-- Use `mongodb-memory-server` — real MongoDB, real Mongoose queries.
-- Mock only `next/server` (NextRequest/NextResponse) and `next-auth` (session).
-- Test full route → model → DB pipeline with actual data.
-- Cover tenant isolation (P0), CRUD operations (P1), business logic (P2).
-- Slower (~8s total, requires MongoDB binary download on first run).
+- Use `mongodb-memory-server` — real MongoDB, real Mongoose queries, **real indexes**.
+- Mock only `next/server` and `next-auth`.
+- Test full route → model → DB pipeline, including uniqueness constraints.
+- `connectTestDb` does **not** build indexes. Call `Model.createIndexes()` in
+  `beforeEach` when a test depends on a unique or partial index.
+
+**E2E tests** (`tests/e2e/*.spec.ts`):
+- Drive the real app in a browser via Playwright.
+- Authenticate through NextAuth: `GET /api/auth/csrf` then
+  `POST /api/auth/callback/credentials`. There is **no** `/api/auth/login`
+  endpoint.
+- Credential-gated specs use `test.skip(!canAuthenticate(), SKIP_REASON)` so
+  they appear in the report as skipped **with a reason**. Never use an early
+  `return` to make a test pass vacuously.
+- Set `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`, `TEST_SCHOOL_SLUG` to enable
+  them; seed a tenant with `npm run seed` first.
 
 ### Critical Integration Test Coverage
 
 | Test File | Tests | What It Verifies |
 |---|---|---|
-| `tenant-isolation.int.test.ts` | 4 | School A can't see School B's data, cross-tenant classId rejected, scoped creation |
+| `students/tenant-isolation.int.test.ts` | 4 | School A can't see School B's data, cross-tenant classId rejected, scoped creation |
+| `students/student-number.int.test.ts` | 4 | Student numbers are unique **per school**, not globally; partial index permits unnumbered students |
 | `crud.int.test.ts` (classes) | 4 | Empty list, create, duplicate rejection, list with data |
 | `crud.int.test.ts` (attendance) | 4 | Empty list, bulk record, query by classId, invalid input rejected |
 | `crud.int.test.ts` (grades) | 3 | Empty list, bulk create with records array, query by class/subject/term |
@@ -624,17 +646,26 @@ tests/
 ### Integration Test Conventions
 - Session userId must be a valid 24-char ObjectId hex string (e.g., `'00000000000000000000000a'`).
 - SchoolId in session must match the seeded school's `_id`.
-- Use `seedData()` helper in each test file for consistent setup.
 - Each test file has its own `beforeAll`/`afterAll` for DB lifecycle and `beforeEach` for data cleanup.
 
 ### Coverage Thresholds
 ```json
-{ "lines": 48, "functions": 40, "branches": 40, "statements": 45 }
+{ "lines": 28, "functions": 38, "branches": 25, "statements": 27 }
 ```
+Coverage is measured across `app/`, `lib/`, `utils/` and `hooks/` — not only
+files a test happens to import. The baseline is ~28% statements: **there is no
+component, page, hook or type test in the repo**, and 58 of 67 API routes have no
+test file. Treat these numbers as a floor to raise, not a target. Do not lower
+them.
+
+### Dev vs Build Output
+`next dev` writes to `.next-dev/`; `next build` writes to `.next/`. Do not share
+one directory between them — that corrupts the module registry and produces
+spurious `__webpack_modules__[moduleId] is not a function` errors.
 
 ---
 
-Last updated: July 2026. Update this file whenever architecture, scope, or
+Last updated: October 2026. Update this file whenever architecture, scope, or
 conventions change. An outdated AGENTS.md is worse than none.
 
 ---

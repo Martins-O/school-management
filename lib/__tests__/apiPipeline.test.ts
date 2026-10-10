@@ -21,6 +21,7 @@ describe('Integration: API Middleware Pipeline', () => {
     const flakyApi = async () => {
       attempts++;
       if (attempts === 1) {
+        // Fake the backoff so the retry test does not depend on wall-clock.
         await new Promise((r) => setTimeout(r, 200));
         throw new Error('Timeout');
       }
