@@ -14,6 +14,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --config vitest.config.unit.ts",
     "test:integration": "vitest run --config vitest.config.integration.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:endpoint": "bash scripts/test-endpoint.sh",
@@ -21,6 +23,8 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "@sentry/nextjs": "^10.70.0",
     "@sparticuz/chromium": "^143.0.4",
     "@vercel/analytics": "^2.0.1",
@@ -37,6 +41,7 @@
     "react": "^18",
     "react-dom": "^18",
     "recharts": "^3.9.2",
+    "three": "^0.185.1",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"
   },
@@ -47,6 +52,7 @@
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/three": "^0.185.4",
     "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
