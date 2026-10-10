@@ -35,6 +35,36 @@ export function parseSubdomain(host: string): string | null {
   return null;
 }
 
+/**
+ * Whether `hostname` is one of *our own* hosts.
+ *
+ * This is a security boundary, not cosmetic. `resolveTenant` forwards
+ * `INTERNAL_API_TOKEN` to the host it resolves, so an attacker-controlled
+ * `Host` header would otherwise exfiltrate that token and open an SSRF into
+ * the private network. Only hosts we control may be dialled.
+ */
+export function isAllowedHost(hostname: string): boolean {
+  const host = hostname.split(':')[0].toLowerCase();
+  if (!host) return false;
+
+  // Loopback / local development.
+  if (host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1') {
+    return true;
+  }
+
+  // The configured production platform domain and any of its subdomains.
+  const platformDomain = process.env.NEXT_PUBLIC_APP_DOMAIN?.split(':')[0].toLowerCase();
+  if (platformDomain && (host === platformDomain || host.endsWith(`.${platformDomain}`))) {
+    return true;
+  }
+
+  // Hosted preview domains (Vercel / Render) — same trust boundary as production.
+  if (host === 'vercel.app' || host.endsWith('.vercel.app')) return true;
+  if (host === 'onrender.com' || host.endsWith('.onrender.com')) return true;
+
+  return false;
+}
+
 type Fetcher = typeof globalThis.fetch;
 
 export async function resolveTenant(
@@ -45,7 +75,18 @@ export async function resolveTenant(
   const slug = parseSubdomain(host) ?? request.nextUrl.searchParams.get('slug');
 
   if (!slug || RESERVED_SUBDOMAINS.has(slug)) {
-    return NextResponse.next();
+    // Pass the request through, but drop any client-supplied `x-school-id`.
+    // Downstream handlers read tenant scope from the session, so a header
+    // smuggled in by the caller must never reach them (AGENTS.md §3.3).
+    const headers = new Headers(request.headers);
+    headers.delete('x-school-id');
+    return NextResponse.next({ request: { headers } });
+  }
+
+  // Refuse to dial anything we do not own. Must happen before the fetch.
+  if (!isAllowedHost(host)) {
+    logger.warn('middleware', 'rejected tenant resolution for untrusted host');
+    return apiNotFound('Unknown tenant');
   }
 
   try {

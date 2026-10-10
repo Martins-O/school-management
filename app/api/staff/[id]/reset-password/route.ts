@@ -14,6 +14,7 @@ import {
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { revokeAllRefreshTokens } from '@/lib/auth/refreshToken';
 
 const SALT_ROUNDS = 12;
 
@@ -47,6 +48,10 @@ export async function POST(
       { _id: id, schoolId },
       { $set: { passwordHash } }
     );
+
+    // A forced password reset must also terminate the target's existing sessions,
+    // otherwise a refresh token captured beforehand keeps access alive.
+    await revokeAllRefreshTokens(id, schoolId);
 
     return apiSuccess({
       message: 'Password reset successfully',

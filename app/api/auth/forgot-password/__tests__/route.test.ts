@@ -5,7 +5,6 @@ const mocks = vi.hoisted(() => ({
   mockUserFindOne: vi.fn(),
   mockPasswordResetTokenCreate: vi.fn(),
   mockQueueEmail: vi.fn(),
-  mockBcryptHash: vi.fn(),
   mockLoggerWarn: vi.fn(),
   mockLoggerError: vi.fn(),
   mockConnectDB: vi.fn(),
@@ -17,10 +16,12 @@ vi.mock('@/lib/models/School', () => ({ default: { findOne: mocks.mockSchoolFind
 vi.mock('@/lib/models/User', () => ({ default: { findOne: mocks.mockUserFindOne } }));
 vi.mock('@/lib/models/PasswordResetToken', () => ({ default: { create: mocks.mockPasswordResetTokenCreate } }));
 vi.mock('@/lib/email/sendEmail', () => ({ queueEmail: mocks.mockQueueEmail }));
-vi.mock('bcryptjs', () => ({ default: { hash: mocks.mockBcryptHash } }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: mocks.mockLoggerWarn, error: mocks.mockLoggerError, info: vi.fn() } }));
 vi.mock('@/lib/email/templates/resetLink', () => ({ buildResetLinkHtml: vi.fn(() => '<p>reset</p>') }));
 vi.mock('@/lib/api/rateLimit', () => ({ rateLimit: vi.fn(() => null) }));
+vi.mock('@/lib/auth/refreshToken', () => ({
+  hashToken: (token: string) => `sha256:${token}`,
+}));
 
 import { NextRequest } from 'next/server';
 import { POST } from '../route';
@@ -81,27 +82,57 @@ describe('POST /api/auth/forgot-password', () => {
   });
 
   it('creates token and queues email on success', async () => {
+    process.env.NEXT_PUBLIC_APP_DOMAIN = 'school.com';
     mocks.mockSchoolFindOne.mockReturnValue(chainResult({ _id: 's1', name: 'Sunshine Academy' }));
     mocks.mockUserFindOne.mockReturnValue(chainResult({ _id: 'u1', firstName: 'Admin', lastName: 'User', email: 'admin@school.com' }));
-    mocks.mockBcryptHash.mockResolvedValueOnce('hashed-token');
     mocks.mockPasswordResetTokenCreate.mockResolvedValueOnce({});
 
     const res = await post(validBody);
     expect(res.status).toBe(200);
 
-    expect(mocks.mockBcryptHash).toHaveBeenCalledWith(expect.any(String), 10);
     expect(mocks.mockPasswordResetTokenCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ email: 'admin@school.com', schoolId: 's1', token: 'hashed-token' })
+      expect.objectContaining({
+        email: 'admin@school.com',
+        schoolId: 's1',
+        token: expect.stringMatching(/^sha256:/),
+      })
     );
     expect(mocks.mockQueueEmail).toHaveBeenCalledWith(
       expect.objectContaining({ to: ['admin@school.com'], subject: expect.stringContaining('Sunshine Academy') })
     );
   });
 
-  it('logs warning and returns 200 when email queue fails', async () => {
+  it('sends the reset link over https, never plaintext http', async () => {
+    process.env.NEXT_PUBLIC_APP_DOMAIN = 'school.com';
     mocks.mockSchoolFindOne.mockReturnValue(chainResult({ _id: 's1', name: 'Sunshine Academy' }));
     mocks.mockUserFindOne.mockReturnValue(chainResult({ _id: 'u1', firstName: 'Admin', lastName: 'User', email: 'admin@school.com' }));
-    mocks.mockBcryptHash.mockResolvedValueOnce('hashed-token');
+    mocks.mockPasswordResetTokenCreate.mockResolvedValueOnce({});
+
+    await post(validBody);
+
+    const { buildResetLinkHtml } = await import('@/lib/email/templates/resetLink');
+    const call = vi.mocked(buildResetLinkHtml).mock.calls[0][0] as { resetUrl: string };
+    expect(call.resetUrl.startsWith('https://')).toBe(true);
+  });
+
+  it('fails closed when NEXT_PUBLIC_APP_DOMAIN is unset', async () => {
+    const previous = process.env.NEXT_PUBLIC_APP_DOMAIN;
+    delete process.env.NEXT_PUBLIC_APP_DOMAIN;
+    mocks.mockSchoolFindOne.mockReturnValue(chainResult({ _id: 's1', name: 'Sunshine Academy' }));
+    mocks.mockUserFindOne.mockReturnValue(chainResult({ _id: 'u1', firstName: 'Admin', lastName: 'User', email: 'admin@school.com' }));
+
+    const res = await post(validBody);
+
+    expect(res.status).toBe(500);
+    // Must not have emailed a link pointing at localhost.
+    expect(mocks.mockQueueEmail).not.toHaveBeenCalled();
+    if (previous !== undefined) process.env.NEXT_PUBLIC_APP_DOMAIN = previous;
+  });
+
+  it('logs warning and returns 200 when email queue fails', async () => {
+    process.env.NEXT_PUBLIC_APP_DOMAIN = 'school.com';
+    mocks.mockSchoolFindOne.mockReturnValue(chainResult({ _id: 's1', name: 'Sunshine Academy' }));
+    mocks.mockUserFindOne.mockReturnValue(chainResult({ _id: 'u1', firstName: 'Admin', lastName: 'User', email: 'admin@school.com' }));
     mocks.mockPasswordResetTokenCreate.mockResolvedValueOnce({});
     mocks.mockQueueEmail.mockRejectedValueOnce(new Error('SMTP down'));
 

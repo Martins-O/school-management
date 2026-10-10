@@ -1,7 +1,25 @@
 npx lint-staged
 
-# Scan staged files for accidentally committed secrets
-SECRETS=$(git diff --cached --diff-filter=ACM -p | grep -iE '(MONGODB_URI=mongodb|NEXTAUTH_SECRET=|API_KEY=|AUTH_TOKEN=|password\s*[:=]\s*["\x27][^"\x27]{8,})' | grep -vE '^\+.*(change-me|example|your-|xxx|placeholder|example\.com)' || true)
+# Scan staged files for accidentally committed secrets.
+#
+# Scope notes:
+#  - Only ADDED lines are scanned. Context lines and diff hunk headers are
+#    ignored: they are already in the repository, and the `@@ ... @@ <context>`
+#    form previously tripped this scan (a neighbouring credential-style line in
+#    .env.example), producing false positives that train people to reach for
+#    --no-verify.
+#  - This hook's own diff is excluded, because the pattern below is literally
+#    present in this file and would otherwise match itself.
+#  - Keep the "no defaults" pattern in mind: a blank VALUE is not a secret,
+#    which is why .env.example placeholders pass.
+#  - The password branch uses [[:space:]] and a real quote class. The previous
+#    "\s*"/\x27 spelling compiled but never matched `password: "..."`, so that
+#    case was silently unscanned.
+SECRETS=$(git diff --cached --diff-filter=ACM -p -- . ':(exclude).husky/pre-commit' \
+  | grep -E '^\+[^+]' \
+  | grep -iE "(MONGODB_URI=mongodb|NEXTAUTH_SECRET=|API_KEY=|AUTH_TOKEN=|password[[:space:]]*[:=][[:space:]]*[\"'][^\"']{8,})" \
+  | grep -vE '(change-me|example|your-|xxx|placeholder|example\.com)' || true)
+
 if [ -n "$SECRETS" ]; then
   echo "⚠ Possible secrets detected in staged files:"
   echo "$SECRETS"
