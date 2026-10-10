@@ -3,11 +3,11 @@ name: CI/CD
 on:
   push:
     branches: [main, indev]
-  # `main` did not exist on this repository — the default branch is `indev` —
-  # so PRs never triggered this workflow and PRs #17/#18 showed no test run.
-  # Both are listed so the trigger is correct either way.
+  # No branch filter: every PR gets the full test job. This previously listed
+  # `[main]`, which does not exist on this repository (the default branch is
+  # `indev`), so PRs never triggered a test run. A filter would also exclude
+  # stacked PRs, which target a feature branch rather than the default.
   pull_request:
-    branches: [main, indev]
 
 jobs:
   test:
