@@ -7,6 +7,10 @@ const serverEnvSchema = z.object({
   NEXT_PUBLIC_APP_DOMAIN: z.string().min(1, 'NEXT_PUBLIC_APP_DOMAIN is required'),
   INTERNAL_API_TOKEN: z.string().min(1, 'INTERNAL_API_TOKEN is required'),
 
+  // Scheduled jobs. Optional at boot so a deployment without cron can still
+  // serve traffic, but the cron endpoints return 503 without it.
+  CRON_SECRET: z.string().optional(),
+
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
 
   SMTP_HOST: z.string().optional(),

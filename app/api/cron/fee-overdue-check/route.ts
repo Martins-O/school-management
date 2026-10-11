@@ -11,18 +11,16 @@ import { notify } from '@/lib/notification';
 import { queueEmail } from '@/lib/email/sendEmail';
 import { buildFeeReminderHtml } from '@/lib/email/templates/feeReminder';
 import {
-  apiForbidden,
   apiServerError,
   apiSuccess,
 } from '@/lib/api/response';
+import { verifyCronRequest } from '@/lib/api/cronAuth';
 
 const OVERDUE_WINDOW_HOURS = 48;
 
-export async function POST(request: NextRequest) {
-  const token = request.headers.get('x-internal-token');
-  if (token !== process.env.INTERNAL_API_TOKEN) {
-    return apiForbidden('Unauthorized');
-  }
+async function runFeeOverdueCheck(request: NextRequest) {
+  const denied = verifyCronRequest(request);
+  if (denied) return denied;
 
   try {
     await connectDB();
@@ -128,4 +126,18 @@ export async function POST(request: NextRequest) {
     Sentry.captureException(error);
     return apiServerError();
   }
+}
+
+/**
+ * Vercel Cron invokes scheduled paths with GET and authenticates using
+ * `Authorization: Bearer $CRON_SECRET`. This route previously exported only
+ * POST and checked a different header, so scheduled runs failed outright.
+ */
+export async function GET(request: NextRequest) {
+  return runFeeOverdueCheck(request);
+}
+
+/** Kept for manual invocation and for schedulers that can only POST. */
+export async function POST(request: NextRequest) {
+  return runFeeOverdueCheck(request);
 }

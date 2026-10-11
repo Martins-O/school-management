@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import crypto from 'crypto';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
 import { apiNotFound, apiForbidden, apiServerError } from '@/lib/api/response';
@@ -10,8 +11,16 @@ const querySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const token = request.headers.get('x-internal-token');
-  if (token !== process.env.INTERNAL_API_TOKEN) {
+  // Constant-time comparison; `!==` short-circuits on the first differing byte.
+  const token = request.headers.get('x-internal-token') ?? '';
+  const expected = process.env.INTERNAL_API_TOKEN;
+
+  if (
+    !expected ||
+    !token ||
+    token.length !== expected.length ||
+    !crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))
+  ) {
     return apiForbidden('Unauthorized');
   }
 

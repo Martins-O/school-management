@@ -10,6 +10,9 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/internal') ||
+    // Scheduled jobs authenticate with CRON_SECRET and iterate every tenant by
+    // design, so they must not be routed through tenant resolution.
+    pathname.startsWith('/api/cron') ||
     pathname.startsWith('/api/onboarding') ||
     pathname.startsWith('/api/health') ||
     pathname.startsWith('/_next') ||

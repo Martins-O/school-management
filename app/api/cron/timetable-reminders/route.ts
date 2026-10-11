@@ -6,27 +6,41 @@ import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
 import User from '@/lib/models/User';
 import School from '@/lib/models/School';
+// Imported so the schema is registered before `.populate('subjectId')` runs.
+// Without it Mongoose throws MissingSchemaError and the job 500s.
+import Subject from '@/lib/models/Subject';
+import Class from '@/lib/models/Class';
 import TimetableReminder from '@/lib/models/TimetableReminder';
 import { createNotification } from '@/lib/email/notificationHelpers';
 import { queueEmail } from '@/lib/email/sendEmail';
 import { buildClassReminderHtml } from '@/lib/email/templates/classReminder';
 import {
-  apiForbidden,
   apiServerError,
   apiSuccess,
 } from '@/lib/api/response';
+import { verifyCronRequest } from '@/lib/api/cronAuth';
 
 const REMINDER_WINDOW_MINUTES = 30;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-export async function POST(request: NextRequest) {
-  const token = request.headers.get('x-internal-token');
-  if (token !== process.env.INTERNAL_API_TOKEN) {
-    return apiForbidden('Unauthorized');
-  }
+/**
+ * Mongoose resolves `.populate()` targets through the global model registry, so
+ * the referenced schemas have to be registered in this module's graph.
+ * A plain `import Subject from ...` that nothing else reads is dropped by the
+ * bundler, which brought the job back with `MissingSchemaError`. Referencing
+ * the models from a function that is actually called keeps the dependency real.
+ */
+function referencedModels() {
+  return [Subject, Class];
+}
+
+async function runTimetableReminders(request: NextRequest) {
+  const denied = verifyCronRequest(request);
+  if (denied) return denied;
 
   try {
     await connectDB();
+    referencedModels();
 
     const now = new Date();
     const currentDay = now.getDay();
@@ -146,4 +160,18 @@ export async function POST(request: NextRequest) {
     Sentry.captureException(error);
     return apiServerError();
   }
+}
+
+/**
+ * Vercel Cron invokes scheduled paths with GET and authenticates using
+ * `Authorization: Bearer $CRON_SECRET`. This route previously exported only
+ * POST and checked a different header, so scheduled runs failed outright.
+ */
+export async function GET(request: NextRequest) {
+  return runTimetableReminders(request);
+}
+
+/** Kept for manual invocation and for schedulers that can only POST. */
+export async function POST(request: NextRequest) {
+  return runTimetableReminders(request);
 }
