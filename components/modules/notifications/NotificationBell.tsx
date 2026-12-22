@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, CheckCheck } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useRouter } from 'next/navigation';
 
@@ -20,14 +20,6 @@ export function NotificationBell() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  function handleToggle() {
-    setOpen((prev) => !prev);
-  }
-
-  function handleMarkAllRead() {
-    markAsRead();
-  }
 
   function handleNotificationClick(id: string) {
     markSingleAsRead(id);
@@ -52,28 +44,31 @@ export function NotificationBell() {
   return (
     <div ref={dropdownRef} className="relative">
       <button
-        onClick={handleToggle}
-        className="relative p-2 rounded-xl hover:bg-background transition-colors"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border bg-surface transition-colors hover:border-border-strong hover:bg-background ${
+          open ? 'border-primary/40 text-primary ring-4 ring-primary/10' : 'border-border text-text-secondary'
+        }`}
         aria-label="Notifications"
+        aria-expanded={open}
       >
-        <Bell className="h-5 w-5 text-text-secondary" />
+        <Bell className="h-[18px] w-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white leading-none">
+          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-none text-white ring-2 ring-surface">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 bg-surface border border-border rounded-2xl shadow-xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-            <h3 className="text-sm font-bold text-text-primary">Notifications</h3>
+        <div className="animate-in fade-in slide-in-from-top-3 absolute right-0 z-50 mt-3 w-[320px] overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+            <h3 className="font-display text-lg font-semibold text-text-primary">Notifications</h3>
             {unreadCount > 0 && (
               <button
-                onClick={handleMarkAllRead}
-                className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                onClick={() => markAsRead()}
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary transition-colors hover:text-primary-dark"
               >
-                Mark all read
+                <CheckCheck className="h-3.5 w-3.5" /> Mark all read
               </button>
             )}
           </div>
@@ -81,7 +76,9 @@ export function NotificationBell() {
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="py-10 text-center">
-                <Bell className="h-8 w-8 text-text-muted mx-auto mb-2" />
+                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-background text-text-muted">
+                  <Bell className="h-5 w-5" />
+                </div>
                 <p className="text-sm text-text-secondary">No notifications yet</p>
               </div>
             ) : (
@@ -89,16 +86,16 @@ export function NotificationBell() {
                 <button
                   key={n._id}
                   onClick={() => handleNotificationClick(n._id)}
-                  className={`w-full text-left px-4 py-3 border-b border-border/50 hover:bg-background transition-colors ${
+                  className={`w-full border-b border-border/60 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-background ${
                     !n.isRead ? 'bg-primary-light/40' : ''
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${n.isRead ? 'bg-transparent' : 'bg-primary'}`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-text-primary truncate">{n.title}</p>
-                      <p className="text-xs text-text-secondary line-clamp-2 mt-0.5">{n.message}</p>
-                      <p className="text-[10px] text-text-muted mt-1">{timeAgo(n.createdAt)}</p>
+                    <div className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.isRead ? 'bg-transparent' : 'bg-primary'}`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-text-primary">{n.title}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-text-secondary">{n.message}</p>
+                      <p className="mt-1 text-[10px] text-text-muted">{timeAgo(n.createdAt)}</p>
                     </div>
                   </div>
                 </button>
@@ -109,7 +106,7 @@ export function NotificationBell() {
           <div className="border-t border-border p-2">
             <button
               onClick={handleViewAll}
-              className="w-full py-2 text-center text-sm font-semibold text-primary hover:bg-background rounded-xl transition-colors"
+              className="w-full rounded-xl py-2 text-center text-xs font-semibold text-primary transition-colors hover:bg-primary-light"
             >
               View all notifications
             </button>

@@ -35,7 +35,7 @@ export function Select({
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-text-primary">
+        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
           {label}
         </label>
       )}
@@ -44,10 +44,10 @@ export function Select({
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className={`block w-full rounded-md border px-3 py-2 text-sm text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted ${
-          error ? 'border-danger' : 'border-border'
+        aria-invalid={error ? true : undefined}
+        className={`block h-11 w-full rounded-xl border bg-surface px-3.5 text-sm text-text-primary shadow-xs transition-all duration-150 hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted ${
+          error ? 'border-danger' : 'border-border-strong/80'
         }`}
-        style={{ height: '40px' }}
       >
         {placeholder && (
           <option value="" disabled>
@@ -60,9 +60,7 @@ export function Select({
           </option>
         ))}
       </select>
-      {error && (
-        <p className="mt-1 text-xs text-danger">{error}</p>
-      )}
+      {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
     </div>
   );
 }

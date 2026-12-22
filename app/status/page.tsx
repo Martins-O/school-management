@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, Activity, Database, Server, RefreshCw } from 'lucide-react';
 
 interface HealthStatus {
   status: 'ok' | 'degraded' | 'error';
@@ -51,62 +53,165 @@ export default function StatusPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const overallStatus = error ? 'error' : health?.status === 'ok' ? 'operational' : 'degraded';
-  const statusColor = overallStatus === 'operational' ? '#22c55e' : overallStatus === 'degraded' ? '#f59e0b' : '#ef4444';
+  const overallStatus = error ? 'error' : !health ? 'pending' : health.status === 'ok' ? 'operational' : 'degraded';
+
+  const statusMeta = {
+    operational: {
+      label: 'All systems operational',
+      text: 'Every core service is responding normally.',
+      pill: 'bg-success-light text-success',
+      dot: 'bg-success',
+    },
+    degraded: {
+      label: 'Degraded performance',
+      text: 'Some services are slow or partly unavailable.',
+      pill: 'bg-warning-light text-warning',
+      dot: 'bg-warning',
+    },
+    error: {
+      label: 'System outage',
+      text: 'We could not reach the health endpoint.',
+      pill: 'bg-danger-light text-danger',
+      dot: 'bg-danger',
+    },
+    pending: {
+      label: 'Checking systems...',
+      text: 'Waiting for the first health report.',
+      pill: 'bg-info-light text-info',
+      dot: 'bg-info animate-pulse',
+    },
+  }[overallStatus];
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif', maxWidth: '600px', margin: '0 auto' }}>
-      <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>System Status</h1>
-      <p style={{ color: '#666', marginBottom: '2rem' }}>School Management System</p>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-cream">
+      <div className="pointer-events-none absolute inset-0 bg-grid-dark bg-grid [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+      <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
 
-      <div style={{
-        padding: '1rem 1.5rem',
-        borderRadius: '8px',
-        border: `1px solid ${statusColor}33`,
-        backgroundColor: `${statusColor}0a`,
-        marginBottom: '1.5rem',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: statusColor }} />
-          <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>
-            {overallStatus === 'operational' ? 'All Systems Operational' :
-             overallStatus === 'degraded' ? 'Degraded Performance' : 'System Outage'}
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-6 sm:px-8">
+        <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
+          Edu<span className="text-primary">Core</span> <span className="font-sans text-xs font-medium text-text-muted">Status</span>
+        </span>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary shadow-xs transition-colors hover:border-primary/30 hover:text-primary"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to home
+        </Link>
+      </header>
+
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
+        <div className="max-w-2xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-light px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+            <Activity className="h-3.5 w-3.5" /> Live service health
           </span>
+          <h1 className="mt-5 text-balance font-display text-[40px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[48px]">
+            System status
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-text-secondary">
+            Current health of the EduCore application and database. This page refreshes automatically every 30 seconds.
+          </p>
         </div>
-      </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <tbody>
-          <StatusRow label="API" status={error ? 'error' : health ? 'ok' : 'pending'} />
-          <StatusRow label="Database" status={health?.db === 'connected' ? 'ok' : health?.db ? 'error' : 'pending'} />
-        </tbody>
-      </table>
+        <section className={`mt-8 flex flex-col gap-4 rounded-2xl border p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between ${
+          overallStatus === 'operational'
+            ? 'border-success/20 bg-success-light/60'
+            : overallStatus === 'error'
+              ? 'border-danger/20 bg-danger-light/60'
+              : 'border-warning/20 bg-warning-light/60'
+        }`}>
+          <div className="flex items-start gap-3.5">
+            <span className={`mt-1 flex h-3 w-3 shrink-0 rounded-full ${statusMeta.dot}`} />
+            <div>
+              <h2 className="font-display text-[24px] font-semibold text-text-primary">{statusMeta.label}</h2>
+              <p className="mt-1 text-sm text-text-secondary">{statusMeta.text}</p>
+            </div>
+          </div>
+          <button
+            onClick={checkHealth}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary shadow-xs transition-colors hover:border-primary/30 hover:text-primary"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh now
+          </button>
+        </section>
 
-      <div style={{ marginTop: '2rem', fontSize: '0.85rem', color: '#999' }}>
-        {health && (
-          <>
-            <p>Version: {health.version} | Uptime: {formatUptime(health.uptime)}</p>
-          </>
-        )}
-        {lastChecked && (
-          <p>Last checked: {lastChecked.toLocaleTimeString()}</p>
-        )}
-        <p>Auto-refreshes every {CHECK_INTERVAL / 1000}s</p>
-      </div>
+        <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="border-b border-border px-6 py-4">
+            <h2 className="font-display text-xl font-semibold text-text-primary">Components</h2>
+          </div>
+          <div className="divide-y divide-border">
+            <StatusRow
+              icon={Server}
+              label="Application API"
+              detail="Next.js route handlers"
+              status={error ? 'error' : health ? (health.status === 'ok' ? 'ok' : 'degraded') : 'pending'}
+            />
+            <StatusRow
+              icon={Database}
+              label="Database"
+              detail="MongoDB connection"
+              status={health?.db === 'connected' ? 'ok' : health?.db ? 'error' : 'pending'}
+            />
+          </div>
+        </section>
+
+        <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Version</p>
+            <p className="mt-2 font-mono text-lg font-semibold text-text-primary">{health?.version ?? '—'}</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Uptime</p>
+            <p className="mt-2 font-mono text-lg font-semibold text-text-primary">{health ? formatUptime(health.uptime) : '—'}</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Last checked</p>
+            <p className="mt-2 font-mono text-lg font-semibold text-text-primary">
+              {lastChecked ? lastChecked.toLocaleTimeString() : '—'}
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="relative z-10 mx-auto w-full max-w-5xl px-5 py-6 text-[11px] text-text-muted sm:px-8">
+        EduCore status monitor · Auto-refreshes every {CHECK_INTERVAL / 1000}s
+      </footer>
     </div>
   );
 }
 
-function StatusRow({ label, status }: { label: string; status: string }) {
-  const color = status === 'ok' ? '#22c55e' : status === 'error' ? '#ef4444' : '#999';
-  const text = status === 'ok' ? 'Operational' : status === 'error' ? 'Down' : 'Checking...';
+function StatusRow({
+  icon: Icon,
+  label,
+  detail,
+  status,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  detail: string;
+  status: string;
+}) {
+  const meta = {
+    ok: { text: 'Operational', classes: 'bg-success-light text-success', dot: 'bg-success' },
+    degraded: { text: 'Degraded', classes: 'bg-warning-light text-warning', dot: 'bg-warning' },
+    error: { text: 'Unavailable', classes: 'bg-danger-light text-danger', dot: 'bg-danger' },
+    pending: { text: 'Checking...', classes: 'bg-info-light text-info', dot: 'bg-info animate-pulse' },
+  }[status] ?? { text: 'Unknown', classes: 'bg-background text-text-muted', dot: 'bg-text-muted' };
 
   return (
-    <tr style={{ borderTop: '1px solid #eee' }}>
-      <td style={{ padding: '0.75rem 0', fontWeight: 500 }}>{label}</td>
-      <td style={{ padding: '0.75rem 0', textAlign: 'right', color }}>
-        {text}
-      </td>
-    </tr>
+    <div className="flex items-center justify-between gap-4 px-6 py-4">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-background text-text-secondary">
+          <Icon className="h-4.5 w-4.5" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-text-primary">{label}</p>
+          <p className="mt-0.5 truncate text-xs text-text-muted">{detail}</p>
+        </div>
+      </div>
+      <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${meta.classes}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+        {meta.text}
+      </span>
+    </div>
   );
 }

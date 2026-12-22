@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'accent';
   size?: 'sm' | 'default' | 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
@@ -18,22 +18,24 @@ interface ButtonProps {
 
 const variantStyles: Record<string, string> = {
   primary:
-    'bg-primary text-white hover:bg-primary-dark focus:ring-primary focus:ring-opacity-40',
+    'bg-primary text-white shadow-sm hover:bg-primary-dark active:bg-primary-dark',
   secondary:
-    'bg-surface text-text-primary border border-border hover:bg-background focus:ring-border',
+    'bg-surface text-text-primary border border-border-strong/80 hover:border-primary/40 hover:bg-primary-light/50',
   danger:
-    'bg-danger text-white hover:bg-red-700 focus:ring-danger focus:ring-opacity-40',
+    'bg-danger text-white shadow-sm hover:bg-danger/90 active:bg-danger/90',
   ghost:
-    'bg-transparent text-text-secondary hover:bg-background focus:ring-border',
+    'bg-transparent text-text-secondary hover:bg-primary-light/60 hover:text-primary',
   outline:
-    'bg-transparent text-text-primary border border-border hover:bg-background focus:ring-border',
+    'bg-transparent text-text-primary border border-border-strong hover:border-primary/40 hover:bg-primary-light/40',
+  accent:
+    'bg-accent text-white shadow-sm hover:bg-accent-dark active:bg-accent-dark',
 };
 
 const sizeStyles: Record<string, string> = {
-  sm: 'h-8 px-3 text-xs',
-  default: 'h-9 px-4 text-sm',
-  md: 'h-9 px-4 text-sm',
-  lg: 'h-10 px-5 text-sm',
+  sm: 'h-8 px-3 text-xs rounded-lg',
+  default: 'h-10 px-4 text-sm rounded-xl',
+  md: 'h-10 px-4 text-sm rounded-xl',
+  lg: 'h-11 px-5 text-sm rounded-xl',
 };
 
 export function Button({
@@ -53,7 +55,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50 ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       {!loading && IconLeft && <IconLeft className="h-4 w-4" />}

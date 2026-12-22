@@ -28,10 +28,10 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl
     const parsed = feedbackQuerySchema.safeParse({
-      category: searchParams.get('category'),
-      status: searchParams.get('status'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
+      category: searchParams.get('category') || undefined,
+      status: searchParams.get('status') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
     })
     if (!parsed.success) return apiBadRequest('Invalid query parameters')
 

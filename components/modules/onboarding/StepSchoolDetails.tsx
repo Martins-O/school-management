@@ -14,7 +14,7 @@ export function StepSchoolDetails({ form, updateField, schoolTypes }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-text-primary">School Details</h3>
+        <h3 className="font-display text-[24px] font-semibold text-text-primary">School details</h3>
         <p className="text-sm text-text-secondary mt-0.5">
           Basic information about your institution.
         </p>
@@ -44,7 +44,7 @@ export function StepSchoolDetails({ form, updateField, schoolTypes }: Props) {
                 className={`relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all text-center ${
                   selected
                     ? 'border-primary bg-primary/5 text-primary'
-                    : 'border-border bg-white text-text-secondary hover:border-border/80 hover:bg-gray-50'
+                    : 'border-border bg-surface text-text-secondary hover:border-primary/30 hover:bg-primary-light/30'
                 }`}
               >
                 <Icon className="h-6 w-6" />

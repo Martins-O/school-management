@@ -40,7 +40,7 @@ function SkeletonRow({ columns }: { columns: number }) {
   return (
     <tr>
       {Array.from({ length: columns }).map((_, i) => (
-        <td key={i} className="px-6 py-3">
+        <td key={i} className="px-5 py-4">
           <div className="skeleton h-4 w-full" />
         </td>
       ))}
@@ -61,67 +61,71 @@ export function Table<T>({
   onPageChange,
 }: TableProps<T>) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
-      <table className="min-w-full divide-y divide-border">
-        <thead className="bg-background">
-          <tr>
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                className={`px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider ${col.className ?? ''}`}
-                style={col.width ? { width: col.width } : undefined}
-              >
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border bg-surface">
-          {loading ? (
-            Array.from({ length: 5 }).map((_, i) => (
-              <SkeletonRow key={i} columns={columns.length} />
-            ))
-          ) : data.length === 0 && emptyState ? (
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-border">
+          <thead className="bg-background/70">
             <tr>
-              <td colSpan={columns.length} className="px-6 py-8">
-                <EmptyState
-                  icon={emptyState.icon}
-                  title={emptyState.title}
-                  description={emptyState.description}
-                  action={emptyState.action}
-                />
-              </td>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  className={`px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted ${col.className ?? ''}`}
+                  style={col.width ? { width: col.width } : undefined}
+                >
+                  {col.header}
+                </th>
+              ))}
             </tr>
-          ) : data.length === 0 ? (
-            <tr>
-              <td
-                colSpan={columns.length}
-                className="px-6 py-12 text-center text-sm text-text-muted"
-              >
-                {emptyMessage}
-              </td>
-            </tr>
-          ) : (
-            data.map((item, i) => (
-              <tr
-                key={(item as Record<string, unknown>)._id as string ?? i}
-                onClick={onRowClick ? () => onRowClick(item) : undefined}
-                className={`h-12 ${onRowClick ? 'cursor-pointer hover:bg-background' : ''}`}
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`px-6 py-3 text-sm text-text-primary whitespace-nowrap ${col.className ?? ''}`}
-                    style={col.width ? { width: col.width } : undefined}
-                  >
-                    {col.render(item)}
-                  </td>
-                ))}
+          </thead>
+          <tbody className="divide-y divide-border bg-surface">
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <SkeletonRow key={i} columns={columns.length} />
+              ))
+            ) : data.length === 0 && emptyState ? (
+              <tr>
+                <td colSpan={columns.length} className="px-5 py-8">
+                  <EmptyState
+                    icon={emptyState.icon}
+                    title={emptyState.title}
+                    description={emptyState.description}
+                    action={emptyState.action}
+                  />
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : data.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="px-5 py-14 text-center text-sm text-text-muted"
+                >
+                  {emptyMessage}
+                </td>
+              </tr>
+            ) : (
+              data.map((item, i) => (
+                <tr
+                  key={((item as Record<string, unknown>)._id as string) ?? i}
+                  onClick={onRowClick ? () => onRowClick(item) : undefined}
+                  className={`h-14 transition-colors ${
+                    onRowClick ? 'cursor-pointer hover:bg-primary-light/40' : 'hover:bg-background/40'
+                  }`}
+                >
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={`whitespace-nowrap px-5 py-3.5 text-sm text-text-primary ${col.className ?? ''}`}
+                      style={col.width ? { width: col.width } : undefined}
+                    >
+                      {col.render(item)}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
       {page !== undefined && pageSize !== undefined && total !== undefined && onPageChange && (
         <Pagination page={page} pageSize={pageSize} total={total} onChange={onPageChange} />
       )}

@@ -13,12 +13,12 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface px-6 py-16 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-light">
-        <Icon className="h-6 w-6 text-primary" />
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong/70 bg-background/40 px-6 py-14 text-center">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-light text-primary ring-1 ring-inset ring-primary/10">
+        <Icon className="h-6 w-6" />
       </div>
-      <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-text-muted">{description}</p>
+      <h3 className="font-display text-xl font-semibold text-text-primary">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-sm text-text-secondary">{description}</p>
       {action && (
         <Button onClick={action.onClick} className="mt-6">
           {action.label}

@@ -11,6 +11,9 @@ import {
   TrendingUp,
   TrendingDown,
   BookOpen,
+  ArrowRight,
+  CalendarDays,
+  Sparkles,
 } from 'lucide-react';
 
 interface DashboardStats {
@@ -34,13 +37,14 @@ interface DashboardStats {
 
 function StatCardSkeleton() {
   return (
-    <div className="rounded-lg border border-border bg-surface p-6">
-      <div className="flex items-center gap-4">
-        <div className="skeleton h-10 w-10 rounded-lg" />
-        <div className="flex-1 space-y-2">
-          <div className="skeleton h-3 w-20" />
-          <div className="skeleton h-8 w-28" />
-        </div>
+    <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <div className="flex items-start justify-between">
+        <div className="skeleton h-10 w-10 rounded-xl" />
+        <div className="skeleton h-3 w-12" />
+      </div>
+      <div className="mt-5 space-y-2">
+        <div className="skeleton h-7 w-24" />
+        <div className="skeleton h-3 w-28" />
       </div>
     </div>
   );
@@ -48,9 +52,12 @@ function StatCardSkeleton() {
 
 function TableSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="skeleton h-5 w-full" style={{ width: `${70 + Math.random() * 30}%` }} />
+        <div key={i} className="flex items-center justify-between gap-4">
+          <div className="skeleton h-4 w-1/2" />
+          <div className="skeleton h-4 w-16" />
+        </div>
       ))}
     </div>
   );
@@ -61,7 +68,6 @@ export default function DashboardPage() {
   const isAdmin = session?.user?.role === 'ADMIN';
   const isTeacher = session?.user?.role === 'TEACHER';
   const isLoadingSession = status === 'loading';
-
 
   const router = useRouter();
 
@@ -106,45 +112,69 @@ export default function DashboardPage() {
     if (value === 0) return null;
     const isPositive = value > 0;
     return (
-      <span className={`flex items-center text-xs font-bold ${isPositive ? 'text-success' : 'text-danger'}`}>
-        {isPositive ? <TrendingUp className="h-3 w-3 mr-0.5" /> : <TrendingDown className="h-3 w-3 mr-0.5" />}
+      <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+        isPositive ? 'bg-success-light text-success' : 'bg-danger-light text-danger'
+      }`}>
+        {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
         {Math.abs(value)}%
       </span>
     );
   }
 
   const userName = session?.user?.firstName || 'Principal';
+  const currency = stats?.currency || '';
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      
-      {/* Greetings Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-primary to-indigo-600 rounded-3xl p-6 md:p-8 text-white shadow-xl shadow-primary/10">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20 blur-2xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-48 h-48 bg-indigo-500/10 rounded-full blur-xl pointer-events-none" />
-        
-        <div className="relative z-10 max-w-xl space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold tracking-wide text-indigo-150">
-            <span>✨ Academic Ledger OS</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
-            Welcome back, {userName}
-          </h1>
-          <p className="text-sm md:text-base text-white/80 leading-relaxed font-medium">
-            Here&apos;s an overview of today&apos;s status in your school workspace. All systems are operating normally.
-          </p>
+    <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 duration-300">
+      {/* Greeting banner */}
+      <section className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-lg sm:p-8">
+        <div className="pointer-events-none absolute inset-0 bg-grid-white bg-grid opacity-40" />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-primary/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-accent/20 blur-3xl" />
 
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/75">
+              <Sparkles className="h-3.5 w-3.5 text-[#8FD9C2]" />
+              {isTeacher ? 'Teacher workspace' : 'School overview'}
+            </span>
+            <h1 className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.1] tracking-tight text-white sm:text-[42px]">
+              Welcome back, {userName}.
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">
+              {isTeacher
+                ? 'Here is today’s snapshot of your classes, attendance, and upcoming lessons.'
+                : 'Here is today’s snapshot of students, attendance, staff, and fee collections across your school.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              onClick={() => router.push('/attendance')}
+              className="inline-flex items-center gap-2 rounded-xl bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white"
+            >
+              <ClipboardCheck className="h-4 w-4" /> Take attendance
+            </button>
+            {isAdmin && (
+              <button
+                onClick={() => router.push('/students/new')}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                <Users className="h-4 w-4" /> Add student
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
 
       {error && (
-        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger flex items-start gap-2.5">
-          <span>{error}</span>
+        <div className="rounded-2xl border border-danger/20 bg-danger-light p-4 text-sm font-medium text-danger">
+          {error}
         </div>
       )}
 
-      {/* Premium Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Stats grid */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {loading ? (
           <>
             <StatCardSkeleton />
@@ -154,155 +184,165 @@ export default function DashboardPage() {
           </>
         ) : (
           <>
-            {/* Total Students Card */}
-            <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-bl-full transition-all duration-300 group-hover:bg-primary/10" />
-              <div className="flex items-center justify-between">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">
-                  {isTeacher ? 'My Students' : 'Total Students'}
-                </span>
-                <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+            <button
+              type="button"
+              onClick={() => router.push('/students')}
+              className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary">
                   <Users className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="mt-4">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                    {stats?.totalStudents ?? 0}
-                  </h3>
-                  <TrendBadge value={stats?.trends?.students ?? 0} />
-                </div>
-                <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> {isTeacher ? 'Assigned cohorts' : 'Live cohorts'}
-                </p>
-              </div>
-            </div>
-
-            {/* Total Staff / Classes Card */}
-            <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
-              <div className="flex items-center justify-between">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">
-                  {isLoadingSession ? '...' : isTeacher ? 'Assigned Classes' : 'Academic Staff'}
                 </span>
-                <div className="p-2.5 rounded-xl bg-info/10 text-info">
+                <TrendBadge value={stats?.trends?.students ?? 0} />
+              </div>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                {isTeacher ? 'My students' : 'Total students'}
+              </p>
+              <div className="mt-1.5 flex items-end justify-between gap-2">
+                <h2 className="font-display text-[34px] font-semibold leading-none tracking-tight text-text-primary">
+                  {stats?.totalStudents ?? 0}
+                </h2>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => router.push(isTeacher ? '/classes' : '/staff')}
+              className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-info/30 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-info-light text-info">
                   <Building2 className="h-5 w-5" />
-                </div>
+                </span>
+                <TrendBadge value={stats?.trends?.staff ?? 0} />
               </div>
-              <div className="mt-4">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                    {isTeacher ? (stats?.assignedClassCount ?? 0) : (stats?.totalStaff ?? 0)}
-                  </h3>
-                  <TrendBadge value={stats?.trends?.staff ?? 0} />
-                </div>
-                <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-info" /> {isTeacher ? 'Active streams' : 'Academic teachers'}
-                </p>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                {isLoadingSession ? 'Loading...' : isTeacher ? 'Assigned classes' : 'Academic staff'}
+              </p>
+              <div className="mt-1.5 flex items-end justify-between gap-2">
+                <h2 className="font-display text-[34px] font-semibold leading-none tracking-tight text-text-primary">
+                  {isTeacher ? (stats?.assignedClassCount ?? 0) : (stats?.totalStaff ?? 0)}
+                </h2>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-info" />
               </div>
-            </div>
+            </button>
 
-            {/* Attendance Today Card */}
-            <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-success/5 rounded-bl-full transition-all duration-300 group-hover:bg-success/10" />
-              <div className="flex items-center justify-between">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Attendance Rate</span>
-                <div className="p-2.5 rounded-xl bg-success/10 text-success">
+            <button
+              type="button"
+              onClick={() => router.push('/attendance')}
+              className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-success/30 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-light text-success">
                   <ClipboardCheck className="h-5 w-5" />
-                </div>
+                </span>
+                <TrendBadge value={stats?.trends?.attendance ?? 0} />
               </div>
-              <div className="mt-4">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                    {attendanceRate}%
-                  </h3>
-                  <TrendBadge value={stats?.trends?.attendance ?? 0} />
-                </div>
-                <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-success" /> Present today
-                </p>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                Attendance rate
+              </p>
+              <div className="mt-1.5 flex items-end justify-between gap-2">
+                <h2 className="font-display text-[34px] font-semibold leading-none tracking-tight text-text-primary">
+                  {attendanceRate}%
+                </h2>
+                <span className="text-[11px] font-medium text-text-muted">
+                  {stats?.attendanceToday ?? 0} of {stats?.attendanceTotal ?? 0} present
+                </span>
               </div>
-            </div>
+            </button>
 
-            {/* Fourth Card: Fees for Admin, Subjects for Teacher */}
             {isAdmin ? (
-              <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Outstanding Fees</span>
-                  <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
+              <button
+                type="button"
+                onClick={() => router.push('/finance')}
+                className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-light text-accent-dark">
                     <Banknote className="h-5 w-5" />
-                  </div>
+                  </span>
+                  <TrendBadge value={stats?.trends?.fees ?? 0} />
                 </div>
-                <div className="mt-4">
-                  <div className="flex items-baseline gap-2">
-                    <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                      {stats?.currency ? `${stats.currency} ` : ''}{stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
-                    </h3>
-                    <TrendBadge value={stats?.trends?.fees ?? 0} />
-                  </div>
-                  <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-danger" /> Pending collections
-                  </p>
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                  Outstanding fees
+                </p>
+                <div className="mt-1.5 flex items-end justify-between gap-2">
+                  <h2 className="truncate font-display text-[28px] font-semibold leading-none tracking-tight text-text-primary">
+                    {currency ? `${currency} ` : ''}{stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
+                  </h2>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-dark" />
                 </div>
-              </div>
+              </button>
             ) : isTeacher ? (
-              <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Assigned Subjects</span>
-                  <div className="p-2.5 rounded-xl bg-warning/10 text-warning">
+              <button
+                type="button"
+                onClick={() => router.push('/academic')}
+                className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-light text-accent-dark">
                     <BookOpen className="h-5 w-5" />
-                  </div>
+                  </span>
                 </div>
-                <div className="mt-4">
-                  <div className="flex items-baseline gap-2">
-                    <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-                      {stats?.totalSubjects ?? 0}
-                    </h3>
-                  </div>
-                  <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-warning" /> Specialized curriculum
-                  </p>
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                  Assigned subjects
+                </p>
+                <div className="mt-1.5 flex items-end justify-between gap-2">
+                  <h2 className="font-display text-[34px] font-semibold leading-none tracking-tight text-text-primary">
+                    {stats?.totalSubjects ?? 0}
+                  </h2>
+                  <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-dark" />
                 </div>
-              </div>
+              </button>
             ) : null}
           </>
         )}
-      </div>
+      </section>
 
-      {/* Info Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        {/* Recent Attendance Panel */}
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
-          <div className="flex items-center justify-between pb-4 border-b border-border/60 mb-4">
-            <h2 className="text-base font-extrabold uppercase tracking-wider text-text-primary flex items-center gap-2">
-              <ClipboardCheck className="h-4.5 w-4.5 text-primary" />
-              <span>Recent Attendance Actions</span>
+      {/* Activity panels */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold text-text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-success-light text-success">
+                <ClipboardCheck className="h-4 w-4" />
+              </span>
+              Recent attendance
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 bg-primary/10 text-primary rounded-full">Today</span>
+            <button
+              onClick={() => router.push('/attendance')}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              View all
+            </button>
           </div>
 
           {loading ? (
             <TableSkeleton rows={5} />
           ) : !stats?.recentAttendance || stats.recentAttendance.length === 0 ? (
             <div className="py-12 text-center">
-              <ClipboardCheck className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40" />
-              <p className="text-sm font-semibold text-text-secondary">No attendance actions recorded today.</p>
-              <p className="text-xs text-text-muted mt-0.5">Records will list here as teachers take attendance.</p>
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-background text-text-muted">
+                <ClipboardCheck className="h-5 w-5" />
+              </div>
+              <p className="text-sm font-semibold text-text-primary">No attendance recorded today</p>
+              <p className="mt-1 text-xs text-text-secondary">Records will appear here as teachers mark their registers.</p>
             </div>
           ) : (
-            <div className="divide-y divide-border/60">
+            <div className="divide-y divide-border">
               {stats.recentAttendance.map((item, i) => (
-                <div key={i} className="flex items-center justify-between py-3 group">
-                  <div className="flex items-center gap-3">
-                    <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                    <span className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{item.name}</span>
+                <div key={i} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-[11px] font-semibold text-primary">
+                      {item.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                    </span>
+                    <span className="truncate text-sm font-semibold text-text-primary">{item.name}</span>
                   </div>
-                  <div className="flex items-center gap-4 text-xs font-semibold text-text-muted">
-                    <span className="px-2.5 py-0.5 bg-success/15 text-success border border-success/10 rounded-full text-[10px]">{item.status}</span>
-                    <span>{item.date}</span>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="rounded-full bg-success-light px-2.5 py-0.5 text-[10px] font-semibold text-success">
+                      {item.status}
+                    </span>
+                    <span className="hidden text-[11px] text-text-muted sm:inline">{item.date}</span>
                   </div>
                 </div>
               ))}
@@ -310,39 +350,49 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Upcoming Timetable Panel */}
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
-          <div className="flex items-center justify-between pb-4 border-b border-border/60 mb-4">
-            <h2 className="text-base font-extrabold uppercase tracking-wider text-text-primary flex items-center gap-2">
-              <Building2 className="h-4.5 w-4.5 text-info" />
-              <span>Upcoming Subject Blocks</span>
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold text-text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-info-light text-info">
+                <CalendarDays className="h-4 w-4" />
+              </span>
+              Upcoming lessons
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 bg-info/10 text-info rounded-full">Next up</span>
+            <button
+              onClick={() => router.push('/academic/timetable')}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Timetable
+            </button>
           </div>
 
           {loading ? (
             <TableSkeleton rows={5} />
           ) : !stats?.upcomingTimetable || stats.upcomingTimetable.length === 0 ? (
             <div className="py-12 text-center">
-              <Building2 className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40" />
-              <p className="text-sm font-semibold text-text-secondary">No scheduled subject slots.</p>
-              <p className="text-xs text-text-muted mt-0.5">Classes and subject slots will sync here.</p>
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-background text-text-muted">
+                <CalendarDays className="h-5 w-5" />
+              </div>
+              <p className="text-sm font-semibold text-text-primary">No scheduled lessons</p>
+              <p className="mt-1 text-xs text-text-secondary">Timetable slots will appear here once lessons are added.</p>
             </div>
           ) : (
-            <div className="divide-y divide-border/60">
+            <div className="divide-y divide-border">
               {stats.upcomingTimetable.map((item, i) => (
-                <div key={i} className="flex items-center justify-between py-3 group">
-                  <div>
-                    <span className="text-sm font-bold text-text-primary group-hover:text-info transition-colors">{item.subject}</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 bg-background border border-border text-text-secondary rounded-md ml-2">{item.class}</span>
+                <div key={i} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-text-primary">{item.subject}</p>
+                    <p className="mt-0.5 text-[11px] text-text-secondary">{item.class}</p>
                   </div>
-                  <span className="text-xs font-semibold text-text-muted font-mono">{item.day} at {item.time}</span>
+                  <span className="shrink-0 rounded-lg bg-background px-2.5 py-1 font-mono text-[11px] font-medium text-text-secondary">
+                    {item.day} · {item.time}
+                  </span>
                 </div>
               ))}
             </div>
           )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import {
   Users,
   BookOpen,
@@ -10,679 +9,866 @@ import {
   Banknote,
   ArrowRight,
   Check,
-  Globe,
-  Sparkles,
-  ClipboardCheck,
   ShieldCheck,
-  HelpCircle,
-  TrendingUp,
+  ClipboardCheck,
   BarChart3,
   FileText,
   Lock,
+  Menu,
+  X,
+  Sparkles,
+  ChevronDown,
+  CalendarDays,
+  ScrollText,
+  Layers,
 } from 'lucide-react';
 
-const ThreeBackground = dynamic(() => import('@/components/landing/ThreeBackground'), {
-  ssr: false,
-});
-
-interface TabItem {
+interface FeatureTab {
   id: string;
   title: string;
   icon: React.ReactNode;
   tagline: string;
   description: string;
   points: string[];
-  color: string;
   preview: React.ReactNode;
 }
 
+const faqs = [
+  {
+    q: 'How is each school’s data kept separate?',
+    a: 'Every school is its own tenant. Every database query is filtered by the school ID from the signed-in session. A user from one school cannot read or change records from another school.',
+  },
+  {
+    q: 'Can we use our own grading system?',
+    a: 'Yes. Choose percentage scores or letter grades with your own boundaries during onboarding. Raw scores are always stored, so the display can change later without losing data.',
+  },
+  {
+    q: 'How do staff reach their school portal?',
+    a: 'Each school gets a unique subdomain and portal slug. Staff open the portal finder, enter the slug, and sign in to their own school workspace.',
+  },
+  {
+    q: 'Are report cards ready to print?',
+    a: 'Yes. EduCore builds A4 report cards with student details, term grades, attendance, remarks, and the class teacher name. Download one student or export the whole class.',
+  },
+];
+
 export default function Home() {
   const router = useRouter();
-
   const [activeTab, setActiveTab] = useState('students');
-  const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+  const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const featuresTabs: TabItem[] = [
+  const featuresTabs: FeatureTab[] = [
     {
       id: 'students',
-      title: 'Student Management',
-      icon: <Users className="h-5 w-5" />,
-      tagline: 'Complete Lifecycle Tracking',
-      description: 'Streamline enrollments, withdrawals, and student profiles with legal precision and ease.',
+      title: 'Students',
+      icon: <Users className="h-4 w-4" />,
+      tagline: 'One record for every learner',
+      description:
+        'Keep enrollment, guardians, classes, and status in one place. Find any student in seconds and keep records clean from first day to graduation.',
       points: [
-        'Detailed biographical, medical, and guardian contact ledgers',
-        'Automatic form/class group sorting and status assignment',
-        'Dynamic enrollment, graduation, and withdrawal pipelines',
-        'Secure multi-guardian communication channels',
+        'Complete profiles with guardian contacts and enrollment dates',
+        'Class assignment and transfer in a few clicks',
+        'Withdrawal and graduation workflows that keep history intact',
+        'Search, filters, and printable student ID cards',
       ],
-      color: 'from-blue-500 to-indigo-600',
       preview: (
-        <div className="bg-slate-900/60 backdrop-blur-md border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between font-mono text-[11px] text-slate-300">
-          <div>
-            <div className="flex justify-between items-center pb-3 border-b border-slate-800/60 mb-3">
-              <span className="text-blue-400 font-bold flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-blue-400" /> Active Student Directory</span>
-              <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[10px]">Filter: Active</span>
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-md">
+          <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-text-primary">
+              <Users className="h-4 w-4 text-primary" /> Student directory
             </div>
-            <div className="space-y-2.5">
-              <div className="bg-slate-800/40 p-2.5 border border-slate-800/60 rounded flex justify-between items-center hover:bg-slate-800/80 transition-colors">
-                <div>
-                  <div className="font-semibold text-slate-100 text-xs">Alice Johnson</div>
-                  <div className="text-[10px] text-slate-400">Class: Primary 3A | ID: #STU-9402</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-emerald-400 font-semibold">Active</div>
-                  <div className="text-[9px] text-slate-500">Enrolled Sept 2025</div>
-                </div>
-              </div>
-              <div className="bg-slate-800/40 p-2.5 border border-slate-800/60 rounded flex justify-between items-center">
-                <div>
-                  <div className="font-semibold text-slate-100 text-xs">Ifeanyi Okafor</div>
-                  <div className="text-[10px] text-slate-400">Class: Primary 2A | ID: #STU-3829</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-emerald-400 font-semibold">Active</div>
-                  <div className="text-[9px] text-slate-500">Enrolled Sept 2025</div>
-                </div>
-              </div>
-              <div className="bg-slate-800/40 p-2.5 border border-slate-800/60 rounded flex justify-between items-center opacity-65">
-                <div>
-                  <div className="font-semibold text-slate-100 text-xs">Lucas Martins</div>
-                  <div className="text-[10px] text-slate-400">Class: JSS 1A | ID: #STU-0284</div>
-                </div>
-                <div className="text-right">
-                  <span className="text-rose-400 font-semibold">Withdrawn</span>
-                  <div className="text-[9px] text-slate-500">Archived Apr 2026</div>
-                </div>
-              </div>
-            </div>
+            <span className="rounded-full bg-success-light px-2.5 py-1 text-[10px] font-semibold text-success">
+              Active only
+            </span>
           </div>
-          <div className="bg-slate-950/80 p-2 rounded-lg border border-slate-800/60 flex justify-between items-center text-[10px] text-slate-400 mt-4">
-            <span>Page 1 of 42 (840 Students)</span>
-            <div className="flex gap-1.5">
-              <span className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-800 cursor-pointer hover:bg-slate-700">Prev</span>
-              <span className="px-1.5 py-0.5 bg-blue-600 text-white rounded cursor-pointer">Next</span>
-            </div>
+          <div className="flex-1 space-y-2.5 p-5">
+            {[
+              { name: 'Alice Johnson', meta: 'Primary 3A · STU-2026-0014', status: 'Active' },
+              { name: 'Ifeanyi Okafor', meta: 'Primary 2A · STU-2026-0027', status: 'Active' },
+              { name: 'Lucas Martins', meta: 'JSS 1A · STU-2025-0082', status: 'Withdrawn' },
+            ].map((student) => (
+              <div
+                key={student.name}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 px-3.5 py-3"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-[11px] font-semibold text-primary">
+                    {student.name.split(' ').map((n) => n[0]).join('')}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-text-primary">{student.name}</p>
+                    <p className="truncate text-[10px] text-text-muted">{student.meta}</p>
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                    student.status === 'Active'
+                      ? 'bg-success-light text-success'
+                      : 'bg-background text-text-muted'
+                  }`}
+                >
+                  {student.status}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between border-t border-border px-5 py-3 text-[11px] text-text-muted">
+            <span>Showing 3 of 842 students</span>
+            <span className="font-semibold text-primary">View all</span>
           </div>
         </div>
       ),
     },
     {
       id: 'academics',
-      title: 'Academics & Grading',
-      icon: <BookOpen className="h-5 w-5" />,
-      tagline: 'Continuous Assessment Excellence',
-      description: 'Centralize school subjects, weekly timetable slots, continuous assessment, and term reports.',
+      title: 'Academics',
+      icon: <BookOpen className="h-4 w-4" />,
+      tagline: 'Grades, subjects and timetables',
+      description:
+        'Set up subjects and weekly timetables, then enter scores on one clean sheet. EduCore turns raw marks into the grades your school defines.',
       points: [
-        'Flexible term structure & configurable multi-term calendars',
-        'Automatic letter-grade mapping from custom boundaries',
-        'Weekly timetable calendars with collision conflict protection',
-        'One-click student bulk grading sheets',
+        'Flexible terms and academic year setup',
+        'Letter or percentage grading with custom boundaries',
+        'Timetable by class, subject, teacher and day',
+        'Bulk grade entry with instant grade preview',
       ],
-      color: 'from-indigo-500 to-purple-600',
       preview: (
-        <div className="bg-slate-900/60 backdrop-blur-md border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between font-mono text-[11px] text-slate-300">
-          <div>
-            <div className="flex justify-between items-center pb-3 border-b border-slate-800/60 mb-3">
-              <span className="text-purple-400 font-bold flex items-center gap-1.5"><GraduationCap className="h-3.5 w-3.5" /> Grade Entry Portal</span>
-              <span className="bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded-full text-[10px]">JSS 1A &bull; Mathematics</span>
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-md">
+          <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-text-primary">
+              <GraduationCap className="h-4 w-4 text-primary" /> Grade sheet
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between py-1.5 border-b border-slate-800/60">
-                <span className="text-slate-200">1. Alice Johnson</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Score:</span>
-                  <input type="text" readOnly value="88" className="w-8 bg-slate-800 text-center border border-slate-700 text-white font-bold rounded px-1 text-[10px]" />
-                  <span className="text-emerald-400 font-semibold">[ A ]</span>
+            <span className="rounded-full bg-primary-light px-2.5 py-1 text-[10px] font-semibold text-primary">
+              JSS 1A · Mathematics
+            </span>
+          </div>
+          <div className="flex-1 p-5">
+            <div className="mb-3 grid grid-cols-[1fr_auto_auto] gap-4 border-b border-border pb-2 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+              <span>Student</span>
+              <span>Score</span>
+              <span>Grade</span>
+            </div>
+            <div className="space-y-3">
+              {[
+                { name: 'Alice Johnson', score: '88', grade: 'A', tone: 'bg-success-light text-success' },
+                { name: 'Ifeanyi Okafor', score: '62', grade: 'B', tone: 'bg-info-light text-info' },
+                { name: 'Daniel Adebayo', score: '45', grade: 'D', tone: 'bg-warning-light text-warning' },
+              ].map((row) => (
+                <div key={row.name} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 text-xs">
+                  <span className="font-medium text-text-primary">{row.name}</span>
+                  <span className="w-12 rounded-lg border border-border-strong/70 bg-background px-2 py-1 text-center font-mono font-semibold text-text-primary">
+                    {row.score}
+                  </span>
+                  <span className={`w-8 rounded-lg px-2 py-1 text-center text-[11px] font-bold ${row.tone}`}>
+                    {row.grade}
+                  </span>
                 </div>
-              </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-slate-800/60">
-                <span className="text-slate-200">2. Ifeanyi Okafor</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Score:</span>
-                  <input type="text" readOnly value="62" className="w-8 bg-slate-800 text-center border border-slate-700 text-white font-bold rounded px-1 text-[10px]" />
-                  <span className="text-amber-400 font-semibold">[ B ]</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-slate-800/60">
-                <span className="text-slate-200">3. Daniel Adebayo</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Score:</span>
-                  <input type="text" readOnly value="45" className="w-8 bg-slate-800 text-center border border-slate-700 text-white font-bold rounded px-1 text-[10px]" />
-                  <span className="text-orange-400 font-semibold">[ D ]</span>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
-          <div className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800/60 mt-4 flex justify-between items-center text-[10px]">
-            <span className="text-purple-400">Mode: LETTER GRADES</span>
-            <span className="text-slate-500">Graded by: Sarah Teacher</span>
-            <span className="text-emerald-400 font-bold flex items-center gap-1"><Check className="h-3 w-3" /> Saved</span>
+          <div className="flex items-center justify-between border-t border-border px-5 py-3 text-[11px]">
+            <span className="text-text-muted">Mode: Letter grades</span>
+            <span className="flex items-center gap-1.5 font-semibold text-success">
+              <Check className="h-3.5 w-3.5" /> All changes saved
+            </span>
           </div>
         </div>
       ),
     },
     {
       id: 'attendance',
-      title: 'Real-time Attendance',
-      icon: <ClipboardCheck className="h-5 w-5" />,
-      tagline: 'Simple, Fast Daily Registers',
-      description: 'Empower form teachers to register student attendance daily, tracking dynamic statuses with zero delays.',
+      title: 'Attendance',
+      icon: <ClipboardCheck className="h-4 w-4" />,
+      tagline: 'The daily register, minus the paperwork',
+      description:
+        'Teachers mark a class in seconds. Leaders see who is present, late, or absent across the school, with term totals ready for reports.',
       points: [
-        'Register sheets mapped automatically to assigned classes',
-        'Intuitive Present / Absent / Late / Excused actions',
-        'Automatic attendance percentages for report cards',
-        'Interactive, cross-term analytics for school principals',
+        'Class registers linked to each teacher’s assignments',
+        'Present, absent, late and excused in one tap',
+        'Automatic attendance totals for report cards',
+        'Trend charts by class, term and month',
       ],
-      color: 'from-emerald-500 to-teal-600',
       preview: (
-        <div className="bg-slate-900/60 backdrop-blur-md border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between font-mono text-[11px] text-slate-300">
-          <div>
-            <div className="flex justify-between items-center pb-3 border-b border-slate-800/60 mb-3">
-              <span className="text-emerald-400 font-bold flex items-center gap-1.5"><ClipboardCheck className="h-3.5 w-3.5" /> Daily Register</span>
-              <span className="text-slate-400 text-[10px]">June 02, 2026</span>
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-md">
+          <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-text-primary">
+              <ClipboardCheck className="h-4 w-4 text-primary" /> Daily register
             </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-slate-100 text-[11px] font-semibold">Alice Johnson</div>
-                  <div className="text-[9px] text-slate-500">Form: Primary 3A</div>
-                </div>
-                <div className="flex gap-1">
-                  <span className="px-2 py-1 bg-emerald-500 text-white rounded text-[9px] font-bold">P</span>
-                  <span className="px-2 py-1 bg-slate-800 text-slate-400 rounded text-[9px]">A</span>
-                  <span className="px-2 py-1 bg-slate-800 text-slate-400 rounded text-[9px]">L</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-slate-100 text-[11px] font-semibold">Ifeanyi Okafor</div>
-                  <div className="text-[9px] text-slate-500">Form: Primary 3A</div>
-                </div>
-                <div className="flex gap-1">
-                  <span className="px-2 py-1 bg-slate-800 text-slate-400 rounded text-[9px]">P</span>
-                  <span className="px-2 py-1 bg-slate-800 text-slate-400 rounded text-[9px]">A</span>
-                  <span className="px-2 py-1 bg-amber-500 text-white rounded text-[9px] font-bold">L</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-slate-100 text-[11px] font-semibold">Chioma Adebayo</div>
-                  <div className="text-[9px] text-slate-500">Form: Primary 3A</div>
-                </div>
-                <div className="flex gap-1">
-                  <span className="px-2 py-1 bg-slate-800 text-slate-400 rounded text-[9px]">P</span>
-                  <span className="px-2 py-1 bg-rose-500 text-white rounded text-[9px] font-bold">A</span>
-                  <span className="px-2 py-1 bg-slate-800 text-slate-400 rounded text-[9px]">L</span>
-                </div>
-              </div>
-            </div>
+            <span className="flex items-center gap-1.5 rounded-full bg-background px-2.5 py-1 text-[10px] font-medium text-text-secondary">
+              <CalendarDays className="h-3 w-3" /> Today
+            </span>
           </div>
-          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] p-2 rounded-lg text-center font-bold mt-4">
-            Class Stats: 92% Present Today
+          <div className="flex-1 space-y-3 p-5">
+            {[
+              { name: 'Alice Johnson', form: 'Primary 3A', marks: ['P', 'A', 'L'], active: 0 },
+              { name: 'Ifeanyi Okafor', form: 'Primary 3A', marks: ['P', 'A', 'L'], active: 2 },
+              { name: 'Chioma Adebayo', form: 'Primary 3A', marks: ['P', 'A', 'L'], active: 1 },
+            ].map((row) => (
+              <div key={row.name} className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-text-primary">{row.name}</p>
+                  <p className="text-[10px] text-text-muted">{row.form}</p>
+                </div>
+                <div className="flex gap-1">
+                  {row.marks.map((mark, i) => (
+                    <span
+                      key={mark}
+                      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold ${
+                        i === row.active
+                          ? i === 0
+                            ? 'bg-success text-white'
+                            : i === 1
+                              ? 'bg-danger text-white'
+                              : 'bg-warning text-white'
+                          : 'bg-background text-text-muted'
+                      }`}
+                    >
+                      {mark}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mx-5 mb-5 rounded-xl bg-primary-light px-3 py-2.5 text-center text-[11px] font-semibold text-primary">
+            92% present today across Primary 3A
           </div>
         </div>
       ),
     },
     {
       id: 'finance',
-      title: 'School Finances',
-      icon: <Banknote className="h-5 w-5" />,
-      tagline: 'Automated Invoice Generation',
-      description: 'Establish customizable fee structures school-wide or per class, tracking collections with robust payment ledgers.',
+      title: 'Finance',
+      icon: <Banknote className="h-4 w-4" />,
+      tagline: 'Fee billing without the spreadsheets',
+      description:
+        'Create fee structures for the whole school or one class, generate invoices in bulk, and record full or partial payments as they arrive.',
       points: [
-        'Automated term-start invoice generation per student',
-        'Custom fee items (Tuition, Sports, Science Labs, Music)',
-        'Comprehensive partial payment tracking and auto-updating states',
-        'Detailed balance dashboards and outstanding collection reporting',
+        'Fee structures by term, class or whole school',
+        'Bulk invoice generation with duplicate protection',
+        'Partial and full payment tracking',
+        'Outstanding balances and overdue reports',
       ],
-      color: 'from-amber-500 to-orange-600',
       preview: (
-        <div className="bg-slate-900/60 backdrop-blur-md border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between font-mono text-[11px] text-slate-300">
-          <div className="font-mono text-[11px]">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-800/60 mb-3">
-              <span className="text-amber-400 font-bold flex items-center gap-1.5"><Banknote className="h-3.5 w-3.5" /> Billing Ledger</span>
-              <span className="bg-rose-500/15 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-full text-[10px]">Unpaid Balance</span>
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-md">
+          <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-text-primary">
+              <Banknote className="h-4 w-4 text-primary" /> Fee ledger
             </div>
-            <div className="bg-slate-950/80 p-3 rounded-lg border border-slate-800/60 mb-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-100">
-                <span>Tuition &amp; Library Fee</span>
-                <span className="text-amber-400">GBP 5,500.00</span>
+            <span className="rounded-full bg-danger-light px-2.5 py-1 text-[10px] font-semibold text-danger">
+              Part paid
+            </span>
+          </div>
+          <div className="flex-1 space-y-4 p-5">
+            <div className="rounded-xl border border-border bg-background/50 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-text-primary">Tuition &amp; library fee</span>
+                <span className="font-mono text-xs font-semibold text-text-primary">₦ 55,000.00</span>
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">Student: Alice Johnson (Primary 3A)</div>
+              <p className="mt-1 text-[10px] text-text-muted">Alice Johnson · Primary 3A</p>
             </div>
-            <div className="space-y-1.5 text-[10px] text-slate-400">
-              <div className="flex justify-between">
-                <span>Total Invoiced:</span>
-                <span>GBP 5,500.00</span>
+            <div className="space-y-2 text-[11px]">
+              <div className="flex justify-between text-text-secondary">
+                <span>Total invoiced</span>
+                <span className="font-mono">₦ 55,000.00</span>
               </div>
-              <div className="flex justify-between">
-                <span>Total Collected:</span>
-                <span className="text-slate-200">GBP 3,000.00</span>
+              <div className="flex justify-between text-text-secondary">
+                <span>Total collected</span>
+                <span className="font-mono text-success">₦ 30,000.00</span>
               </div>
-              <div className="flex justify-between border-t border-slate-800/60 pt-1.5 font-bold">
-                <span>Remaining Balance:</span>
-                <span className="text-rose-400">GBP 2,500.00</span>
+              <div className="flex justify-between border-t border-border pt-2 font-semibold text-text-primary">
+                <span>Balance due</span>
+                <span className="font-mono text-danger">₦ 25,000.00</span>
               </div>
             </div>
           </div>
-          <button className="w-full bg-amber-500 text-slate-950 font-bold rounded-lg py-2 mt-4 text-[10.5px] hover:bg-amber-400 transition-colors text-center shadow-lg font-mono">
-            + Record Partial Payment
-          </button>
+          <div className="mx-5 mb-5 rounded-xl bg-primary px-3 py-2.5 text-center text-[11px] font-semibold text-white">
+            Record a payment
+          </div>
         </div>
       ),
     },
   ];
 
-  const faqs = [
-    {
-      q: 'How does multi-tenant data isolation work?',
-      a: 'EduCore enforces strict multi-tenant database isolation. Every query is scoped against a unique, server-validated schoolId. Credentials, courses, and fees of other schools can never intersect or cross-contaminate under any circumstances.',
-    },
-    {
-      q: 'Can we configure unique grading criteria?',
-      a: 'Absolutely. During onboarding or via the Admin settings panel, each school configures their custom grading scheme. Store scores numerically, and EduCore dynamically evaluates and renders corresponding letter grades based on your exact boundaries.',
-    },
-    {
-      q: 'How does school portal access work?',
-      a: 'Every school gets an isolated subdomain (e.g. greenfield.yourdomain.com). Staff and administrators simply navigate to their own URL to access their distinct, branded school management interface.',
-    },
-    {
-      q: 'Are report cards ready for official use?',
-      a: 'Yes. EduCore generates professionally styled, legally compliant A4 PDF report cards aggregating student details, term assessments, letter-mapped grades, class teacher signatures, and attendance totals, ready for bulk download.',
-    },
-  ];
+  const currentTab = featuresTabs.find((tab) => tab.id === activeTab) ?? featuresTabs[0];
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-indigo-600 selection:text-white font-sans overflow-x-hidden relative">
-      <ThreeBackground />
-
-      {/* Navigation Bar */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-[#030712]/70 backdrop-blur-xl border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-bold text-base">
-              EC
-            </div>
-            <span className="font-display text-xl font-bold tracking-tight">
-              <span className="text-white">Edu</span>
-              <span className="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">Core</span>
+    <div className="min-h-screen overflow-x-hidden bg-cream font-sans text-text-primary selection:bg-primary/20">
+      {/* Navigation */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/5 bg-cream/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
+          <button
+            onClick={() => router.push('/')}
+            className="flex items-center gap-3 text-left"
+            aria-label="EduCore home"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+              <GraduationCap className="h-5 w-5" />
             </span>
-          </div>
+            <span className="font-display text-[24px] font-semibold leading-none tracking-tight text-text-primary">
+              Edu<span className="text-primary">Core</span>
+            </span>
+          </button>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
-            <a href="#features" className="hover:text-white transition-colors">Features</a>
-            <a href="#solutions" className="hover:text-white transition-colors">Solutions</a>
-            <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
-            <a href="#faqs" className="hover:text-white transition-colors">FAQs</a>
+          <nav className="hidden items-center gap-8 text-sm font-medium text-text-secondary md:flex">
+            <a href="#features" className="transition-colors hover:text-primary">Features</a>
+            <a href="#workflow" className="transition-colors hover:text-primary">How it works</a>
+            <a href="#security" className="transition-colors hover:text-primary">Security</a>
+            <a href="#faqs" className="transition-colors hover:text-primary">FAQs</a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-2 md:flex">
             <button
               onClick={() => router.push('/portal')}
-              className="px-4 py-1.5 rounded-lg border border-white/10 text-slate-300 text-sm font-medium hover:bg-white/5 hover:text-white transition-all"
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:bg-ink/5 hover:text-text-primary"
             >
-              Find Portal
+              Find portal
+            </button>
+            <button
+              onClick={() => router.push('/auth/login')}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:bg-ink/5 hover:text-text-primary"
+            >
+              Sign in
             </button>
             <button
               onClick={() => router.push('/onboarding')}
-              className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 active:scale-95 transition-all shadow-lg shadow-indigo-600/20 flex items-center gap-1.5"
+              className="group inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark active:scale-[0.98]"
             >
-              Start Free Trial <ArrowRight className="h-3.5 w-3.5" />
+              Start free
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
           </div>
+
+          <button
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="rounded-xl border border-border bg-surface p-2.5 text-text-primary md:hidden"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-      </header>
 
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-6 max-w-7xl mx-auto relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-indigo-400">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Built for Primary &amp; Secondary Academies
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white">
-              The All-in-One <br />
-              <span className="bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
-                Operating System
-              </span> <br />
-              for Modern Academies.
-            </h1>
-            <p className="text-slate-400 text-base md:text-lg max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
-              Automate report cards, simplify tuition billing, and unify parent-teacher communications&mdash;all in one place.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
+        {mobileMenuOpen && (
+          <div className="border-t border-border bg-cream px-5 py-4 shadow-lg md:hidden">
+            <nav className="flex flex-col gap-1 text-sm font-medium text-text-secondary">
+              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-ink/5">Features</a>
+              <a href="#workflow" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-ink/5">How it works</a>
+              <a href="#security" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-ink/5">Security</a>
+              <a href="#faqs" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-ink/5">FAQs</a>
+            </nav>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-4">
+              <button
+                onClick={() => router.push('/portal')}
+                className="rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-text-primary"
+              >
+                Find portal
+              </button>
               <button
                 onClick={() => router.push('/onboarding')}
-                className="px-6 py-3 rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold text-sm transition-all shadow-xl shadow-indigo-500/20 flex items-center justify-center gap-2"
+                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
               >
-                Start 14-Day Free Trial <ArrowRight className="h-4 w-4" />
+                Start free
               </button>
-              <a
-                href="#demo"
-                className="px-6 py-3 rounded-lg bg-white/5 border border-white/10 hover:border-white/20 text-white font-medium text-sm transition-all hover:bg-white/10 flex items-center justify-center gap-2"
+              <button
+                onClick={() => router.push('/auth/login')}
+                className="col-span-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-text-secondary hover:bg-ink/5"
               >
-                Schedule Demo
-              </a>
+                Sign in to your school
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden pb-20 pt-32 sm:pt-40">
+        <div className="pointer-events-none absolute inset-0 bg-grid-dark bg-grid [mask-image:linear-gradient(to_bottom,black,transparent_78%)]" />
+        <div className="pointer-events-none absolute -right-40 top-10 h-[460px] w-[460px] rounded-full bg-accent/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-40 top-52 h-[380px] w-[380px] rounded-full bg-primary/10 blur-3xl" />
+
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
+          <div className="text-center lg:col-span-7 lg:text-left">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-light/80 px-3.5 py-1.5 text-xs font-semibold text-primary">
+              <Sparkles className="h-3.5 w-3.5" />
+              School management built for real school days
             </div>
 
-            <p className="text-[11px] text-slate-500 flex items-center gap-4 justify-center lg:justify-start pt-1">
-              <span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald-400" /> No credit card required</span>
-              <span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald-400" /> Setup in under 5 minutes</span>
+            <h1 className="mt-6 text-balance font-display text-[44px] font-semibold leading-[1.05] tracking-[-0.025em] text-text-primary sm:text-[58px] lg:text-[66px]">
+              Run your school with
+              <span className="relative mx-2 inline-block italic text-primary">
+                calm
+                <svg className="absolute -bottom-1 left-0 h-2.5 w-full text-accent/70" viewBox="0 0 120 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 9C24 3 47 3 61 6C80 10 101 8 118 3" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </span>
+              and clarity.
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg lg:mx-0">
+              EduCore brings attendance, grades, report cards, and school fees into one tidy workspace.
+              Less paperwork for teachers. A clear view for school leaders.
             </p>
 
-            {/* Social Proof Carousel */}
-            <div className="pt-8 space-y-3">
-              <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Trusted by 50+ leading academies globally</p>
-              <div className="flex items-center gap-6 opacity-40">
-                {['Greenfield Academy', 'Summit College', 'Oakridge School', 'Brighton Prep', 'Westminster Hall'].map((name) => (
-                  <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/5 bg-white/[0.02]">
-                    <div className="h-6 w-6 rounded-full bg-gradient-to-br from-indigo-500/30 to-cyan-500/30 flex items-center justify-center">
-                      <GraduationCap className="h-3 w-3 text-indigo-300" />
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <button
+                onClick={() => router.push('/onboarding')}
+                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/15 transition-all hover:bg-primary-dark active:scale-[0.98]"
+              >
+                Set up your school
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <button
+                onClick={() => router.push('/portal')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-6 py-3.5 text-sm font-semibold text-text-primary shadow-xs transition-all hover:border-primary/40 hover:bg-primary-light/40"
+              >
+                Find your portal
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-text-secondary lg:justify-start">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-primary" /> Free to set up
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-primary" /> Ready in minutes
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-primary" /> Your own school subdomain
+              </span>
+            </div>
+
+            <div className="mt-10 grid max-w-xl grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-surface/80 px-2 py-4 text-center shadow-xs backdrop-blur-sm lg:mx-0">
+              <div className="px-3">
+                <div className="font-display text-2xl font-semibold text-text-primary">4</div>
+                <div className="mt-0.5 text-[11px] font-medium text-text-muted">Core modules</div>
+              </div>
+              <div className="px-3">
+                <div className="font-display text-2xl font-semibold text-text-primary">100%</div>
+                <div className="mt-0.5 text-[11px] font-medium text-text-muted">Tenant isolation</div>
+              </div>
+              <div className="px-3">
+                <div className="font-display text-2xl font-semibold text-text-primary">1-click</div>
+                <div className="mt-0.5 text-[11px] font-medium text-text-muted">Report cards</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Dashboard preview */}
+          <div className="relative lg:col-span-5">
+            <div className="absolute -inset-4 -rotate-2 rounded-[32px] bg-primary/10" />
+            <div className="relative overflow-hidden rounded-[26px] border border-ink/10 bg-surface p-2 shadow-xl">
+              <div className="overflow-hidden rounded-[18px] border border-border bg-background">
+                <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-warning/60" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-success/60" />
+                  </div>
+                  <span className="rounded-full bg-background px-2.5 py-1 font-mono text-[9px] font-medium text-text-muted">
+                    brightfuture.localhost
+                  </span>
+                </div>
+
+                <div className="space-y-3 p-4 sm:p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">Friday, 12 June</p>
+                      <p className="font-display text-xl font-semibold text-text-primary">Good morning, Amina</p>
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-300 whitespace-nowrap">{name}</span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+                      AB
+                    </span>
                   </div>
-                ))}
+
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="rounded-xl border border-border bg-surface p-3">
+                      <Users className="h-3.5 w-3.5 text-primary" />
+                      <p className="mt-2 font-mono text-lg font-semibold leading-none text-text-primary">842</p>
+                      <p className="mt-1 text-[9px] text-text-muted">Students</p>
+                    </div>
+                    <div className="rounded-xl border border-border bg-surface p-3">
+                      <ClipboardCheck className="h-3.5 w-3.5 text-success" />
+                      <p className="mt-2 font-mono text-lg font-semibold leading-none text-text-primary">92%</p>
+                      <p className="mt-1 text-[9px] text-text-muted">Present</p>
+                    </div>
+                    <div className="rounded-xl border border-border bg-surface p-3">
+                      <Banknote className="h-3.5 w-3.5 text-accent" />
+                      <p className="mt-2 font-mono text-lg font-semibold leading-none text-text-primary">₦4.8m</p>
+                      <p className="mt-1 text-[9px] text-text-muted">Collected</p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-surface p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-text-primary">
+                        <BarChart3 className="h-3.5 w-3.5 text-primary" /> Attendance this week
+                      </p>
+                      <span className="rounded-full bg-success-light px-2 py-0.5 text-[9px] font-semibold text-success">
+                        +3.2%
+                      </span>
+                    </div>
+                    <div className="flex h-20 items-end gap-2">
+                      {[64, 82, 58, 94, 76].map((height, i) => (
+                        <div key={i} className="flex h-full flex-1 items-end">
+                          <div
+                            className={`w-full rounded-t-md ${i === 3 ? 'bg-primary' : 'bg-primary/20'}`}
+                            style={{ height: `${height}%` }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex justify-between font-mono text-[8px] text-text-muted">
+                      <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-surface p-4">
+                    <div className="mb-2.5 flex items-center justify-between">
+                      <p className="text-[11px] font-semibold text-text-primary">Next up</p>
+                      <span className="text-[9px] font-medium text-text-muted">Timetable</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 rounded-xl bg-primary-light/70 px-3 py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white">
+                          <BookOpen className="h-3.5 w-3.5" />
+                        </span>
+                        <div>
+                          <p className="text-[11px] font-semibold text-text-primary">Mathematics · JSS 1A</p>
+                          <p className="text-[9px] text-text-muted">Room 12 · Mrs. Sarah Teacher</p>
+                        </div>
+                      </div>
+                      <span className="font-mono text-[10px] font-semibold text-primary">09:00</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Metrics */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-white/5 max-w-2xl mx-auto lg:mx-0">
+            <div className="absolute -bottom-5 -left-4 hidden items-center gap-2.5 rounded-2xl border border-border bg-surface px-3.5 py-3 shadow-lg sm:flex">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-success-light text-success">
+                <Check className="h-4 w-4" />
+              </span>
               <div>
-                <div className="text-2xl md:text-3xl font-extrabold text-white font-mono">99.9%</div>
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mt-1">Uptime Guaranteed</div>
-              </div>
-              <div>
-                <div className="text-2xl md:text-3xl font-extrabold text-white font-mono">10+ Hrs</div>
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mt-1">Saved Per Teacher/Wk</div>
-              </div>
-              <div>
-                <div className="text-2xl md:text-3xl font-extrabold text-white font-mono">1-Click</div>
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mt-1">Report Card Generation</div>
-              </div>
-              <div>
-                <div className="text-2xl md:text-3xl font-extrabold text-white font-mono">GDPR</div>
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold mt-1">Compliant &amp; Auditable</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Dashboard Preview Widget */}
-          <div className="lg:col-span-5 relative">
-            {/* Radial ambient glow */}
-            <div className="absolute -inset-10 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none" />
-            <div className="absolute -inset-6 bg-cyan-500/5 blur-3xl rounded-full pointer-events-none" />
-
-            <div className="relative bg-[#0f172a]/60 backdrop-blur-md border border-white/5 rounded-2xl p-6 shadow-2xl space-y-6">
-              <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-bold">EC</div>
-                  <div>
-                    <div className="text-xs font-bold text-white uppercase tracking-wider">Academic Dashboard</div>
-                    <div className="text-[10px] text-slate-500">Live school metrics overview</div>
-                  </div>
-                </div>
-                <div className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">SYSTEM ACTIVE</div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-[#030712]/60 p-4 rounded-xl border border-white/5 space-y-1 hover:border-indigo-500/30 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <Users className="h-4 w-4 text-indigo-400" />
-                    <TrendingUp className="h-3 w-3 text-emerald-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">842</div>
-                  <div className="text-[10px] text-slate-500 font-medium">Total Students Enrolled</div>
-                </div>
-                <div className="bg-[#030712]/60 p-4 rounded-xl border border-white/5 space-y-1 hover:border-cyan-500/30 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <Banknote className="h-4 w-4 text-cyan-400" />
-                    <TrendingUp className="h-3 w-3 text-emerald-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">&pound;12.4k</div>
-                  <div className="text-[10px] text-slate-500 font-medium">Total Revenue (Term 2)</div>
-                </div>
-              </div>
-
-              <div className="bg-[#030712]/60 p-5 rounded-xl border border-white/5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="text-[11px] font-bold text-slate-300 flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4 text-indigo-400" /> Weekly Attendance Metrics
-                  </div>
-                  <div className="flex gap-1">
-                    <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
-                    <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse delay-75" />
-                    <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse delay-150" />
-                  </div>
-                </div>
-                <div className="flex items-end justify-between h-20 gap-2 px-1">
-                  <div className="w-full bg-slate-800/60 rounded-t h-[60%] hover:bg-indigo-600 transition-all duration-300" />
-                  <div className="w-full bg-slate-800/60 rounded-t h-[85%] hover:bg-indigo-600 transition-all duration-300" />
-                  <div className="w-full bg-slate-800/60 rounded-t h-[45%] hover:bg-indigo-600 transition-all duration-300" />
-                  <div className="w-full bg-indigo-600 rounded-t h-[95%]" />
-                  <div className="w-full bg-slate-800/60 rounded-t h-[70%] hover:bg-indigo-600 transition-all duration-300" />
-                </div>
-                <div className="flex justify-between text-[9px] text-slate-600 font-mono pt-1">
-                  <span>MON</span>
-                  <span>TUE</span>
-                  <span>WED</span>
-                  <span className="text-indigo-500 font-bold">THU</span>
-                  <span>FRI</span>
-                </div>
-              </div>
-
-              <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-lg flex items-center justify-between group cursor-pointer hover:bg-indigo-500/15 transition-all" onClick={() => router.push('/onboarding')}>
-                <div className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-indigo-500 animate-ping" />
-                  <span className="text-[11px] font-bold text-indigo-400">Launch your school instance now</span>
-                </div>
-                <ArrowRight className="h-4 w-4 text-indigo-400 group-hover:translate-x-1 transition-transform" />
+                <p className="text-[11px] font-semibold text-text-primary">Register complete</p>
+                <p className="text-[9px] text-text-muted">Primary 3A · 28 of 28 marked</p>
               </div>
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* Feature Pillar Interactive Tabs */}
-      <section id="features" className="py-24 bg-white/[0.02] border-y border-white/5 relative">
-        <div className="max-w-7xl mx-auto px-6 space-y-12">
+      {/* Capability strip */}
+      <section className="border-y border-border bg-surface/60">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-10 gap-y-4 px-5 py-7 sm:px-8">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">
+            One workspace for every school role
+          </span>
+          {[
+            { icon: ShieldCheck, label: 'Secure tenant isolation' },
+            { icon: Layers, label: 'Primary, secondary & combined' },
+            { icon: ScrollText, label: 'A4 PDF report cards' },
+            { icon: FileText, label: 'Role-based access' },
+          ].map(({ icon: Icon, label }) => (
+            <span key={label} className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary">
+              <Icon className="h-4 w-4 text-primary" /> {label}
+            </span>
+          ))}
+        </div>
+      </section>
 
-          <div className="text-center max-w-xl mx-auto space-y-4">
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-              Complete School Management Suite
+      {/* Features */}
+      <section id="features" className="relative scroll-mt-24 py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">Everything in one place</span>
+            <h2 className="mt-3 text-balance font-display text-[36px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[46px]">
+              The daily work of school, made simple
             </h2>
-            <p className="text-slate-400 text-sm md:text-base leading-relaxed">
-              Every crucial module designed specifically under tenant boundaries, giving teachers and administrators isolated sovereign software control.
+            <p className="mt-4 text-base leading-relaxed text-text-secondary">
+              Stop juggling paper registers, grade books, and fee spreadsheets. Each module is built for the people who use it every day.
             </p>
           </div>
 
-          {/* Interactive tab headers */}
-          <div className="flex flex-wrap justify-center gap-2 md:gap-3">
+          <div className="mt-10 flex flex-wrap justify-center gap-2">
             {featuresTabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-bold transition-all ${
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                   activeTab === tab.id
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20'
-                    : 'bg-white/5 text-slate-400 border border-white/5 hover:bg-white/10 hover:text-white'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'border border-border bg-surface text-text-secondary hover:border-primary/30 hover:text-primary'
                 }`}
               >
                 {tab.icon}
-                <span>{tab.title}</span>
+                {tab.title}
               </button>
             ))}
           </div>
 
-          {/* Tab Viewer panel */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#0f172a]/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 md:p-10 shadow-2xl">
-
-            <div className="lg:col-span-6 space-y-5">
-              <span className="text-indigo-400 text-xs uppercase tracking-widest font-extrabold">
-                {featuresTabs.find((t) => t.id === activeTab)?.tagline}
+          <div className="mt-8 grid grid-cols-1 items-center gap-8 rounded-[28px] border border-border bg-surface p-6 shadow-md sm:p-9 lg:grid-cols-12 lg:gap-12 lg:p-12">
+            <div className="lg:col-span-6">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                {currentTab.tagline}
               </span>
-              <h3 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">
-                {featuresTabs.find((t) => t.id === activeTab)?.title}
+              <h3 className="mt-3 font-display text-[32px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[38px]">
+                {currentTab.title}
               </h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {featuresTabs.find((t) => t.id === activeTab)?.description}
-              </p>
+              <p className="mt-3 text-base leading-relaxed text-text-secondary">{currentTab.description}</p>
 
-              <div className="space-y-3 pt-3">
-                {featuresTabs.find((t) => t.id === activeTab)?.points.map((pt, i) => (
-                  <div key={i} className="flex items-start gap-2.5 text-xs text-slate-300">
-                    <span className="h-4.5 w-4.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
-                    <span className="leading-relaxed">{pt}</span>
+              <ul className="mt-6 space-y-3">
+                {currentTab.points.map((point) => (
+                  <li key={point} className="flex items-start gap-3 text-sm text-text-primary">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary">
+                      <Check className="h-3 w-3" />
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                onClick={() => router.push('/onboarding')}
+                className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-dark"
+              >
+                Explore with your own school
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+
+            <div className="h-[330px] lg:col-span-6">
+              {currentTab.preview}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Workflow */}
+      <section id="workflow" className="scroll-mt-24 border-y border-border bg-surface/60 py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">From day one</span>
+              <h2 className="mt-3 font-display text-[36px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[42px]">
+                Set up once. Run all term.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-text-secondary">
+                A guided six-step setup creates your school workspace, terms, grading rules, and first admin account.
+              </p>
+              <button
+                onClick={() => router.push('/onboarding')}
+                className="group mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark active:scale-[0.98]"
+              >
+                Start onboarding
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-8">
+              {[
+                {
+                  step: '01',
+                  title: 'Tell us about your school',
+                  text: 'Add your school name, type, address, and contact email. Choose the currency you bill in.',
+                },
+                {
+                  step: '02',
+                  title: 'Set your terms and grading',
+                  text: 'Define the academic year and term dates. Pick percentage or letter grades with your own boundaries.',
+                },
+                {
+                  step: '03',
+                  title: 'Invite staff and begin',
+                  text: 'Create your admin account, add classes and staff, and start marking attendance from day one.',
+                },
+              ].map((item) => (
+                <div key={item.step} className="flex flex-col rounded-2xl border border-border bg-surface p-6 shadow-xs">
+                  <span className="font-mono text-xs font-semibold text-accent">{item.step}</span>
+                  <h3 className="mt-4 font-display text-[22px] font-semibold leading-snug text-text-primary">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Security */}
+      <section id="security" className="scroll-mt-24 py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="relative overflow-hidden rounded-[32px] bg-ink px-6 py-12 text-white sm:px-12 sm:py-16">
+            <div className="pointer-events-none absolute inset-0 bg-grid-white bg-grid opacity-40" />
+            <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-primary/25 blur-3xl" />
+
+            <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-6">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75">
+                  <Lock className="h-3.5 w-3.5" /> Built for school records
+                </span>
+                <h2 className="mt-5 text-balance font-display text-[36px] font-semibold leading-tight tracking-tight text-white sm:text-[44px]">
+                  Every school&apos;s records stay its own.
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
+                  Student files, grades, and fee records are sensitive. EduCore isolates each school at the database level and checks access on the server for every request.
+                </p>
+              </div>
+
+              <div className="space-y-3 lg:col-span-6">
+                {[
+                  {
+                    icon: ShieldCheck,
+                    title: 'Tenant-scoped by default',
+                    text: 'The school ID comes from the signed-in session, never from the browser or request body.',
+                  },
+                  {
+                    icon: Lock,
+                    title: 'Role-based permissions',
+                    text: 'Admins manage the whole school. Teachers only see their assigned classes and subjects.',
+                  },
+                  {
+                    icon: ScrollText,
+                    title: 'Records that hold up',
+                    text: 'Attendance, grades, payments, and report cards are stored as auditable entries with clear ownership.',
+                  },
+                ].map(({ icon: Icon, title, text }) => (
+                  <div key={title} className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-white/65">{text}</p>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-
-            <div className="lg:col-span-6 h-64 md:h-72">
-              {featuresTabs.find((t) => t.id === activeTab)?.preview}
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* Trust Badges */}
-      <section className="py-16 bg-[#030712]/60 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-6 text-center space-y-6">
-          <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Engineered For Security and Compliance</p>
-          <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 opacity-60">
-            <div className="flex items-center gap-1.5 text-slate-300 font-bold text-xs font-mono tracking-wider"><ShieldCheck className="h-4 w-4 text-emerald-400" /> GDPR COMPLIANT</div>
-            <div className="flex items-center gap-1.5 text-slate-300 font-bold text-xs font-mono tracking-wider"><Lock className="h-4 w-4 text-indigo-400" /> 100% TENANT ISOLATION</div>
-            <div className="flex items-center gap-1.5 text-slate-300 font-bold text-xs font-mono tracking-wider"><Globe className="h-4 w-4 text-cyan-400" /> SUBDOMAIN ROUTING</div>
-            <div className="flex items-center gap-1.5 text-slate-300 font-bold text-xs font-mono tracking-wider"><FileText className="h-4 w-4 text-purple-400" /> A4 PDF REPORTS</div>
           </div>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section id="faqs" className="py-24 bg-white/[0.01] border-t border-white/5 relative">
-        <div className="max-w-4xl mx-auto px-6 space-y-12">
-
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl font-extrabold tracking-tight text-white flex items-center justify-center gap-2">
-              <HelpCircle className="h-7 w-7 text-indigo-500" /> Frequently Asked Questions
+      {/* FAQ */}
+      <section id="faqs" className="scroll-mt-24 border-t border-border py-20 sm:py-24">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">Common questions</span>
+            <h2 className="mt-3 font-display text-[36px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[42px]">
+              Answers before you ask.
             </h2>
-            <p className="text-slate-400 text-sm leading-relaxed max-w-md mx-auto">
-              Got questions about data compliance, report cards, or getting started? We have answers.
+            <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+              Still unsure about something? Set up a free school workspace and test every module with your own data.
             </p>
           </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className="bg-[#0f172a]/40 backdrop-blur-md border border-white/5 rounded-xl overflow-hidden transition-all duration-200"
+          <div className="space-y-3 lg:col-span-8">
+            {faqs.map((faq, idx) => {
+              const open = expandedFaq === idx;
+              return (
+                <div key={faq.q} className={`overflow-hidden rounded-2xl border transition-colors ${open ? 'border-primary/30 bg-surface shadow-sm' : 'border-border bg-surface/60'}`}>
+                  <button
+                    onClick={() => setExpandedFaq(open ? null : idx)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
+                  >
+                    <span className="text-sm font-semibold text-text-primary sm:text-base">{faq.q}</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180 text-primary' : ''}`} />
+                  </button>
+                  {open && (
+                    <div className="border-t border-border px-5 py-4 text-sm leading-relaxed text-text-secondary sm:px-6">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="px-5 pb-20 sm:px-8 sm:pb-24">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] border border-primary/15 bg-primary-light px-6 py-12 text-center sm:px-12 sm:py-16">
+          <div className="pointer-events-none absolute -left-16 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
+          <div className="relative mx-auto max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary shadow-xs">
+              <Sparkles className="h-3.5 w-3.5" /> Start today
+            </span>
+            <h2 className="mt-5 text-balance font-display text-[36px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[46px]">
+              Give your school a calmer term.
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-text-secondary">
+              Create your school workspace in minutes. No card needed, and you can invite your team as soon as setup is done.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <button
+                onClick={() => router.push('/onboarding')}
+                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/15 transition-all hover:bg-primary-dark active:scale-[0.98]"
               >
-                <button
-                  onClick={() => setExpandedFaq(expandedFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between p-5 text-left font-bold text-sm text-slate-200 hover:text-white hover:bg-white/[0.02] transition-colors focus:outline-none"
-                >
-                  <span>{faq.q}</span>
-                  <span className={`text-slate-500 transition-transform duration-200 font-mono text-base ${expandedFaq === idx ? 'rotate-95 text-indigo-400' : ''}`}>
-                    {expandedFaq === idx ? '−' : '+'}
-                  </span>
-                </button>
-                {expandedFaq === idx && (
-                  <div className="p-5 pt-0 text-xs text-slate-400 border-t border-white/5 leading-relaxed font-sans">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
+                Set up your school
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <button
+                onClick={() => router.push('/portal')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/20 bg-surface px-6 py-3.5 text-sm font-semibold text-text-primary shadow-xs transition-all hover:border-primary/40"
+              >
+                Find your portal
+              </button>
+            </div>
           </div>
-
-        </div>
-      </section>
-
-      {/* CTA Onboarding Section */}
-      <section id="pricing" className="py-20 max-w-7xl mx-auto px-6">
-        <div className="relative rounded-2xl bg-gradient-to-r from-indigo-900/30 via-[#0f172a]/40 to-cyan-900/20 border border-indigo-500/10 p-8 md:p-12 text-center space-y-6 shadow-2xl overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-600/5 rounded-full filter blur-[80px] pointer-events-none" />
-
-          <div className="max-w-xl mx-auto space-y-4">
-            <span className="text-indigo-400 text-xs uppercase tracking-widest font-extrabold">Get Started Today</span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
-              Ready to Transform Your Academy?
-            </h2>
-            <p className="text-slate-400 text-xs md:text-sm leading-relaxed">
-              Launch a fully configured school instance in minutes. Set up terms, grading, and billing with zero technical knowledge required.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
-            <button
-              onClick={() => router.push('/onboarding')}
-              className="px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/10 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-            >
-              Start Free Trial <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-            <a
-              href="/portal"
-              className="px-6 py-3 rounded-lg bg-white/5 border border-white/10 hover:border-white/20 text-slate-300 font-medium text-sm transition-all hover:text-white flex items-center justify-center gap-1.5"
-            >
-              Find Your Portal
-            </a>
-          </div>
-
-          <p className="text-[11px] text-slate-500 flex items-center gap-4 justify-center pt-1">
-            <span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald-400" /> No credit card required</span>
-            <span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald-400" /> Cancel anytime</span>
-          </p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/5 bg-[#030712] py-12 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-bold text-xs">EC</div>
-              <span className="font-display font-bold text-md text-white">EduCore</span>
+      <footer className="border-t border-border bg-surface/60">
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
+                  <GraduationCap className="h-4.5 w-4.5" />
+                </span>
+                <span className="font-display text-xl font-semibold tracking-tight text-text-primary">
+                  Edu<span className="text-primary">Core</span>
+                </span>
+              </div>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-secondary">
+                A focused school management workspace for primary and secondary schools. Attendance, academics, report cards, and fees in one place.
+              </p>
             </div>
-            <p className="leading-relaxed text-[11px]">
-              The all-in-one school management platform built for primary &amp; secondary academies. Automate admin, streamline billing, and keep every record compliant.
+
+            <div className="md:col-span-3">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">Product</h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-text-secondary">
+                <li><a href="#features" className="transition-colors hover:text-primary">Features</a></li>
+                <li><a href="#workflow" className="transition-colors hover:text-primary">How it works</a></li>
+                <li><a href="#security" className="transition-colors hover:text-primary">Security</a></li>
+                <li><a href="#faqs" className="transition-colors hover:text-primary">FAQs</a></li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-4">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">Get started</h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-text-secondary">
+                <li><button onClick={() => router.push('/onboarding')} className="transition-colors hover:text-primary">Create a school workspace</button></li>
+                <li><button onClick={() => router.push('/portal')} className="transition-colors hover:text-primary">Find your school portal</button></li>
+                <li><button onClick={() => router.push('/auth/login')} className="transition-colors hover:text-primary">Sign in to your account</button></li>
+                <li><a href="/status" className="transition-colors hover:text-primary">System status</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-text-muted sm:flex-row">
+            <p>&copy; {new Date().getFullYear()} EduCore. All rights reserved.</p>
+            <p className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+              Built for primary and secondary schools
             </p>
-          </div>
-
-          <div>
-            <h4 className="font-bold text-slate-300 mb-3 uppercase tracking-wider text-[10px]">Product</h4>
-            <ul className="space-y-2 text-[11px]">
-              <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
-              <li><a href="#pricing" className="hover:text-white transition-colors">Pricing</a></li>
-              <li><a href="/portal" className="hover:text-white transition-colors">Portal Access</a></li>
-              <li><a href="#faqs" className="hover:text-white transition-colors">FAQs</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-bold text-slate-300 mb-3 uppercase tracking-wider text-[10px]">Compliance</h4>
-            <ul className="space-y-2 text-[11px]">
-              <li>GDPR Data Scoping</li>
-              <li>100% Tenant Isolation</li>
-              <li>Auditable Records</li>
-              <li>Secure Subdomain Routing</li>
-            </ul>
-          </div>
-
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 pt-8 mt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>&copy; {new Date().getFullYear()} EduCore Inc. All rights reserved.</p>
-          <div className="flex gap-4 font-mono text-[10px] text-slate-600">
-            <span>Status: Operational</span>
           </div>
         </div>
       </footer>
-
     </div>
   );
 }

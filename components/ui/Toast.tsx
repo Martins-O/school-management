@@ -36,6 +36,13 @@ const borderStyles: Record<ToastVariant, string> = {
   info: 'border-l-info',
 };
 
+const iconStyles: Record<ToastVariant, string> = {
+  success: 'text-success',
+  error: 'text-danger',
+  warning: 'text-warning',
+  info: 'text-info',
+};
+
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const counters = useRef(0);
@@ -62,19 +69,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
         {toasts.map((t) => {
           const Icon = icons[t.variant];
           return (
             <div
               key={t.id}
-              className={`flex w-80 items-start gap-3 rounded-md border border-border bg-surface p-3 shadow-md border-l-4 ${borderStyles[t.variant]}`}
+              className={`toast-enter pointer-events-auto flex w-80 items-start gap-3 rounded-xl border border-border border-l-4 bg-surface p-3.5 shadow-lg ${borderStyles[t.variant]}`}
             >
-              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-text-secondary" />
+              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconStyles[t.variant]}`} />
               <p className="flex-1 text-sm text-text-primary">{t.message}</p>
               <button
                 onClick={() => removeToast(t.id)}
-                className="rounded p-0.5 text-text-muted hover:text-text-primary transition-colors"
+                aria-label="Dismiss notification"
+                className="rounded p-0.5 text-text-muted transition-colors hover:text-text-primary"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
