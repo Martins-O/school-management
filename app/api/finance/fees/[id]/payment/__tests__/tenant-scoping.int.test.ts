@@ -52,6 +52,8 @@ import Notification from '@/lib/models/Notification';
 import EmailQueue from '@/lib/models/EmailQueue';
 import { POST } from '../route';
 
+const OLD_UPDATED_AT = new Date('2020-01-01T00:00:00.000Z');
+
 describe('Tenant Isolation — Fee payment student lookup', () => {
   let schoolA: ReturnType<typeof seedSchool>;
   let schoolB: ReturnType<typeof seedSchool>;
@@ -128,6 +130,7 @@ describe('Tenant Isolation — Fee payment student lookup', () => {
       adminA._id,
       { amount: 5000, ...overrides }
     );
+    (fee as unknown as Record<string, unknown>).updatedAt = OLD_UPDATED_AT;
     await insertDocuments('fees', [fee as unknown as Record<string, unknown>]);
     return fee;
   }
@@ -183,6 +186,19 @@ describe('Tenant Isolation — Fee payment student lookup', () => {
     expect(await Notification.countDocuments({ type: 'PAYMENT_RECEIVED' })).toBe(1);
   });
 
+  it('updates updatedAt when a payment succeeds', async () => {
+    const studentA = await seedSameSchoolStudent();
+    const fee = await seedFeeFor(studentA._id, { amount: 5000 });
+
+    const res = await pay(fee._id.toString(), 1000);
+    expect(res.status).toBe(200);
+
+    const stored = (await Fee.findOne({ _id: fee._id }).lean()) as unknown as Record<string, unknown>;
+    const updatedAt = stored.updatedAt as Date;
+    expect(updatedAt).toBeInstanceOf(Date);
+    expect(updatedAt.getTime()).toBeGreaterThan(OLD_UPDATED_AT.getTime());
+  });
+
   it('rejects a payment that exceeds the outstanding balance', async () => {
     const studentA = await seedSameSchoolStudent();
     const fee = await seedFeeFor(studentA._id, { amount: 5000 });
@@ -193,9 +209,10 @@ describe('Tenant Isolation — Fee payment student lookup', () => {
     expect(res.status).toBe(400);
     expect(body.error).toContain('exceeds outstanding balance of 5000');
 
-    const stored = await Fee.findOne({ _id: fee._id }).lean();
-    expect(stored?.payments).toHaveLength(0);
-    expect(stored?.status).toBe('UNPAID');
+    const stored = (await Fee.findOne({ _id: fee._id }).lean()) as unknown as Record<string, unknown>;
+    expect(stored.payments).toHaveLength(0);
+    expect(stored.status).toBe('UNPAID');
+    expect((stored.updatedAt as Date).getTime()).toBe(OLD_UPDATED_AT.getTime());
     expect(await Notification.countDocuments({})).toBe(0);
   });
 
@@ -213,8 +230,9 @@ describe('Tenant Isolation — Fee payment student lookup', () => {
     expect(res.status).toBe(400);
     expect(body.error).toContain('already fully paid');
 
-    const stored = await Fee.findOne({ _id: fee._id }).lean();
-    expect(stored?.payments).toHaveLength(1);
+    const stored = (await Fee.findOne({ _id: fee._id }).lean()) as unknown as Record<string, unknown>;
+    expect(stored.payments).toHaveLength(1);
+    expect((stored.updatedAt as Date).getTime()).toBe(OLD_UPDATED_AT.getTime());
     expect(await Notification.countDocuments({})).toBe(0);
   });
 });

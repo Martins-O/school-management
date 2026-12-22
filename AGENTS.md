@@ -498,10 +498,15 @@ Each school gets a unique subdomain: `{schoolSlug}.yourdomain.com`.
 - `schoolSlug` is set at onboarding, must be unique, URL-safe, lowercase.
 - Add `slug: string` (unique index) to the `School` schema.
 - Next.js middleware reads the subdomain from the `Host` header on every request,
-  resolves it to a `schoolId`, and injects `schoolId` into the request context.
+  resolves it to a `schoolId`, and injects `schoolId` into the request context
+  for redirects and display.
 - If the subdomain does not match any school, return 404.
-- The resolved `schoolId` from subdomain middleware is the authoritative tenant
-  scope — it takes precedence over any session claim in case of conflict.
+- The session `schoolId` is the **only authoritative tenant scope**
+  (§3.3, §7). API handlers never trust `x-school-id` because a client can send
+  it; `lib/api/tenant.ts:getSchoolId` ignores that header. If the subdomain and
+  the session claim point at different schools, the session claim wins and the
+  request stays inside the session's school. Middleware strips any
+  client-supplied `x-school-id`.
 
 ```typescript
 // lib/middleware/resolveTenant.ts
@@ -558,7 +563,7 @@ a proxy. Document this in README.md.
 - **Unified Orchestrator**: `lib/notification/notify.ts` — runs in-app/email/SMS channels per recipient in parallel via `Promise.allSettled`; errors logged, never thrown.
 - **User Preferences**: `notificationPreferences` sub-document on User model with `defaults` (`{ inApp: true, email: true, sms: false }`) + per-type `overrides`. UI at `/settings` → Notifications tab.
 - **Business Event Hooks**: Student CRUD (`STUDENT_ENROLLED`, `STUDENT_WITHDRAWN`), payments (`PAYMENT_RECEIVED`), grades (`GRADE_ENTERED`) — fire-and-forget `notify()` calls wrapped in try/catch.
-- **Cron Jobs** (all in `app/api/cron/`): `fee-overdue-check` (daily midnight), `attendance-check` (weekly Mon 6AM), `timetable-reminders` (weekday mornings). All secured via `x-internal-token`.
+- **Cron Jobs** (all in `app/api/cron/`): `fee-overdue-check` (daily midnight), `attendance-check` (weekly Mon 6AM), `timetable-reminders` (weekday mornings). Accept `Authorization: Bearer $CRON_SECRET` (Vercel Cron) or `x-internal-token: $INTERNAL_API_TOKEN` (manual/internal runner); both GET and POST work. They fail closed when neither secret is set.
 - **Staff Welcome**: On staff creation, sends in-app `STAFF_CREATED` notification, queues welcome email via `buildStaffWelcomeHtml`, and falls back to SMS (if within 160 chars, e.g., `welcomeTeacher.ts` template).
 
 ## 15. Remaining Open Questions
@@ -579,13 +584,14 @@ making assumptions in code.
 
 ### Test Commands
 ```bash
-npm test                    # Unit + integration — 630 tests
-npm run test:unit           # Unit only — 611 tests (fast inner loop, no DB)
-npm run test:integration    # Integration only — 19 tests
+npm test                    # Unit + integration — 700 tests
+npm run test:unit           # Unit only — 633 tests (fast inner loop, no DB)
+npm run test:integration    # Integration only — 67 tests
 npm run test:coverage       # All tests + coverage report
 npm run test:e2e            # Playwright end-to-end
 npm run test:e2e:ui         # Playwright interactive UI
 npm run test:endpoint       # Manual API endpoint smoke tests (bash script)
+npm run check:tenant-scope  # Static guard: tenant model queries need schoolId (CI runs it)
 ```
 
 `npm test` runs the integration suite too. The default `vitest.config.ts`
@@ -631,7 +637,13 @@ tests/
   they appear in the report as skipped **with a reason**. Never use an early
   `return` to make a test pass vacuously.
 - Set `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`, `TEST_SCHOOL_SLUG` to enable
-  them; seed a tenant with `npm run seed` first.
+  them; seed the minimal E2E tenant with `npm run seed:e2e` first (idempotent;
+  CI runs it against a MongoDB service before Playwright). The browser sign-in
+  helper opens `/auth/login?slug=$TEST_SCHOOL_SLUG`.
+- `npm run check:tenant-scope` runs in CI. It scans every `app/api/**/route.ts`
+  for tenant-model queries without `schoolId`; intentional all-tenant scans
+  (cron jobs, super-admin feedback, token-hash lookups) carry an explicit
+  `// tenant-scope-ignore: <reason>` comment.
 
 ### Critical Integration Test Coverage
 
@@ -642,6 +654,14 @@ tests/
 | `crud.int.test.ts` (classes) | 4 | Empty list, create, duplicate rejection, list with data |
 | `crud.int.test.ts` (attendance) | 4 | Empty list, bulk record, query by classId, invalid input rejected |
 | `crud.int.test.ts` (grades) | 3 | Empty list, bulk create with records array, query by class/subject/term |
+| `cron/*/tenant-scoping.int.test.ts` | 6 | Cron jobs ignore another school's student, class, teacher or reminder row |
+| `finance/fee-structures/role-isolation.int.test.ts` | 5 | Admin write scoping, teacher 403, cross-tenant PATCH/DELETE 404 |
+| `finance/fees/generate/role-isolation.int.test.ts` | 3 | Teacher 403, invoices only for own-school students/structures |
+| `academic/timetable/role-isolation.int.test.ts` | 4 | Teacher write 403, cross-tenant teacher rejected, teacher sees only own entries |
+| `attendance/bulk/role-isolation.int.test.ts` | 4 | Unassigned class 403, unenrolled/cross-tenant student rejected |
+| `term-remarks/role-isolation.int.test.ts` | 4 | Unassigned class 403, cross-tenant class rejected |
+| `lib/api/__tests__/rateLimitDistributed.int.test.ts` | 3 | Shared MongoDB limit, concurrent cap enforced, tenant buckets separate |
+| `tests/seed-e2e.int.test.ts` | 2 | E2E seed is idempotent and refreshes the admin password |
 
 ### Integration Test Conventions
 - Session userId must be a valid 24-char ObjectId hex string (e.g., `'00000000000000000000000a'`).
@@ -654,9 +674,9 @@ tests/
 ```
 Coverage is measured across `app/`, `lib/`, `utils/` and `hooks/` — not only
 files a test happens to import. The baseline is ~28% statements: **there is no
-component, page, hook or type test in the repo**, and 58 of 67 API routes have no
-test file. Treat these numbers as a floor to raise, not a target. Do not lower
-them.
+component, page, hook or type test in the repo**, and 52 of 67 API routes still
+have no test file. Treat these numbers as a floor to raise, not a target. Do not
+lower them.
 
 ### Dev vs Build Output
 `next dev` writes to `.next-dev/`; `next build` writes to `.next/`. Do not share
@@ -665,7 +685,7 @@ spurious `__webpack_modules__[moduleId] is not a function` errors.
 
 ---
 
-Last updated: October 2026. Update this file whenever architecture, scope, or
+Last updated: December 2026. Update this file whenever architecture, scope, or
 conventions change. An outdated AGENTS.md is worse than none.
 
 ---

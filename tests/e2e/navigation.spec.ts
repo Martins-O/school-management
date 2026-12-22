@@ -59,7 +59,7 @@ test.describe('Signed-in navigation', () => {
   test.skip(!canAuthenticate(), SKIP_REASON);
 
   test('sidebar navigation is present after sign-in', async ({ page }) => {
-    await page.goto('/auth/login');
+    await page.goto(`/auth/login?slug=${process.env.TEST_SCHOOL_SLUG}`);
     await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
     await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
     await page.click('button[type="submit"]');
@@ -69,7 +69,7 @@ test.describe('Signed-in navigation', () => {
   });
 
   test('sidebar links navigate without a full page reload', async ({ page }) => {
-    await page.goto('/auth/login');
+    await page.goto(`/auth/login?slug=${process.env.TEST_SCHOOL_SLUG}`);
     await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
     await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
     await page.click('button[type="submit"]');

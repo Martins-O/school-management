@@ -73,7 +73,7 @@ const validRow = 'John,Doe,2010-05-15,MALE,PRIMARY,class1';
 describe('POST /api/students/import', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockRateLimit.mockReturnValue(null);
+    mockRateLimit.mockResolvedValue(null);
     mockGetServerSession.mockResolvedValue(adminSession);
     mockGetSchoolId.mockReturnValue('s1');
   });
@@ -89,7 +89,7 @@ describe('POST /api/students/import', () => {
   });
 
   it('returns 429 when rate limited', async () => {
-    mockRateLimit.mockReturnValueOnce({ status: 429, json: () => Promise.resolve({ error: 'Too many' }) } as never);
+    mockRateLimit.mockResolvedValueOnce({ status: 429, json: () => Promise.resolve({ error: 'Too many' }) } as never);
 
     const res = await POST(makeRequest(new Map([['file', csvBlob('a,b')]])));
     expect(res.status).toBe(429);

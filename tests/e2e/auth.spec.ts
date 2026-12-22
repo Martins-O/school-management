@@ -74,7 +74,7 @@ test.describe('Signed-in session', () => {
   test.skip(!canAuthenticate(), SKIP_REASON);
 
   test('valid credentials establish a dashboard session', async ({ page }) => {
-    await page.goto('/auth/login');
+    await page.goto(`/auth/login?slug=${process.env.TEST_SCHOOL_SLUG}`);
     await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
     await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
     await page.click('button[type="submit"]');
