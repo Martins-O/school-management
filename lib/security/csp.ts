@@ -20,7 +20,7 @@ export function createNonce(): string {
 
 export function buildCsp(nonce: string, isDev: boolean = process.env.NODE_ENV === 'development'): string {
   const scriptSrc = isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval'"
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
     : `'self' 'nonce-${nonce}' 'strict-dynamic'`;
 
   return [

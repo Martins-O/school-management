@@ -15,7 +15,7 @@ describe('Content-Security-Policy', () => {
   it('keeps eval enabled only for development hot reload', () => {
     const csp = buildCsp('dev-nonce', true);
 
-    expect(csp).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com");
   });
 
   it('creates a unique base64 nonce', () => {

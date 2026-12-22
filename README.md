@@ -50,7 +50,23 @@ Edit `.env.local` and set:
 - `NEXT_PUBLIC_APP_DOMAIN` — `localhost:3000`
 - `INTERNAL_API_TOKEN` — generate one with `openssl rand -base64 32`
 
-### 3. Configure subdomain routing (hosts file)
+### 3. Start MongoDB
+
+Start MongoDB on port 27017 before you run the app. Use the local service:
+
+```bash
+sudo systemctl start mongod
+```
+
+Or run it with Docker:
+
+```bash
+docker run -d --name school-mongo -p 27017:27017 mongo:7
+```
+
+If port 27017 does not accept connections, API routes that use the database return HTTP 500.
+
+### 4. Configure subdomain routing (hosts file)
 
 The app uses **subdomain-based tenant routing**. Each school gets a unique subdomain
 (e.g. `greenfield.localhost:3000`). The Next.js middleware extracts the subdomain
@@ -72,13 +88,13 @@ On Windows, edit `C:\Windows\System32\drivers\etc\hosts` as Administrator.
 > **Note**: When navigating to a school subdomain locally, the root path `/`
 > automatically redirects to `/dashboard`.
 
-### 4. Start the development server
+### 5. Start the development server
 
 ```bash
 npm run dev
 ```
 
-### 5. Seed the database (optional)
+### 6. Seed the database (optional)
 
 Creates two demo schools with comprehensive sample data. Run this to get started
 quickly with realistic test data.
@@ -107,7 +123,7 @@ The seeder creates:
 
 ---
 
-### 6. Onboard a new school (optional web UI)
+### 7. Onboard a new school (optional web UI)
 
 You can also create a new school via the web onboarding wizard at:
 
@@ -128,7 +144,7 @@ After submission, the school is provisioned, and you can log in at the chosen su
 
 ---
 
-### 7. Demo login credentials (after seeding)
+### 8. Demo login credentials (after seeding)
 
 | School             | URL                                | Email                     | Password      | Role    |
 |--------------------|------------------------------------|---------------------------|---------------|---------|
