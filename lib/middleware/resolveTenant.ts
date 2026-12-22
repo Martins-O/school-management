@@ -69,7 +69,8 @@ type Fetcher = typeof globalThis.fetch;
 
 export async function resolveTenant(
   request: NextRequest,
-  fetcher: Fetcher = globalThis.fetch
+  fetcher: Fetcher = globalThis.fetch,
+  extraRequestHeaders?: Headers
 ): Promise<NextResponse> {
   const host = request.headers.get('host') ?? '';
   const slug = parseSubdomain(host) ?? request.nextUrl.searchParams.get('slug');
@@ -78,7 +79,7 @@ export async function resolveTenant(
     // Pass the request through, but drop any client-supplied `x-school-id`.
     // Downstream handlers read tenant scope from the session, so a header
     // smuggled in by the caller must never reach them (AGENTS.md §3.3).
-    const headers = new Headers(request.headers);
+    const headers = new Headers(extraRequestHeaders ?? request.headers);
     headers.delete('x-school-id');
     return NextResponse.next({ request: { headers } });
   }
@@ -106,7 +107,7 @@ export async function resolveTenant(
     }
 
     const data = await res.json();
-    const requestHeaders = new Headers(request.headers);
+    const requestHeaders = new Headers(extraRequestHeaders ?? request.headers);
     requestHeaders.set('x-school-id', data.schoolId);
 
     return NextResponse.next({ request: { headers: requestHeaders } });

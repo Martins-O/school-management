@@ -1,11 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveTenant, parseSubdomain, RESERVED_SUBDOMAINS } from './lib/middleware/resolveTenant'
 import { detectRegion } from './lib/middleware/region'
+import { buildCsp, createNonce } from './lib/security/csp'
+
+function addRegionHeaders(response: NextResponse, region: ReturnType<typeof detectRegion>): void {
+  response.headers.set('x-region', region.region)
+  response.headers.set('x-region-country', region.country)
+  response.headers.set('x-region-continent', region.continent)
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-
   const region = detectRegion(request.headers)
+
+  // Per-request nonce. Next.js reads the CSP from the request headers and
+  // attaches the nonce to the framework scripts it renders.
+  const nonce = createNonce()
+  const csp = buildCsp(nonce, process.env.NODE_ENV === 'development')
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('Content-Security-Policy', csp)
 
   if (
     pathname.startsWith('/api/auth') ||
@@ -18,10 +32,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon')
   ) {
-    const response = NextResponse.next()
-    response.headers.set('x-region', region.region)
-    response.headers.set('x-region-country', region.country)
-    response.headers.set('x-region-continent', region.continent)
+    const response = NextResponse.next({ request: { headers: requestHeaders } })
+    response.headers.set('Content-Security-Policy', csp)
+    addRegionHeaders(response, region)
     return response
   }
 
@@ -30,13 +43,15 @@ export async function middleware(request: NextRequest) {
   if (slug && !RESERVED_SUBDOMAINS.has(slug) && pathname === '/') {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
-    return NextResponse.redirect(url)
+    const redirect = NextResponse.redirect(url)
+    redirect.headers.set('Content-Security-Policy', csp)
+    addRegionHeaders(redirect, region)
+    return redirect
   }
 
-  const response = await resolveTenant(request)
-  response.headers.set('x-region', region.region)
-  response.headers.set('x-region-country', region.country)
-  response.headers.set('x-region-continent', region.continent)
+  const response = await resolveTenant(request, undefined, requestHeaders)
+  response.headers.set('Content-Security-Policy', csp)
+  addRegionHeaders(response, region)
   return response
 }
 

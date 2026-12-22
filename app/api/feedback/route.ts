@@ -48,9 +48,11 @@ export async function GET(request: NextRequest) {
     if (category) filter.category = category
     if (status) filter.status = status
 
+    // tenant-scope-ignore: super admins read all feedback; other roles filter.schoolId is set above
     const total = await Feedback.countDocuments(filter)
     const totalPages = Math.ceil(total / limit)
 
+    // tenant-scope-ignore: super admins read all feedback; other roles filter.schoolId is set above
     const feedbacks = await Feedback.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)

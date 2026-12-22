@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');

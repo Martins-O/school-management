@@ -117,7 +117,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);

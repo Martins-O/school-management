@@ -31,7 +31,7 @@ const TimetableReminderSchema = new Schema(
 );
 
 TimetableReminderSchema.index(
-  { timetableEntryId: 1, teacherId: 1, method: 1 },
+  { schoolId: 1, timetableEntryId: 1, teacherId: 1, method: 1 },
   { unique: true }
 );
 TimetableReminderSchema.index({ createdAt: 1 }, { expireAfterSeconds: 604800 });

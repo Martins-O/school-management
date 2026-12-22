@@ -28,6 +28,7 @@ async function runFeeOverdueCheck(request: NextRequest) {
     const now = new Date();
     const windowStart = new Date(now.getTime() - OVERDUE_WINDOW_HOURS * 60 * 60 * 1000);
 
+    // tenant-scope-ignore: cron scans all tenants, then scopes each lookup below
     const overdueFees = await Fee.find({
       status: { $in: ['UNPAID', 'PARTIAL'] },
       dueDate: { $lt: now, $gte: windowStart },

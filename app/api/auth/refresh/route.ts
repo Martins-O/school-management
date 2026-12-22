@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
 
     const tokenHash = hashToken(refreshTokenValue);
 
+    // tenant-scope-ignore: token hash is globally unique; schoolId is read from the stored token
     const stored = await RefreshToken.findOne({
       token: tokenHash,
       isRevoked: false,

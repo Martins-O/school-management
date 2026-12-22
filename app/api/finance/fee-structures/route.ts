@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   return withIdempotency(request, async (session) => {
     try {
-      const rateLimited = rateLimit(request);
+      const rateLimited = await rateLimit(request);
       if (rateLimited) return rateLimited;
       if (!session) return apiUnauthorized();
       if (session.user.role !== 'ADMIN') return apiForbidden();

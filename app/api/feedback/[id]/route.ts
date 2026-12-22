@@ -38,6 +38,7 @@ export async function GET(
       filter.schoolId = schoolId
     }
 
+    // tenant-scope-ignore: super admins read any feedback; other roles have filter.schoolId set above
     const feedback = await Feedback.findOne(filter).lean()
     if (!feedback) return apiNotFound('Feedback not found')
 
@@ -97,6 +98,7 @@ export async function PATCH(
 
     await connectDB()
 
+    // tenant-scope-ignore: only super admins reach this branch and manage feedback across schools
     const feedback = await Feedback.findById(id)
     if (!feedback) return apiNotFound('Feedback not found')
 
@@ -138,6 +140,7 @@ export async function DELETE(
 
     await connectDB()
 
+    // tenant-scope-ignore: only super admins reach this branch and manage feedback across schools
     const feedback = await Feedback.findByIdAndDelete(id)
     if (!feedback) return apiNotFound('Feedback not found')
 

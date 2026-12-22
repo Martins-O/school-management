@@ -17,7 +17,7 @@ const forgotPasswordSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const rateLimited = rateLimit(request, 5);
+  const rateLimited = await rateLimit(request, 5);
   if (rateLimited) return rateLimited;
 
   try {

@@ -17,7 +17,7 @@ const resetPasswordSchema = z.object({
 const SALT_ROUNDS = 12;
 
 export async function POST(request: NextRequest) {
-  const rateLimited = rateLimit(request, 5);
+  const rateLimited = await rateLimit(request, 5);
   if (rateLimited) return rateLimited;
 
   try {
@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
     // Single indexed lookup. This previously loaded every unexpired token across
     // all tenants and ran a bcrypt comparison against each — an unauthenticated
     // O(N) CPU-exhaustion vector that also broke tenant scoping (AGENTS.md §3.2).
+    // tenant-scope-ignore: token hash is globally unique; schoolId is read from the stored token
     const matchedToken = await PasswordResetToken.findOne({
       token: hashToken(rawToken),
       expiresAt: { $gt: new Date() },

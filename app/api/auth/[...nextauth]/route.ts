@@ -27,7 +27,7 @@ function extractCookieFromHeaders(headers: Headers, name: string): string | unde
 export async function POST(request: NextRequest, context: { params: Record<string, string | string[]> }) {
   const pathname = request.nextUrl.pathname;
   if (pathname.endsWith('/callback/credentials')) {
-    const rateLimited = rateLimit(request, 10);
+    const rateLimited = await rateLimit(request, 10);
     if (rateLimited) return rateLimited;
   }
 

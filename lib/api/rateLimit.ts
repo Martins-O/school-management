@@ -1,31 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db/connect';
 import RateLimit from '@/lib/models/RateLimit';
+import { logger } from '@/lib/logger';
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 60;
-/**
- * Cap on in-memory limiter entries. Without this, an attacker rotating
- * `X-Forwarded-For` inserted one permanent entry per request and grew the
- * heap without bound.
- */
-const MAX_TRACKED_KEYS = 10_000;
-
-const store = new Map<string, { count: number; resetAt: number }>();
-const tenantStore = new Map<string, { count: number; resetAt: number }>();
 
 /**
  * Resolve the client IP for rate-limiting purposes.
  *
  * `X-Forwarded-For` is attacker-controlled unless a trusted proxy strips it.
- * We previously took `split(',')[0]` — the *client-supplied* first entry — so
- * rotating the header produced a fresh bucket per request and defeated every
- * limit (login brute force, refresh-token brute force, tenant creation).
- *
  * `TRUSTED_PROXY_COUNT` is the number of proxies in front of this app that
  * append to XFF. The last entry is the one written by our own infrastructure
- * and is therefore the only value we can trust. Set it in the environment for
- * your deployment (1 for a single reverse proxy / CDN in front of the app).
+ * and is therefore the only value we can trust.
  */
 function getClientIp(request: NextRequest): string {
   const hops = Number.parseInt(process.env.TRUSTED_PROXY_COUNT ?? '', 10);
@@ -55,130 +42,97 @@ function getClientIp(request: NextRequest): string {
 }
 
 /**
- * Increment a fixed-window counter, evicting expired entries so the map cannot
- * grow without bound.
+ * Atomically increment a shared fixed-window counter in MongoDB and return
+ * whether the request is over the limit. The counter lives in the database,
+ * not process memory, so the limit holds across every server instance.
  */
-function hit(map: Map<string, { count: number; resetAt: number }>, key: string, max: number): boolean {
-  const now = Date.now();
-
-  if (map.size >= MAX_TRACKED_KEYS) {
-    map.forEach((v, k) => {
-      if (now > v.resetAt) map.delete(k);
-    });
-    // Still full after purging expired entries — drop the oldest to bound memory.
-    if (map.size >= MAX_TRACKED_KEYS) {
-      const oldest = map.keys().next();
-      if (!oldest.done) map.delete(oldest.value);
-    }
-  }
-
-  const entry = map.get(key);
-
-  if (!entry || now > entry.resetAt) {
-    map.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-
-  if (entry.count >= max) return true;
-
-  entry.count++;
-  return false;
-}
-
-export function rateLimit(request: NextRequest, max: number = MAX_REQUESTS): NextResponse | null {
-  if (hit(store, getClientIp(request), max)) {
-    return NextResponse.json(
-      { success: false, error: 'Too many requests. Please try again later.' },
-      { status: 429 }
-    );
-  }
-  return null;
-}
-
-export async function rateLimitDb(request: NextRequest, max: number): Promise<NextResponse | null> {
-  const key = getClientIp(request);
-  const now = new Date();
-
+async function hitDb(key: string, max: number): Promise<boolean> {
   await connectDB();
+  const now = new Date();
+  const newResetAt = new Date(now.getTime() + WINDOW_MS);
 
-  // Expired rows are removed by the TTL index on `expiresAt`; sweeping them here
-  // on every request was a full-collection write on the auth hot path.
-  const existing = await RateLimit.findOne({ key, resetAt: { $gt: now } });
+  // One atomic pipeline upsert: increment an active window, or start a fresh
+  // window when the stored one has expired. Works on the first request too.
+  const updated = await RateLimit.findOneAndUpdate(
+    { key },
+    [
+      {
+        $set: {
+          count: {
+            $cond: [
+              { $gt: ['$resetAt', now] },
+              { $add: [{ $ifNull: ['$count', 0] }, 1] },
+              1,
+            ],
+          },
+          resetAt: {
+            $cond: [{ $gt: ['$resetAt', now] }, '$resetAt', newResetAt],
+          },
+        },
+      },
+    ],
+    { upsert: true, returnDocument: 'after', updatePipeline: true }
+  ).lean();
 
-  if (!existing) {
-    await RateLimit.create({
-      key,
-      count: 1,
-      resetAt: new Date(now.getTime() + WINDOW_MS),
-    });
+  return ((updated as unknown as { count: number }).count ?? 0) > max;
+}
+
+function limitResponse(
+  error = 'Too many requests. Please try again later.',
+  code?: string
+): NextResponse {
+  return NextResponse.json(
+    { success: false, error, ...(code ? { code } : {}) },
+    { status: 429 }
+  );
+}
+
+export async function rateLimit(
+  request: NextRequest,
+  max: number = MAX_REQUESTS
+): Promise<NextResponse | null> {
+  try {
+    if (await hitDb(`ip:${getClientIp(request)}`, max)) {
+      return limitResponse();
+    }
+    return null;
+  } catch (error) {
+    // Fail open if the shared store is unavailable: losing rate limiting is
+    // better than taking every API route down with it. Auth still fails
+    // closed because the database is required for the credential check.
+    logger.warn('rateLimit', 'Shared rate limiter unavailable; allowing request', error);
     return null;
   }
-
-  if (existing.count >= max) {
-    return NextResponse.json(
-      { success: false, error: 'Too many requests. Please try again later.' },
-      { status: 429 }
-    );
-  }
-
-  existing.count++;
-  await existing.save();
-  return null;
 }
 
-export function tenantRateLimit(
+/** Backwards-compatible name for the shared limiter used on auth routes. */
+export async function rateLimitDb(request: NextRequest, max: number): Promise<NextResponse | null> {
+  return rateLimit(request, max);
+}
+
+export async function tenantRateLimit(
   schoolId: string,
   max: number = MAX_REQUESTS
-): NextResponse | null {
+): Promise<NextResponse | null> {
   if (!schoolId) return null;
 
-  if (hit(tenantStore, `tenant:${schoolId}`, max)) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'School rate limit exceeded. Please try again later.',
-        code: 'TENANT_RATE_LIMIT',
-      },
-      { status: 429 }
-    );
+  try {
+    if (await hitDb(`tenant:${schoolId}`, max)) {
+      return limitResponse(
+        'School rate limit exceeded. Please try again later.',
+        'TENANT_RATE_LIMIT'
+      );
+    }
+    return null;
+  } catch (error) {
+    logger.warn('rateLimit', 'Shared tenant rate limiter unavailable; allowing request', error);
+    return null;
   }
-  return null;
 }
 
 export async function tenantRateLimitDb(
   schoolId: string,
   max: number = MAX_REQUESTS
 ): Promise<NextResponse | null> {
-  if (!schoolId) return null;
-
-  const key = `tenant:${schoolId}`;
-  const now = new Date();
-
-  await connectDB();
-
-  const existing = await RateLimit.findOne({ key, resetAt: { $gt: now } });
-
-  if (!existing) {
-    await RateLimit.create({
-      key,
-      count: 1,
-      resetAt: new Date(now.getTime() + WINDOW_MS),
-    });
-    return null;
-  }
-
-  if (existing.count >= max) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'School rate limit exceeded. Please try again later.',
-        code: 'TENANT_RATE_LIMIT',
-      },
-      { status: 429 }
-    );
-  }
-
-  existing.count++;
-  await existing.save();
-  return null;
+  return tenantRateLimit(schoolId, max);
 }

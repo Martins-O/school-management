@@ -53,6 +53,7 @@ async function runTimetableReminders(request: NextRequest) {
     let hasMore = true;
 
     while (hasMore) {
+      // tenant-scope-ignore: cron scans all tenants, then scopes each lookup below
       const batch = await Timetable.find()
         .populate('subjectId', 'name')
         .populate('classId', 'name')

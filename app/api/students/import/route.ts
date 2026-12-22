@@ -27,7 +27,7 @@ const importRowSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request, 5);
+    const rateLimited = await rateLimit(request, 5);
     if (rateLimited) return rateLimited;
 
     const session = await getServerSession(authOptions);
