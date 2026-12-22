@@ -11,6 +11,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "npx --yes tsx --env-file .env.local scripts/seed-full.ts",
+    "seed:e2e": "tsx scripts/seed-e2e.ts",
+    "check:tenant-scope": "tsx scripts/check-tenant-scope.ts",
     "test": "vitest run",
     "test:unit": "vitest run --config vitest.config.unit.ts",
     "test:integration": "vitest run --config vitest.config.integration.ts",
@@ -23,6 +25,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@react-three/fiber": "^8.18.0",
     "@sentry/nextjs": "^10.70.0",
     "@sparticuz/chromium": "^143.0.4",
     "@vercel/analytics": "^2.0.1",
@@ -39,6 +42,7 @@
     "react": "^18",
     "react-dom": "^18",
     "recharts": "^3.9.2",
+    "three": "^0.188.0",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"
   },
@@ -49,6 +53,7 @@
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/three": "^0.188.0",
     "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
@@ -57,6 +62,7 @@
     "mongodb-memory-server": "^11.2.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^4.1.7"
   },
