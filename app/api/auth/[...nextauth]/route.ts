@@ -8,8 +8,10 @@ import { rateLimit } from '@/lib/api/rateLimit';
 
 const handler = NextAuth(authOptions);
 
-export async function GET(request: NextRequest, context: { params: Record<string, string | string[]> }) {
-  return handler(request, context);
+type NextAuthRouteContext = { params: Promise<{ nextauth: string[] }> };
+
+export async function GET(request: NextRequest, context: NextAuthRouteContext) {
+  return handler(request, { params: await context.params });
 }
 
 function extractCookieFromHeaders(headers: Headers, name: string): string | undefined {
@@ -24,14 +26,14 @@ function extractCookieFromHeaders(headers: Headers, name: string): string | unde
   return undefined;
 }
 
-export async function POST(request: NextRequest, context: { params: Record<string, string | string[]> }) {
+export async function POST(request: NextRequest, context: NextAuthRouteContext) {
   const pathname = request.nextUrl.pathname;
   if (pathname.endsWith('/callback/credentials')) {
     const rateLimited = await rateLimit(request, 10);
     if (rateLimited) return rateLimited;
   }
 
-  const response = await handler(request, context);
+  const response = await handler(request, { params: await context.params });
 
   if (pathname.endsWith('/callback/credentials') && 'headers' in response) {
     const sessionToken = extractCookieFromHeaders(response.headers as Headers, 'next-auth.session-token');
