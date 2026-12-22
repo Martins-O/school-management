@@ -69,7 +69,7 @@ export function AuthSplitLayout({ children, schoolName }: AuthSplitLayoutProps) 
 
         <div className="relative mb-8 flex w-full max-w-md items-center justify-between lg:hidden">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
               <GraduationCap className="h-5 w-5" />
             </span>
             <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">

@@ -276,7 +276,7 @@ export default function EnrolStudentPage() {
                       isCompleted
                         ? 'bg-success border-success text-white shadow-xs'
                         : isActive
-                          ? 'bg-primary border-primary text-white shadow-md shadow-primary/20 scale-105'
+                          ? 'bg-primary border-primary text-on-primary shadow-md shadow-primary/20 scale-105'
                           : 'bg-background border-border text-text-muted'
                     }`}
                   >

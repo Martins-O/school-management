@@ -283,7 +283,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="mx-5 mb-5 rounded-xl bg-primary px-3 py-2.5 text-center text-[11px] font-semibold text-white">
+          <div className="mx-5 mb-5 rounded-xl bg-primary px-3 py-2.5 text-center text-[11px] font-semibold text-on-primary">
             Record a payment
           </div>
         </div>
@@ -303,7 +303,7 @@ export default function Home() {
             className="flex items-center gap-3 text-left"
             aria-label="EduCore home"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
               <GraduationCap className="h-5 w-5" />
             </span>
             <span className="font-display text-[24px] font-semibold leading-none tracking-tight text-text-primary">
@@ -333,7 +333,7 @@ export default function Home() {
             </button>
             <button
               onClick={() => router.push('/onboarding')}
-              className="group inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark active:scale-[0.98]"
+              className="group inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition-all hover:bg-primary-dark active:scale-[0.98]"
             >
               Start free
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -367,7 +367,7 @@ export default function Home() {
               </button>
               <button
                 onClick={() => router.push('/onboarding')}
-                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary"
               >
                 Start free
               </button>
@@ -414,7 +414,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <button
                 onClick={() => router.push('/onboarding')}
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/15 transition-all hover:bg-primary-dark active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary shadow-lg shadow-primary/15 transition-all hover:bg-primary-dark active:scale-[0.98]"
               >
                 Set up your school
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -477,7 +477,7 @@ export default function Home() {
                       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">Friday, 12 June</p>
                       <p className="font-display text-xl font-semibold text-text-primary">Good morning, Amina</p>
                     </div>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-on-primary">
                       AB
                     </span>
                   </div>
@@ -531,7 +531,7 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-between gap-3 rounded-xl bg-primary-light/70 px-3 py-2.5">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-on-primary">
                           <BookOpen className="h-3.5 w-3.5" />
                         </span>
                         <div>
@@ -598,7 +598,7 @@ export default function Home() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                   activeTab === tab.id
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'bg-primary text-on-primary shadow-sm'
                     : 'border border-border bg-surface text-text-secondary hover:border-primary/30 hover:text-primary'
                 }`}
               >
@@ -659,7 +659,7 @@ export default function Home() {
               </p>
               <button
                 onClick={() => router.push('/onboarding')}
-                className="group mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark active:scale-[0.98]"
+                className="group mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary shadow-sm transition-all hover:bg-primary-dark active:scale-[0.98]"
               >
                 Start onboarding
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -805,7 +805,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <button
                 onClick={() => router.push('/onboarding')}
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/15 transition-all hover:bg-primary-dark active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary shadow-lg shadow-primary/15 transition-all hover:bg-primary-dark active:scale-[0.98]"
               >
                 Set up your school
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -827,7 +827,7 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary">
                   <GraduationCap className="h-4.5 w-4.5" />
                 </span>
                 <span className="font-display text-xl font-semibold tracking-tight text-text-primary">

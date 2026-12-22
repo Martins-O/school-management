@@ -52,7 +52,7 @@ function ToggleButton({
       onClick={onClick}
       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 ${
         enabled
-          ? 'bg-primary text-white shadow-sm'
+          ? 'bg-primary text-on-primary shadow-sm'
           : 'bg-background text-text-muted border border-border hover:border-primary/30'
       }`}
     >

@@ -236,7 +236,7 @@ export default function OnboardingPage() {
         <div className="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
 
         <div className="relative z-10 mb-8 flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="font-display text-[24px] font-semibold tracking-tight text-text-primary">
@@ -343,7 +343,7 @@ export default function OnboardingPage() {
         <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
 
         <div className="relative mb-8 flex items-center gap-2.5 lg:hidden">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
@@ -366,7 +366,7 @@ export default function OnboardingPage() {
                   >
                     <div className={`flex h-9 w-9 items-center justify-center rounded-xl text-xs font-semibold transition-all ${
                       i < step
-                        ? 'bg-primary text-white shadow-sm'
+                        ? 'bg-primary text-on-primary shadow-sm'
                         : i === step
                           ? 'border-2 border-primary bg-primary-light text-primary'
                           : 'border-2 border-border text-text-muted'

@@ -52,7 +52,7 @@ export function Pagination({ page, pageSize, total, onChange }: PaginationProps)
               aria-current={p === page ? 'page' : undefined}
               className={`min-w-[32px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                 p === page
-                  ? 'bg-primary text-white shadow-sm'
+                  ? 'bg-primary text-on-primary shadow-sm'
                   : 'text-text-secondary hover:bg-background hover:text-text-primary'
               }`}
             >

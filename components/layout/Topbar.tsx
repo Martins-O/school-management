@@ -148,7 +148,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
       <div className="flex items-center gap-2 sm:gap-3">
         {school && (
           <div className="hidden items-center gap-2 rounded-full border border-border bg-background/60 py-1.5 pl-2.5 pr-3.5 text-xs font-semibold text-text-secondary md:flex">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-on-primary">
               {school.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="max-w-[180px] truncate">{school.name}</span>
@@ -175,7 +175,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
               showProfileMenu ? 'border-primary/40 ring-4 ring-primary/10' : 'border-border'
             }`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-on-primary">
               {session?.user?.firstName?.[0] ?? '?'}{session?.user?.lastName?.[0] ?? ''}
             </span>
             <ChevronDown className="hidden h-3.5 w-3.5 text-text-muted sm:block" />
@@ -188,7 +188,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
             >
               <div className="border-b border-border bg-background/50 p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-on-primary">
                     {session?.user?.firstName?.[0] ?? '?'}{session?.user?.lastName?.[0] ?? ''}
                   </div>
                   <div className="min-w-0">

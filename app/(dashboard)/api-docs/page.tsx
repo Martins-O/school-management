@@ -285,7 +285,7 @@ export default function ApiDocsPage() {
               onClick={() => setActiveTag(tag)}
               className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTag === tag
-                  ? 'bg-primary text-white shadow-sm'
+                  ? 'bg-primary text-on-primary shadow-sm'
                   : 'bg-background text-text-secondary hover:bg-primary-light hover:text-primary'
               }`}
             >

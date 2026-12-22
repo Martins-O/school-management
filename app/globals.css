@@ -11,6 +11,8 @@
   --color-primary-dark-rgb: 10 71 60;
   --color-primary-light: #E6F1ED;
   --color-primary-light-rgb: 230 241 237;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-rgb: 255 255 255;
 
   --color-accent: #C2663D;
   --color-accent-rgb: 194 102 61;
@@ -93,6 +95,8 @@
   --color-primary-dark-rgb: 69 174 144;
   --color-primary-light: #15332C;
   --color-primary-light-rgb: 21 51 44;
+  --color-on-primary: #081B16;
+  --color-on-primary-rgb: 8 27 22;
 
   --color-accent: #E39A72;
   --color-accent-rgb: 227 154 114;

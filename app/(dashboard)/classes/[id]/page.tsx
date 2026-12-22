@@ -142,7 +142,7 @@ export default function ClassDetailPage() {
       </button>
 
       {/* Hero Banner */}
-      <div className={`relative overflow-hidden rounded-3xl ${isPrimary ? 'bg-gradient-to-br from-primary to-primary-dark' : 'bg-gradient-to-br from-accent to-accent-dark'} text-white shadow-lg`}>
+      <div className={`relative overflow-hidden rounded-3xl ${isPrimary ? 'bg-gradient-to-br from-primary to-primary-dark text-on-primary' : 'bg-gradient-to-br from-accent to-accent-dark text-white'} shadow-lg`}>
         <div className="absolute inset-0 bg-grid-white bg-grid opacity-40" />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 blur-3xl rounded-full"></div>
         <div className="relative p-8 md:p-12 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
@@ -154,7 +154,7 @@ export default function ClassDetailPage() {
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-dm-serif-display)' }}>
               {cls.name}
             </h1>
-            <div className="flex items-center gap-4 text-white/80">
+            <div className="flex items-center gap-4 text-on-primary/80">
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
                 <span>{cls.academicYear}</span>
@@ -276,7 +276,7 @@ export default function ClassDetailPage() {
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div className="relative">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 text-sm font-bold text-primary group-hover:scale-110 group-hover:from-primary group-hover:to-primary-dark group-hover:text-white transition-all duration-500 shadow-inner">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 text-sm font-bold text-primary group-hover:scale-110 group-hover:from-primary group-hover:to-primary-dark group-hover:text-on-primary transition-all duration-500 shadow-inner">
                           {getInitials(s.firstName, s.lastName)}
                         </div>
                         <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-surface ${s.status === 'ACTIVE' ? 'bg-success' : 'bg-text-muted'}`}></div>

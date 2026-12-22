@@ -71,7 +71,7 @@ export default function AcademicHubPage() {
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-transparent to-primary/10 rounded-bl-full pointer-events-none" />
               
               <div className="space-y-4">
-                <div className={`inline-flex items-center justify-center p-3 rounded-xl bg-gradient-to-tr ${link.color} text-white shadow-sm`}>
+                <div className={`inline-flex items-center justify-center p-3 rounded-xl bg-gradient-to-tr ${link.color} text-on-primary shadow-sm`}>
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>

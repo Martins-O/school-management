@@ -308,7 +308,7 @@ export default function DailyAttendanceSheetPage() {
           {!submitted && students.length > 0 && (
             <button 
               onClick={markAllPresent}
-              className="px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary text-xs font-black uppercase tracking-widest hover:bg-primary hover:text-white transition-all flex items-center gap-2"
+              className="px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary text-xs font-black uppercase tracking-widest hover:bg-primary hover:text-on-primary transition-all flex items-center gap-2"
             >
               <CheckSquare className="h-3.5 w-3.5" /> Mark All as Present
             </button>
@@ -382,7 +382,7 @@ export default function DailyAttendanceSheetPage() {
                                     {type.label}
                                   </span>
                                   {isActive && (
-                                    <div className="absolute -top-1.5 -right-1.5 h-5 w-5 bg-primary text-white rounded-full flex items-center justify-center scale-90 border-2 border-white">
+                                    <div className="absolute -top-1.5 -right-1.5 h-5 w-5 bg-primary text-on-primary rounded-full flex items-center justify-center scale-90 border-2 border-white">
                                       <CheckSquare className="h-2.5 w-2.5" />
                                     </div>
                                   )}

@@ -78,7 +78,7 @@ export default function PortalPage() {
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
         <button onClick={() => router.push('/')} className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
@@ -185,7 +185,7 @@ export default function PortalPage() {
                     disabled={slugStatus !== 'found' || checkingSlug}
                     className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all active:scale-[0.99] ${
                       slugStatus === 'found'
-                        ? 'bg-primary text-white shadow-lg shadow-primary/15 hover:bg-primary-dark'
+                        ? 'bg-primary text-on-primary shadow-lg shadow-primary/15 hover:bg-primary-dark'
                         : 'cursor-not-allowed border border-border bg-background text-text-muted'
                     }`}
                   >

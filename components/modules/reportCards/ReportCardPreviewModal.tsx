@@ -170,7 +170,7 @@ export function ReportCardPreviewModal({
               <h3 className="text-sm font-semibold border-b-2 border-border pb-1 mb-2">Academic Performance</h3>
               <table className="w-full border-collapse text-xs mb-6">
                 <thead>
-                  <tr className="bg-primary text-white">
+                  <tr className="bg-primary text-on-primary">
                     <th className="p-2 text-left font-medium">Subject</th>
                     <th className="p-2 text-center font-medium">Score</th>
                     <th className="p-2 text-center font-medium">Grade</th>

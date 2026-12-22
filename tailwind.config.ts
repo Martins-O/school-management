@@ -15,6 +15,9 @@ const config: Config = {
           dark: "rgb(var(--color-primary-dark-rgb) / <alpha-value>)",
           light: "rgb(var(--color-primary-light-rgb) / <alpha-value>)",
         },
+        on: {
+          primary: "rgb(var(--color-on-primary-rgb) / <alpha-value>)",
+        },
         accent: {
           DEFAULT: "rgb(var(--color-accent-rgb) / <alpha-value>)",
           dark: "rgb(var(--color-accent-dark-rgb) / <alpha-value>)",

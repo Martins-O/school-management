@@ -315,13 +315,13 @@ export default function SettingsPage() {
                   onClick={() => { setActiveTab(tab.key); setMessage(null); }}
                   className={`flex items-center gap-3 w-full text-left px-4 py-3 rounded-2xl text-sm font-bold tracking-tight whitespace-nowrap transition-all duration-300 ${
                     isActive
-                      ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-[1.02]'
+                      ? 'bg-primary text-on-primary shadow-lg shadow-primary/20 scale-[1.02]'
                       : tab.key === 'danger'
                         ? 'text-danger hover:bg-danger/5 hover:text-danger-hover'
                         : 'text-text-secondary hover:bg-background hover:shadow-xs hover:border-border border border-transparent'
                   }`}
                 >
-                  <TabIcon className={`h-4.5 w-4.5 ${isActive ? 'text-white' : tab.key === 'danger' ? 'text-danger' : 'text-text-secondary'}`} />
+                  <TabIcon className={`h-4.5 w-4.5 ${isActive ? 'text-on-primary' : tab.key === 'danger' ? 'text-danger' : 'text-text-secondary'}`} />
                   {tab.label}
                 </button>
               );

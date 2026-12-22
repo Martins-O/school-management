@@ -18,7 +18,7 @@ interface ButtonProps {
 
 const variantStyles: Record<string, string> = {
   primary:
-    'bg-primary text-white shadow-sm hover:bg-primary-dark active:bg-primary-dark',
+    'bg-primary text-on-primary shadow-sm hover:bg-primary-dark active:bg-primary-dark',
   secondary:
     'bg-surface text-text-primary border border-border-strong/80 hover:border-primary/40 hover:bg-primary-light/50',
   danger:
