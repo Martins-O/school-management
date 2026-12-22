@@ -74,7 +74,7 @@ export default function NotificationsPage() {
           {notifications.map((n) => (
             <div
               key={n._id}
-              className={`bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all ${
+              className={`bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all ${
                 !n.isRead ? 'ring-2 ring-primary/10 border-primary/20' : ''
               }`}
             >

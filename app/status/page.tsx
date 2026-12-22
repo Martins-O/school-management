@@ -83,7 +83,7 @@ export default function StatusPage() {
   }[overallStatus];
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-cream">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
       <div className="pointer-events-none absolute inset-0 bg-grid-dark bg-grid [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
       <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
 

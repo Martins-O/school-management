@@ -79,7 +79,7 @@ export default function ClassListPage() {
               return (
                 <div
                   key={c._id}
-                  className={`bg-white border border-border/80 rounded-2xl p-5 shadow-xs hover:shadow-md cursor-pointer transition-all duration-300 ${borderAccentClass} group`}
+                  className={`bg-surface border border-border/80 rounded-2xl p-5 shadow-xs hover:shadow-md cursor-pointer transition-all duration-300 ${borderAccentClass} group`}
                   onClick={() => router.push(`/classes/${c._id}`)}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -155,7 +155,7 @@ export default function ClassListPage() {
       )}
 
       {loading ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
           <LoadingSkeleton lines={6} />
         </div>
       ) : (

@@ -196,7 +196,7 @@ export default function NotificationSettingsSection() {
       )}
 
       {/* Global Defaults */}
-      <div className="bg-white border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs">
         <div className="flex items-center gap-3 mb-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Bell className="h-4.5 w-4.5" />
@@ -226,7 +226,7 @@ export default function NotificationSettingsSection() {
       </div>
 
       {/* Per-Type Overrides */}
-      <div className="bg-white border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs">
         <div className="mb-6">
           <h3 className="text-base font-bold tracking-tight text-text-primary">Per-Type Overrides</h3>
           <p className="text-xs text-text-secondary">

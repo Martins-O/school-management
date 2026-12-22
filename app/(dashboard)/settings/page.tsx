@@ -345,7 +345,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          <div className="relative bg-white border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-md transition-all duration-300">
+          <div className="relative bg-surface border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-md transition-all duration-300">
             
             {/* School Profile */}
             {activeTab === 'profile' && (

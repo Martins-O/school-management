@@ -197,7 +197,7 @@ export default function StaffDetailPage() {
 
   if (!staff) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-3xl border border-border/80 bg-white p-8">
+      <div className="flex h-64 items-center justify-center rounded-3xl border border-border/80 bg-surface p-8">
         <p className="text-sm font-semibold text-text-secondary">Staff member not found.</p>
       </div>
     );
@@ -216,7 +216,7 @@ export default function StaffDetailPage() {
       </button>
 
       {/* Staff profile header card */}
-      <div className="relative overflow-hidden bg-white border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-md transition-all duration-300">
+      <div className="relative overflow-hidden bg-surface border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-md transition-all duration-300">
         <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full pointer-events-none" />
         
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between relative z-10">
@@ -361,7 +361,7 @@ export default function StaffDetailPage() {
                     Temporary password generated successfully. Securely forward this to the staff member.
                   </p>
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 rounded-xl bg-white border border-border px-4 py-2.5 font-mono text-lg font-bold text-center tracking-widest text-text-primary select-all shadow-xs">
+                    <div className="flex-1 rounded-xl bg-surface border border-border px-4 py-2.5 font-mono text-lg font-bold text-center tracking-widest text-text-primary select-all shadow-xs">
                       {tempPassword}
                     </div>
                     <button

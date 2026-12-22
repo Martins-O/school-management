@@ -297,7 +297,7 @@ export default function GradesPage() {
       )}
 
       {/* Filter Deck Card */}
-      <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
         <div className="flex flex-wrap gap-4 items-end">
           <div className="w-full sm:w-48">
             <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Class</label>
@@ -377,7 +377,7 @@ export default function GradesPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
           <LoadingSkeleton lines={6} />
         </div>
       ) : !showGrid ? (
@@ -394,7 +394,7 @@ export default function GradesPage() {
         />
       ) : (
         /* Ledger sheet card */
-        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
               <thead className="bg-background">

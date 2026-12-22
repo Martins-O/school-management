@@ -294,7 +294,7 @@ export default function TimetablePage() {
       )}
 
       {/* Class Selector card */}
-      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between">
+      <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between">
         {isAdmin ? (
           <div className="w-72">
             <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
@@ -332,11 +332,11 @@ export default function TimetablePage() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
           <LoadingSkeleton lines={8} />
         </div>
       ) : entries.length === 0 ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-12 text-center shadow-xs">
           <Clock className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40 animate-pulse" />
           <p className="text-sm font-bold text-text-secondary">No timetable records configured.</p>
           <p className="text-xs text-text-muted mt-0.5">
@@ -347,7 +347,7 @@ export default function TimetablePage() {
         </div>
       ) : (
         /* Table timetable ledger card */
-        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full border-collapse">
               <thead>

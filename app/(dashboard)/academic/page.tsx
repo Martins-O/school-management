@@ -65,7 +65,7 @@ export default function AcademicHubPage() {
             <div
               key={link.title}
               onClick={() => router.push(link.href)}
-              className={`relative overflow-hidden bg-white border border-border/80 rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-md ${link.shadow} group`}
+              className={`relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-md ${link.shadow} group`}
             >
               {/* Background gradient splash */}
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-transparent to-primary/10 rounded-bl-full pointer-events-none" />

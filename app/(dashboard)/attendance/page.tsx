@@ -83,7 +83,7 @@ export default function AttendanceLandingPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
         <LoadingSkeleton lines={6} />
       </div>
     );
@@ -117,7 +117,7 @@ export default function AttendanceLandingPage() {
           {/* Custom stats dashboard cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Present Today */}
-            <div className="relative overflow-hidden bg-white border border-border/80 border-l-4 border-l-success rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
+            <div className="relative overflow-hidden bg-surface border border-border/80 border-l-4 border-l-success rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-success/10 p-3 text-success">
                   <UserCheck className="h-5 w-5" />
@@ -135,7 +135,7 @@ export default function AttendanceLandingPage() {
             </div>
 
             {/* Absent Today */}
-            <div className="relative overflow-hidden bg-white border border-border/80 border-l-4 border-l-danger rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
+            <div className="relative overflow-hidden bg-surface border border-border/80 border-l-4 border-l-danger rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-danger/10 p-3 text-danger">
                   <UserX className="h-5 w-5" />
@@ -149,7 +149,7 @@ export default function AttendanceLandingPage() {
             </div>
 
             {/* Late Today */}
-            <div className="relative overflow-hidden bg-white border border-border/80 border-l-4 border-l-warning rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
+            <div className="relative overflow-hidden bg-surface border border-border/80 border-l-4 border-l-warning rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-warning/10 p-3 text-warning">
                   <Clock className="h-5 w-5" />
@@ -163,7 +163,7 @@ export default function AttendanceLandingPage() {
             </div>
 
             {/* Excused Today */}
-            <div className="relative overflow-hidden bg-white border border-border/80 border-l-4 border-l-info rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
+            <div className="relative overflow-hidden bg-surface border border-border/80 border-l-4 border-l-info rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md">
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-info/10 p-3 text-info">
                   <UserMinus className="h-5 w-5" />
@@ -178,7 +178,7 @@ export default function AttendanceLandingPage() {
           </div>
 
           {/* Today's Attendance Table Card */}
-          <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+          <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
             <div className="flex items-center justify-between p-5 border-b border-border/60">
               <h2 className="text-base font-extrabold uppercase tracking-wider text-text-primary">
                 Daily Attendance by Class Stream
@@ -296,7 +296,7 @@ function TeacherView({ classes: allClasses }: { classes: ClassItem[] }) {
 
   if (loading) {
     return (
-      <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
         <LoadingSkeleton lines={3} />
       </div>
     );
@@ -321,7 +321,7 @@ function TeacherView({ classes: allClasses }: { classes: ClassItem[] }) {
           {myClasses.map((c) => (
             <div 
               key={c._id}
-              className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-300 hover:border-primary/30 flex items-start justify-between gap-4 group"
+              className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-300 hover:border-primary/30 flex items-start justify-between gap-4 group"
             >
               <div>
                 <p className="font-extrabold text-text-primary text-base group-hover:text-primary transition-colors">

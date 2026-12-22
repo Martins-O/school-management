@@ -97,7 +97,7 @@ export default function OnboardSchoolPage() {
       </div>
 
       {success ? (
-        <div className="bg-white rounded-3xl border border-border shadow-xs p-7 sm:p-8 space-y-5">
+        <div className="bg-surface rounded-3xl border border-border shadow-xs p-7 sm:p-8 space-y-5">
           <div className="flex items-center gap-3 text-success">
             <CheckCircle className="h-8 w-8" />
             <div>
@@ -116,7 +116,7 @@ export default function OnboardSchoolPage() {
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-border shadow-xs p-7 sm:p-8 space-y-6">
+        <form onSubmit={handleSubmit} className="bg-surface rounded-3xl border border-border shadow-xs p-7 sm:p-8 space-y-6">
           {error && (
             <div className="rounded-2xl bg-danger/5 border border-danger/25 p-3.5 text-xs font-medium text-danger flex items-start gap-2.5">
               <AlertCircle className="h-4.5 w-4.5 shrink-0 mt-0.5" />

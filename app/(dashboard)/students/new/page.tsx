@@ -203,7 +203,7 @@ export default function EnrolStudentPage() {
   if (success) {
     return (
       <div className="max-w-xl mx-auto py-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
-        <Card className="rounded-3xl p-8 border border-success/20 bg-white shadow-lg text-center relative overflow-hidden">
+        <Card className="rounded-3xl p-8 border border-success/20 bg-surface shadow-lg text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-success/5 rounded-bl-full pointer-events-none" />
           
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success/10 border border-success/20 text-success mb-6">
@@ -263,7 +263,7 @@ export default function EnrolStudentPage() {
       </div>
 
       {/* Modern Stepper Indicator */}
-      <div className="bg-white border border-border/80 rounded-3xl p-5 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
           {SECTIONS.map((sec, i) => {
             const isCompleted = i < step;
@@ -316,7 +316,7 @@ export default function EnrolStudentPage() {
       )}
 
       {/* Stepper Card */}
-      <div className="bg-white border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-md transition-all duration-300">
+      <div className="bg-surface border border-border/80 rounded-3xl p-6 md:p-8 shadow-xs hover:shadow-md transition-all duration-300">
         
         {/* Step 1 — Personal Details */}
         {step === 0 && (
@@ -364,7 +364,7 @@ export default function EnrolStudentPage() {
                         className={`flex items-center justify-center h-[40px] px-3 border rounded-xl cursor-pointer text-xs font-bold transition-all duration-200 uppercase tracking-wider select-none ${
                           isChecked
                             ? 'border-primary bg-primary/5 text-primary'
-                            : 'border-border/60 bg-white hover:bg-background text-text-secondary'
+                            : 'border-border/60 bg-surface hover:bg-background text-text-secondary'
                         }`}
                       >
                         <input
@@ -401,7 +401,7 @@ export default function EnrolStudentPage() {
                         className={`flex items-center gap-3.5 p-4 border rounded-2xl cursor-pointer transition-all duration-300 ${
                           isChecked
                             ? 'border-primary bg-primary/5 shadow-xs'
-                            : 'border-border/60 bg-white hover:bg-background'
+                            : 'border-border/60 bg-surface hover:bg-background'
                         }`}
                       >
                         <input

@@ -111,7 +111,7 @@ export function ReportCardPreviewModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 print:bg-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 print:bg-surface">
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-surface border-b border-border print:hidden">
         <h2 className="text-sm font-semibold text-text-primary">
@@ -142,7 +142,7 @@ export function ReportCardPreviewModal({
           </div>
         ) : data ? (
           <div className="mx-auto my-8 w-full max-w-[210mm] print:my-0 print:max-w-none">
-            <div className="bg-white shadow-lg print:shadow-none p-8 print:p-0">
+            <div className="bg-surface shadow-lg print:shadow-none p-8 print:p-0">
               {/* Header */}
               <div className="text-center border-b-2 border-primary pb-4 mb-6">
                 <h1 className="text-xl font-bold text-primary">{data.school.name}</h1>

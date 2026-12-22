@@ -310,7 +310,7 @@ export default function StaffListPage() {
       {/* Modern Dashboard Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Total Staff */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full transition-all duration-300 group-hover:bg-primary/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Instructors Ledger</span>
@@ -329,7 +329,7 @@ export default function StaffListPage() {
         </div>
 
         {/* Teachers Count */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-success/5 rounded-bl-full transition-all duration-300 group-hover:bg-success/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Class Teachers</span>
@@ -348,7 +348,7 @@ export default function StaffListPage() {
         </div>
 
         {/* Admins Count */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Administrators</span>
@@ -367,7 +367,7 @@ export default function StaffListPage() {
         </div>
 
         {/* Active Ratio */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Active Status</span>
@@ -387,7 +387,7 @@ export default function StaffListPage() {
       </div>
 
       {/* Advanced Filter Panel */}
-      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
+      <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap gap-4 items-end">
           {/* Search bar */}
           <div className="relative flex-1 min-w-[280px]">
@@ -453,7 +453,7 @@ export default function StaffListPage() {
       )}
 
       {/* Main Ledger Table Card */}
-      <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
         {!loading && staff.length === 0 && !error ? (
           <div className="py-12">
             <EmptyState

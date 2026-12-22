@@ -206,7 +206,7 @@ textarea::placeholder {
   .card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 18px;
+    border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm);
   }
 
@@ -236,22 +236,6 @@ textarea::placeholder {
 
   .toast-exit {
     animation: fade-out 200ms ease-in forwards;
-  }
-
-  .form-field {
-    width: 100%;
-    border-radius: 12px;
-    border: 1px solid var(--color-border-strong);
-    background: var(--color-surface);
-    padding: 0.75rem 1rem;
-    color: var(--color-text-primary);
-    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
-  }
-
-  .form-field:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.12);
   }
 }
 
@@ -315,12 +299,8 @@ textarea::placeholder {
   }
 
   /* Lightweight replacements for tailwindcss-animate utilities used across the app. */
-  .animate-in {
-    animation: enter-default 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .fade-in:not(.animate-in) {
-    --enter-opacity: 0;
+  .animate-in,
+  .fade-in {
     animation: enter-default 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -330,11 +310,6 @@ textarea::placeholder {
   .slide-in-from-left-2 { --enter-x: -8px; }
   .slide-in-from-left-4 { --enter-x: -16px; }
   .zoom-in-95 { --enter-scale: 0.95; }
-
-  /* Keep legacy light-only cards usable when dark mode is on. */
-  .dark .bg-white {
-    background-color: var(--color-surface);
-  }
 
   .scrollbar-none {
     scrollbar-width: none;

@@ -197,7 +197,7 @@ export default function SubjectsPage() {
 
       {/* Stats Counter */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
+        <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
           <div>
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Catalog Size</span>
             <h3 className="text-3xl font-black text-text-primary mt-1.5 font-mono">{totalCount}</h3>
@@ -207,7 +207,7 @@ export default function SubjectsPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
+        <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
           <div>
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Primary Subjects</span>
             <h3 className="text-3xl font-black text-text-primary mt-1.5 font-mono">{primaryCount}</h3>
@@ -217,7 +217,7 @@ export default function SubjectsPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
+        <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between group">
           <div>
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Secondary Subjects</span>
             <h3 className="text-3xl font-black text-text-primary mt-1.5 font-mono">{secondaryCount}</h3>
@@ -270,7 +270,7 @@ export default function SubjectsPage() {
               <select
                 value={newLevel}
                 onChange={(e) => setNewLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-                className="block w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white"
+                className="block w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-surface"
                 style={{ height: '42px' }}
               >
                 <option value="PRIMARY">Primary</option>
@@ -289,7 +289,7 @@ export default function SubjectsPage() {
       )}
 
       {/* Filters bar */}
-      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex justify-between items-center">
+      <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex justify-between items-center">
         <div className="w-48">
           <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
             School level filter
@@ -315,7 +315,7 @@ export default function SubjectsPage() {
       )}
 
       {/* Table grid card */}
-      <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-6">
             <LoadingSkeleton lines={6} />
@@ -368,7 +368,7 @@ export default function SubjectsPage() {
                           <select
                             value={editLevel}
                             onChange={(e) => setEditLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-                            className="rounded-xl border border-border px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                            className="rounded-xl border border-border px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface"
                           >
                             <option value="PRIMARY">Primary</option>
                             <option value="SECONDARY">Secondary</option>

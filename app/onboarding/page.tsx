@@ -231,7 +231,7 @@ export default function OnboardingPage() {
 
   if (completed) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-cream px-5 py-12">
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-5 py-12">
         <div className="pointer-events-none absolute inset-0 bg-grid-dark bg-grid [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
         <div className="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
 
@@ -278,7 +278,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-cream">
+    <div className="flex min-h-screen w-full bg-background">
       <aside className="relative hidden min-h-screen w-[40%] shrink-0 flex-col justify-between overflow-hidden bg-ink p-10 text-white lg:flex xl:p-12">
         <div className="pointer-events-none absolute inset-0 bg-grid-white bg-grid opacity-50" />
         <div className="pointer-events-none absolute -left-24 top-1/4 h-96 w-96 rounded-full bg-primary/30 blur-3xl" />
@@ -339,7 +339,7 @@ export default function OnboardingPage() {
         </div>
       </aside>
 
-      <main className="relative flex min-h-screen w-full flex-1 flex-col items-center justify-center overflow-y-auto bg-cream p-5 sm:p-10 lg:p-14">
+      <main className="relative flex min-h-screen w-full flex-1 flex-col items-center justify-center overflow-y-auto bg-background p-5 sm:p-10 lg:p-14">
         <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
 
         <div className="relative mb-8 flex items-center gap-2.5 lg:hidden">

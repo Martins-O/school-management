@@ -75,7 +75,7 @@ export default function ImportStudentsPage() {
         <p className="text-sm text-text-secondary mt-1">Upload a CSV file to bulk-create student records.</p>
       </div>
 
-      <div className="bg-white rounded-3xl border border-border shadow-xs p-7 sm:p-8 space-y-6">
+      <div className="bg-surface rounded-3xl border border-border shadow-xs p-7 sm:p-8 space-y-6">
         {error && (
           <div className="rounded-2xl bg-danger/5 border border-danger/25 p-3.5 text-xs font-medium text-danger flex items-start gap-2.5">
             <AlertCircle className="h-4.5 w-4.5 shrink-0 mt-0.5" />

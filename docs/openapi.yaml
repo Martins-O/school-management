@@ -4,7 +4,7 @@ info:
   description: |
     Multi-tenant SaaS API for managing schools, students, staff, academics, and finance.
     All endpoints require authentication via NextAuth session cookies.
-    Tenant scoping is enforced via `schoolId` in the session or `x-school-id` header.
+    Tenant scoping is enforced via the `schoolId` in the signed-in session.
   version: 1.0.0
   contact:
     name: EduCore Support

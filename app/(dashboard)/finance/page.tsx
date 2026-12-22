@@ -186,7 +186,7 @@ export default function FinanceOverviewPage() {
       {/* Dynamic stats cards grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Total Invoiced */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full pointer-events-none" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Total Invoiced</span>
@@ -205,7 +205,7 @@ export default function FinanceOverviewPage() {
         </div>
 
         {/* Total Collected */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-success/5 rounded-bl-full pointer-events-none" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Total Collected</span>
@@ -224,7 +224,7 @@ export default function FinanceOverviewPage() {
         </div>
 
         {/* Outstanding */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-warning/5 rounded-bl-full pointer-events-none" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Outstanding</span>
@@ -243,7 +243,7 @@ export default function FinanceOverviewPage() {
         </div>
 
         {/* Overdue */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-danger/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-danger/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-danger/5 rounded-bl-full pointer-events-none" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Overdue Accounts</span>
@@ -270,7 +270,7 @@ export default function FinanceOverviewPage() {
           </h2>
         </div>
         
-        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <Table
             columns={columns}
             data={data.recentOutstanding}
