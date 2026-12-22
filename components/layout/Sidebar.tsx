@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
@@ -149,7 +150,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 {items.map((item) => {
                   const active = isActive(item.href);
                   return (
-                    <a
+                    <Link
                       key={item.href}
                       href={item.href}
                       onClick={onClose}
@@ -167,7 +168,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                         {item.icon}
                       </span>
                       <span>{item.label}</span>
-                    </a>
+                    </Link>
                   );
                 })}
               </div>

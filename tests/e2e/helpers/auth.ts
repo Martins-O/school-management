@@ -40,7 +40,11 @@ export async function authenticate(request: APIRequestContext): Promise<APIReque
     throw new Error(SKIP_REASON);
   }
 
-  const csrfRes = await request.get('/api/auth/csrf');
+  // Give each sign-in helper call its own client IP so parallel tests do not
+  // share the sign-in rate-limit window.
+  const clientIp = `198.51.100.${1 + Math.floor(Math.random() * 250)}`;
+
+  const csrfRes = await request.get('/api/auth/csrf', { headers: { 'x-real-ip': clientIp } });
   if (!csrfRes.ok()) {
     throw new Error(`Failed to fetch CSRF token (${csrfRes.status()})`);
   }
@@ -55,7 +59,7 @@ export async function authenticate(request: APIRequestContext): Promise<APIReque
   });
 
   const loginRes = await request.post('/api/auth/callback/credentials', {
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'x-real-ip': clientIp },
     data: form.toString(),
   });
 

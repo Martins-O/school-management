@@ -29,8 +29,11 @@ test.describe('Rate limiting', () => {
     // responses were 404, so the assertion could never pass.
     const statuses: number[] = [];
 
+    // Use a separate client IP so this test does not use up the rate-limit
+    // window that the signed-in tests rely on.
     for (let i = 0; i < 12; i++) {
       const res = await request.post('/api/auth/callback/credentials', {
+        headers: { 'x-real-ip': '203.0.113.25' },
         form: { email: 'nobody@example.com', password: 'wrong', json: 'true' },
       });
       statuses.push(res.status());

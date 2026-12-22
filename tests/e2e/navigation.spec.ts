@@ -7,14 +7,11 @@ test.describe('Public pages', () => {
 
     const heading = page.locator('h1');
     await expect(heading).toBeVisible();
-    // Asserted without pinning the exact wording: this suite runs against
-    // multiple landing-page variants, and the previous version of this test
-    // matched only the CTA copy from an unmerged branch.
-    await expect(heading).toContainText(/operating system/i);
+    await expect(heading).toContainText(/clarity and control/i);
 
     const header = page.locator('header');
     await expect(header).toBeVisible();
-    await expect(header.getByRole('button').first()).toBeVisible();
+    await expect(header.getByRole('link', { name: /get started/i })).toBeVisible();
   });
 
   test('status page renders', async ({ page }) => {
@@ -76,10 +73,22 @@ test.describe('Signed-in navigation', () => {
     await page.waitForURL(/\/(dashboard|students|classes)/, { timeout: 20_000 });
 
     // The sidebar previously used raw <a> tags, so every click was a full page
-    // load. Guard that it uses client-side navigation.
-    const anchor = page.locator('nav a[href^="/"], aside a[href^="/"]').first();
-    if ((await anchor.count()) > 0) {
-      await expect(anchor).toHaveAttribute('data-nextjs-scroll-focus-boundary', /.*/);
-    }
+    // load. Set a marker on window, follow a sidebar link, and check that the
+    // marker survives. A full page load would clear it.
+    const currentPath = new URL(page.url()).pathname;
+    const link = page
+      .locator(`nav a[href^="/"]:not([href="${currentPath}"]), aside a[href^="/"]:not([href="${currentPath}"])`)
+      .first();
+    await expect(link).toBeVisible();
+    const href = await link.getAttribute('href');
+    await page.evaluate(() => {
+      (window as unknown as { __e2eMarker?: boolean }).__e2eMarker = true;
+    });
+    await link.click();
+    await page.waitForURL((url) => url.pathname === href);
+    const survived = await page.evaluate(() =>
+      (window as unknown as { __e2eMarker?: boolean }).__e2eMarker === true
+    );
+    expect(survived).toBe(true);
   });
 });
