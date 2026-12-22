@@ -42,7 +42,10 @@ export async function POST(
     if (!student) return apiNotFound('Active student not found');
 
     try {
-      const cls = await Class.findById((student as unknown as Record<string, unknown>).classId)
+      const cls = await Class.findOne({
+        _id: (student as unknown as Record<string, unknown>).classId as string,
+        schoolId,
+      })
         .select('name')
         .lean();
       if (cls) {

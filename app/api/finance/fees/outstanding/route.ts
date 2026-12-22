@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
+import Class from '@/lib/models/Class';
 import mongoose, { type PipelineStage } from 'mongoose';
 import { outstandingQuerySchema } from '@/lib/validation/fee';
 import {
@@ -41,7 +42,8 @@ export async function GET(request: NextRequest) {
 
     await connectDB();
 
-    const matchFilter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
+    const schoolObjId = new mongoose.Types.ObjectId(schoolId);
+    const matchFilter: Record<string, unknown> = { schoolId: schoolObjId };
 
     if (classId) matchFilter.classId = new mongoose.Types.ObjectId(classId);
     if (term) matchFilter.term = term;
@@ -55,8 +57,10 @@ export async function GET(request: NextRequest) {
       {
         $lookup: {
           from: 'students',
-          localField: 'studentId',
-          foreignField: '_id',
+          let: { studentId: '$studentId' },
+          pipeline: [
+            { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$studentId'] } } },
+          ],
           as: 'student',
         },
       },
@@ -97,14 +101,13 @@ export async function GET(request: NextRequest) {
     const results = await Fee.aggregate(resultsPipeline);
 
     // Populate class name for each summary
-    const ClassModel = mongoose.model('Class');
     const classIds = results
       .filter((r: Record<string, unknown>) => r.studentClassId)
-      .map((r: Record<string, unknown>) => r.studentClassId);
+      .map((r: Record<string, unknown>) => r.studentClassId as mongoose.Types.ObjectId);
 
     const classMap = new Map<string, string>();
     if (classIds.length > 0) {
-      const classes = await ClassModel.find({ _id: { $in: classIds }, schoolId })
+      const classes = await Class.find({ _id: { $in: classIds }, schoolId })
         .select('name')
         .lean();
       for (const c of classes) {

@@ -79,6 +79,7 @@ async function runTimetableReminders(request: NextRequest) {
       if (entryMinutes < currentMinutes || entryMinutes > windowEndMinutes) continue;
 
       const alreadyNotified = await TimetableReminder.findOne({
+        schoolId,
         timetableEntryId: entryId,
         teacherId,
         method: 'IN_APP',
@@ -105,6 +106,7 @@ async function runTimetableReminders(request: NextRequest) {
         .lean();
 
       const alreadyEmailed = await TimetableReminder.findOne({
+        schoolId,
         timetableEntryId: entryId,
         teacherId,
         method: 'EMAIL',

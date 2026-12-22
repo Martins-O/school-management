@@ -138,9 +138,10 @@ export async function POST(request: NextRequest) {
 
       await connectDB();
 
-      const cls = await Class.findOne({ _id: classId, schoolId }).select('level').lean();
+      const cls = await Class.findOne({ _id: classId, schoolId }).select('name level').lean();
       if (!cls) return apiBadRequest('Class not found');
       if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
+      const className = (cls as unknown as Record<string, unknown>).name as string;
 
       const school = await School.findOne({ _id: schoolId }).select('studentIdPrefix').lean();
       const prefix = (school as unknown as Record<string, unknown>)?.studentIdPrefix as string || 'STU';
@@ -170,20 +171,16 @@ export async function POST(request: NextRequest) {
       } as Record<string, unknown>);
 
       try {
-        const cls = await Class.findById(classId).select('name').lean();
-        if (cls) {
-          const clsName = (cls as unknown as Record<string, unknown>).name as string;
-          await notify({
-            schoolId,
-            type: 'STUDENT_ENROLLED',
-            title: 'Student Enrolled',
-            message: `${firstName} ${lastName} has been enrolled in ${clsName}.`,
-            data: { studentId: student._id.toString(), classId },
-            recipients: [
-              { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
-            ],
-          });
-        }
+        await notify({
+          schoolId,
+          type: 'STUDENT_ENROLLED',
+          title: 'Student Enrolled',
+          message: `${firstName} ${lastName} has been enrolled in ${className}.`,
+          data: { studentId: student._id.toString(), classId },
+          recipients: [
+            { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
+          ],
+        });
       } catch (e) {
         logger.warn('students', 'Failed to send enrolment notification', e);
       }

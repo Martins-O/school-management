@@ -68,7 +68,7 @@ async function runAttendanceCheck(request: NextRequest) {
         const rate = stats.present / stats.total;
         if (rate >= LOW_ATTENDANCE_THRESHOLD) continue;
 
-        const studentDoc = await Student.findById(studentId)
+        const studentDoc = await Student.findOne({ _id: studentId, schoolId })
           .select('classId firstName lastName guardians')
           .lean();
         if (!studentDoc) continue;
@@ -97,12 +97,12 @@ async function runAttendanceCheck(request: NextRequest) {
       }));
 
       for (const alert of lowAttendanceStudents) {
-        const clsDoc = await Class.findById(alert.classId).select('name').lean();
+        const clsDoc = await Class.findOne({ _id: alert.classId, schoolId }).select('name').lean();
         const className = clsDoc
           ? ((clsDoc as unknown as Record<string, unknown>).name as string)
           : 'Unknown';
 
-        const studentDoc = await Student.findById(alert.studentId)
+        const studentDoc = await Student.findOne({ _id: alert.studentId, schoolId })
           .select('firstName lastName guardians')
           .lean();
         if (!studentDoc) continue;

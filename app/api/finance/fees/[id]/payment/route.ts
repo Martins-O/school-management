@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import mongoose from 'mongoose';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
@@ -49,52 +50,71 @@ export async function POST(
 
       await connectDB();
 
-      const fee = await Fee.findOne({ _id: id, schoolId }).lean();
-      if (!fee) return apiNotFound('Fee not found');
+      const paymentDoc = {
+        amount,
+        paidAt: new Date(paidAt),
+        recordedBy: new mongoose.Types.ObjectId(session.user.id),
+      };
 
-      if (fee.status === 'PAID') {
-        return apiBadRequest('This fee is already fully paid');
-      }
-
-      const totalPaid = fee.payments.reduce((sum, p) => sum + p.amount, 0);
-      const remaining = fee.amount - totalPaid;
-
-      if (amount > remaining) {
-        return apiBadRequest(
-          `Payment of ${amount} exceeds outstanding balance of ${remaining}`
-        );
-      }
-
-      const newTotalPaid = totalPaid + amount;
-      let newStatus: 'UNPAID' | 'PARTIAL' | 'PAID';
-      if (newTotalPaid >= fee.amount) {
-        newStatus = 'PAID';
-      } else if (newTotalPaid > 0) {
-        newStatus = 'PARTIAL';
-      } else {
-        newStatus = 'UNPAID';
-      }
-
+      // Apply the payment only if the current total plus this payment still
+      // fits inside the invoice amount. Doing the check in the filter makes
+      // concurrent payments safe: the earlier read-then-write let two
+      // requests both pass the balance check and overpay the invoice.
       const updated = await Fee.findOneAndUpdate(
-        { _id: id, schoolId },
         {
-          $push: {
-            payments: {
-              amount,
-              paidAt: new Date(paidAt),
-              recordedBy: session.user.id,
+          _id: id,
+          schoolId,
+          status: { $ne: 'PAID' },
+          $expr: {
+            $lte: [
+              { $add: [{ $sum: { $ifNull: ['$payments.amount', []] } }, amount] },
+              '$amount',
+            ],
+          },
+        },
+        [
+          {
+            $set: {
+              payments: {
+                $concatArrays: [{ $ifNull: ['$payments', []] }, [paymentDoc]],
+              },
             },
           },
-          $set: { status: newStatus },
-        },
-        { new: true }
+          {
+            $set: {
+              status: {
+                $cond: [
+                  { $gte: [{ $sum: '$payments.amount' }, '$amount'] },
+                  'PAID',
+                  'PARTIAL',
+                ],
+              },
+            },
+          },
+        ],
+        { returnDocument: 'after', updatePipeline: true }
       ).lean();
+
+      if (!updated) {
+        // Another request changed the invoice between our read and our write.
+        const latest = await Fee.findOne({ _id: id, schoolId }).lean();
+        if (!latest) return apiNotFound('Fee not found');
+        if (latest.status === 'PAID') {
+          return apiBadRequest('This fee is already fully paid');
+        }
+        const latestPaid = latest.payments.reduce((sum, p) => sum + p.amount, 0);
+        return apiBadRequest(
+          `Payment of ${amount} exceeds outstanding balance of ${latest.amount - latestPaid}`
+        );
+      }
 
       try {
         const updatedDoc = updated as unknown as Record<string, unknown>;
         const [school, student] = await Promise.all([
           School.findById(schoolId).select('name currency').lean(),
-          Student.findById(updatedDoc.studentId).select('firstName lastName guardians').lean(),
+          Student.findOne({ _id: updatedDoc.studentId as string, schoolId })
+            .select('firstName lastName guardians')
+            .lean(),
         ]);
 
         if (school && student) {

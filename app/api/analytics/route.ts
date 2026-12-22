@@ -251,8 +251,10 @@ export async function GET(request: NextRequest) {
           {
             $lookup: {
               from: 'classes',
-              localField: '_id',
-              foreignField: '_id',
+              let: { classId: '$_id' },
+              pipeline: [
+                { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$classId'] } } },
+              ],
               as: 'class',
             },
           },
@@ -288,8 +290,10 @@ export async function GET(request: NextRequest) {
           {
             $lookup: {
               from: 'students',
-              localField: '_id',
-              foreignField: '_id',
+              let: { studentId: '$_id' },
+              pipeline: [
+                { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$studentId'] } } },
+              ],
               as: 'student',
             },
           },
@@ -297,8 +301,10 @@ export async function GET(request: NextRequest) {
           {
             $lookup: {
               from: 'classes',
-              localField: 'student.classId',
-              foreignField: '_id',
+              let: { classId: '$student.classId' },
+              pipeline: [
+                { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$classId'] } } },
+              ],
               as: 'class',
             },
           },

@@ -5,7 +5,7 @@ export interface IdempotencyCacheDocument extends Document {
   userId: mongoose.Types.ObjectId | null;
   route: string;
   key: string;
-  response: Record<string, unknown>;
+  response: Record<string, unknown> | null;
   status: number;
   expiresAt: Date;
   createdAt: Date;
@@ -27,8 +27,10 @@ const IdempotencyCacheSchema = new Schema(
     // (schoolId, userId, route) scope — a global unique index here would let a
     // guessed key collide across tenants and leak the cached body.
     key: { type: String, required: true },
-    response: { type: Schema.Types.Mixed, required: true },
-    status: { type: Number, required: true },
+    // `response: null` + `status: 0` marks an in-flight request claim; the
+    // handler fills them in when it finishes.
+    response: { type: Schema.Types.Mixed, default: null },
+    status: { type: Number, required: true, default: 0 },
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true }
