@@ -160,7 +160,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         <button
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary transition-colors hover:border-border-strong hover:bg-background hover:text-text-primary"
-          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={`Switch to ${mounted && theme === 'dark' ? 'light' : 'dark'} mode`}
           aria-label="Toggle color theme"
         >
           {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

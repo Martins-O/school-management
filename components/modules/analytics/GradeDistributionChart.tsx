@@ -10,11 +10,11 @@ interface Props {
 }
 
 const gradeColors: Record<string, string> = {
-  A: '#22c55e',
-  B: '#3b82f6',
-  C: '#f59e0b',
-  D: '#f97316',
-  F: '#ef4444',
+  A: 'var(--color-success)',
+  B: 'var(--color-info)',
+  C: 'var(--color-warning)',
+  D: 'var(--color-accent)',
+  F: 'var(--color-danger)',
 };
 
 export function GradeDistributionChart({ data, loading }: Props) {
@@ -41,11 +41,12 @@ export function GradeDistributionChart({ data, loading }: Props) {
                 border: '1px solid var(--color-border)',
                 borderRadius: 8,
                 fontSize: 12,
+                color: 'var(--color-text-primary)',
               }}
             />
             <Bar dataKey="count" name="Students" radius={[4, 4, 0, 0]}>
               {data.map((entry) => (
-                <Cell key={entry.label} fill={gradeColors[entry.label] || '#6b7280'} />
+                <Cell key={entry.label} fill={gradeColors[entry.label] || 'var(--color-text-muted)'} />
               ))}
             </Bar>
           </BarChart>

@@ -6,17 +6,17 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 const typeColors: Record<string, string> = {
-  CLASS_REMINDER: 'bg-emerald-100 text-emerald-700',
-  FEE_OVERDUE: 'bg-red-100 text-red-700',
-  FEE_REMINDER: 'bg-amber-100 text-amber-700',
-  PAYMENT_RECEIVED: 'bg-green-100 text-green-700',
-  STUDENT_ENROLLED: 'bg-blue-100 text-blue-700',
-  STUDENT_WITHDRAWN: 'bg-orange-100 text-orange-700',
-  STAFF_CREATED: 'bg-purple-100 text-purple-700',
-  GRADE_ENTERED: 'bg-indigo-100 text-indigo-700',
-  LOW_ATTENDANCE: 'bg-red-100 text-red-700',
-  WELCOME: 'bg-teal-100 text-teal-700',
-  PASSWORD_RESET: 'bg-yellow-100 text-yellow-700',
+  CLASS_REMINDER: 'bg-info/10 text-info',
+  FEE_OVERDUE: 'bg-danger/10 text-danger',
+  FEE_REMINDER: 'bg-warning/10 text-warning',
+  PAYMENT_RECEIVED: 'bg-success/10 text-success',
+  STUDENT_ENROLLED: 'bg-info/10 text-info',
+  STUDENT_WITHDRAWN: 'bg-accent/10 text-accent',
+  STAFF_CREATED: 'bg-primary/10 text-primary',
+  GRADE_ENTERED: 'bg-primary/10 text-primary',
+  LOW_ATTENDANCE: 'bg-danger/10 text-danger',
+  WELCOME: 'bg-success/10 text-success',
+  PASSWORD_RESET: 'bg-warning/10 text-warning',
 };
 
 function timeAgo(dateStr: string): string {
@@ -79,14 +79,14 @@ export default function NotificationsPage() {
               }`}
             >
               <div className="flex items-start gap-4">
-                <div className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${typeColors[n.type] ?? 'bg-gray-100 text-gray-600'}`}>
+                <div className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${typeColors[n.type] ?? 'bg-background text-text-secondary'}`}>
                   {formatType(n.type)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-bold text-text-primary">{n.title}</h3>
                     {!n.isRead && (
-                      <span className="h-2 w-2 rounded-full bg-blue-500 shrink-0" />
+                      <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                     )}
                   </div>
                   <p className="text-sm text-text-secondary mt-1">{n.message}</p>

@@ -439,19 +439,19 @@ export default function StudentProfilePage() {
             </h2>
             {attendanceSummary ? (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-                <div className="rounded-md bg-success-light border border-green-200 p-3 text-center">
+                <div className="rounded-md bg-success-light border border-success/20 p-3 text-center">
                   <p className="text-2xl font-bold text-success">{attendanceSummary.present}</p>
                   <p className="text-xs text-success mt-1">Present</p>
                 </div>
-                <div className="rounded-md bg-danger-light border border-red-200 p-3 text-center">
+                <div className="rounded-md bg-danger-light border border-danger/20 p-3 text-center">
                   <p className="text-2xl font-bold text-danger">{attendanceSummary.absent}</p>
                   <p className="text-xs text-danger mt-1">Absent</p>
                 </div>
-                <div className="rounded-md bg-warning-light border border-yellow-200 p-3 text-center">
+                <div className="rounded-md bg-warning-light border border-warning/20 p-3 text-center">
                   <p className="text-2xl font-bold text-warning">{attendanceSummary.late}</p>
                   <p className="text-xs text-warning mt-1">Late</p>
                 </div>
-                <div className="rounded-md bg-info-light border border-cyan-200 p-3 text-center">
+                <div className="rounded-md bg-info-light border border-info/20 p-3 text-center">
                   <p className="text-2xl font-bold text-info">{attendanceSummary.excused}</p>
                   <p className="text-xs text-info mt-1">Excused</p>
                 </div>

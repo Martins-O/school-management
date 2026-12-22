@@ -318,7 +318,7 @@ export default function SettingsPage() {
                       ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-[1.02]'
                       : tab.key === 'danger'
                         ? 'text-danger hover:bg-danger/5 hover:text-danger-hover'
-                        : 'text-text-secondary hover:bg-white hover:shadow-xs hover:border-border border border-transparent'
+                        : 'text-text-secondary hover:bg-background hover:shadow-xs hover:border-border border border-transparent'
                   }`}
                 >
                   <TabIcon className={`h-4.5 w-4.5 ${isActive ? 'text-white' : tab.key === 'danger' ? 'text-danger' : 'text-text-secondary'}`} />
@@ -551,7 +551,7 @@ export default function SettingsPage() {
                     variant="secondary"
                     size="sm"
                     onClick={() => setSwitchModeModal(true)}
-                    className="font-bold border-border/80 hover:bg-white hover:shadow-xs rounded-xl"
+                    className="font-bold border-border/80 hover:bg-background hover:shadow-xs rounded-xl"
                   >
                     Switch Scale System
                   </Button>

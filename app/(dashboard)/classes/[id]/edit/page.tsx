@@ -96,7 +96,7 @@ export default function EditClassPage() {
 
   if (!isAdmin) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-red-50/50 p-6 text-red-600 border border-red-100 backdrop-blur-sm max-w-2xl mx-auto mt-8">
+      <div className="flex items-center gap-3 rounded-2xl bg-danger/10 p-6 text-danger border border-danger/20 backdrop-blur-sm max-w-2xl mx-auto mt-8">
         <ShieldAlert className="w-5 h-5" />
         <span className="font-medium">Only admins can edit classes</span>
       </div>
@@ -114,7 +114,7 @@ export default function EditClassPage() {
 
   if (error && !name) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-red-50/50 p-6 text-red-600 border border-red-100 backdrop-blur-sm max-w-2xl mx-auto mt-8">
+      <div className="flex items-center gap-3 rounded-2xl bg-danger/10 p-6 text-danger border border-danger/20 backdrop-blur-sm max-w-2xl mx-auto mt-8">
         <ShieldAlert className="w-5 h-5" />
         <span className="font-medium">{error}</span>
       </div>
@@ -126,17 +126,17 @@ export default function EditClassPage() {
       {/* Navigation */}
       <button
         onClick={() => router.push(`/classes/${params.id}`)}
-        className="group flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+        className="group flex items-center gap-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"
       >
-        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 group-hover:border-gray-300 group-hover:shadow-sm transition-all duration-300">
+        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-surface border border-border group-hover:border-border-strong group-hover:shadow-sm transition-all duration-300">
           <ArrowLeft className="h-4 w-4" />
         </div>
         Back to Class Details
       </button>
 
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-xl shadow-blue-900/10 p-8">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-primary-dark text-white shadow-lg p-8">
+        <div className="absolute inset-0 bg-grid-white bg-grid opacity-40" />
         <div className="relative z-10 flex items-center gap-4">
           <div className="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/20 shadow-inner">
             <Edit3 className="w-7 h-7 text-white" />
@@ -145,26 +145,26 @@ export default function EditClassPage() {
             <h1 className="text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-dm-serif-display)' }}>
               Edit Class Settings
             </h1>
-            <p className="text-blue-100 mt-1 font-medium">Update the academic details for this class.</p>
+            <p className="text-white/75 mt-1 font-medium">Update the academic details for this class.</p>
           </div>
         </div>
       </div>
 
       {/* Form Card */}
-      <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-blue-50 to-transparent rounded-bl-full -z-0 opacity-50"></div>
+      <div className="bg-surface rounded-3xl p-8 border border-border shadow-sm relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full -z-0 opacity-50"></div>
         
         <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
           {error && (
-            <div className="flex items-center gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-600 border border-red-100 animate-in fade-in slide-in-from-top-2">
+            <div className="flex items-center gap-3 rounded-xl bg-danger/10 p-4 text-sm text-danger border border-danger/20 animate-in fade-in slide-in-from-top-2">
               <ShieldAlert className="w-4 h-4 shrink-0" />
               <span className="font-medium">{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="flex items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700 border border-emerald-100 animate-in fade-in slide-in-from-top-2">
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-500" />
+            <div className="flex items-center gap-3 rounded-xl bg-success/10 p-4 text-sm text-success border border-success/20 animate-in fade-in slide-in-from-top-2">
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-success" />
               <span className="font-medium">Class updated successfully! Redirecting...</span>
             </div>
           )}
@@ -172,8 +172,8 @@ export default function EditClassPage() {
           <div className="space-y-6">
             {/* Class Name */}
             <div className="group">
-              <label className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-2">
-                <BookOpen className="w-4 h-4 text-blue-500" />
+              <label className="flex items-center gap-2 text-sm font-bold text-text-secondary mb-2">
+                <BookOpen className="w-4 h-4 text-primary" />
                 Class Name
               </label>
               <div className="relative">
@@ -182,7 +182,7 @@ export default function EditClassPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="block w-full rounded-xl border-2 border-gray-100 bg-gray-50/50 px-4 py-3 text-gray-900 placeholder-gray-400 transition-all duration-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 hover:border-gray-200 font-medium"
+                  className="block w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-text-primary placeholder:text-text-muted transition-all duration-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 hover:border-primary/40 font-medium"
                   placeholder="e.g. Primary 3A"
                 />
               </div>
@@ -190,20 +190,20 @@ export default function EditClassPage() {
 
             {/* Level */}
             <div className="group">
-              <label className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-2">
-                <Layers className="w-4 h-4 text-blue-500" />
+              <label className="flex items-center gap-2 text-sm font-bold text-text-secondary mb-2">
+                <Layers className="w-4 h-4 text-primary" />
                 Education Level
               </label>
               <div className="relative">
                 <select
                   value={level}
                   onChange={(e) => setLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-                  className="block w-full rounded-xl border-2 border-gray-100 bg-gray-50/50 px-4 py-3 text-gray-900 transition-all duration-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 hover:border-gray-200 font-medium appearance-none cursor-pointer"
+                  className="block w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-text-primary transition-all duration-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 hover:border-primary/40 font-medium appearance-none cursor-pointer"
                 >
                   <option value="PRIMARY">Primary Education</option>
                   <option value="SECONDARY">Secondary Education</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-text-muted">
                   <svg className="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
                 </div>
               </div>
@@ -211,8 +211,8 @@ export default function EditClassPage() {
 
             {/* Academic Year */}
             <div className="group">
-              <label className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-2">
-                <Calendar className="w-4 h-4 text-blue-500" />
+              <label className="flex items-center gap-2 text-sm font-bold text-text-secondary mb-2">
+                <Calendar className="w-4 h-4 text-primary" />
                 Academic Year
               </label>
               <div className="relative">
@@ -222,22 +222,22 @@ export default function EditClassPage() {
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
                   placeholder="e.g. 2025/2026"
-                  className="block w-full rounded-xl border-2 border-gray-100 bg-gray-50/50 px-4 py-3 text-gray-900 placeholder-gray-400 transition-all duration-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 hover:border-gray-200 font-medium"
+                  className="block w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-text-primary placeholder:text-text-muted transition-all duration-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 hover:border-primary/40 font-medium"
                 />
               </div>
             </div>
 
             {/* Class Teacher */}
             <div className="group">
-              <label className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-2">
-                <UserPlus className="w-4 h-4 text-blue-500" />
+              <label className="flex items-center gap-2 text-sm font-bold text-text-secondary mb-2">
+                <UserPlus className="w-4 h-4 text-primary" />
                 Class Teacher
               </label>
               <div className="relative">
                 <select
                   value={teacherId}
                   onChange={(e) => setTeacherId(e.target.value)}
-                  className="block w-full rounded-xl border-2 border-gray-100 bg-gray-50/50 px-4 py-3 text-gray-900 transition-all duration-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 hover:border-gray-200 font-medium appearance-none cursor-pointer"
+                  className="block w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-text-primary transition-all duration-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 hover:border-primary/40 font-medium appearance-none cursor-pointer"
                 >
                   <option value="">Not assigned</option>
                   {teachers.map((t) => (
@@ -246,28 +246,28 @@ export default function EditClassPage() {
                     </option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-text-muted">
                   <svg className="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-gray-100 flex items-center justify-end gap-4">
+          <div className="pt-6 border-t border-border flex items-center justify-end gap-4">
             <button
               type="button"
               onClick={() => router.push(`/classes/${params.id}`)}
-              className="px-6 py-3 rounded-xl font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+              className="px-6 py-3 rounded-xl font-bold text-text-secondary hover:text-text-primary hover:bg-background transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || success}
-              className={`relative overflow-hidden px-8 py-3 rounded-xl font-bold text-white shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-blue-500/30 ${
+              className={`relative overflow-hidden px-8 py-3 rounded-xl font-bold text-white shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-primary/30 ${
                 saving || success 
-                  ? 'bg-blue-400 shadow-blue-400/20 cursor-not-allowed' 
-                  : 'bg-blue-600 hover:bg-blue-700 shadow-blue-600/20 hover:shadow-blue-600/40'
+                  ? 'bg-primary/50 cursor-not-allowed' 
+                  : 'bg-primary hover:bg-primary-dark shadow-primary/20 hover:shadow-primary/40'
               }`}
             >
               <span className={`flex items-center gap-2 ${saving ? 'opacity-0' : 'opacity-100'}`}>

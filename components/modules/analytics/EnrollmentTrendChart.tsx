@@ -29,11 +29,12 @@ export function EnrollmentTrendChart({ data, loading }: Props) {
                 border: '1px solid var(--color-border)',
                 borderRadius: 8,
                 fontSize: 12,
+                color: 'var(--color-text-primary)',
               }}
             />
-            <Legend />
-            <Area type="monotone" dataKey="enrolled" name="New Enrollments" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.3} />
-            <Area type="monotone" dataKey="total" name="Total Active" stroke="#22c55e" fill="#22c55e" fillOpacity={0.1} />
+            <Legend wrapperStyle={{ fontSize: 12, color: 'var(--color-text-secondary)' }} />
+            <Area type="monotone" dataKey="enrolled" name="New Enrollments" stroke="var(--color-info)" fill="var(--color-info)" fillOpacity={0.3} />
+            <Area type="monotone" dataKey="total" name="Total Active" stroke="var(--color-success)" fill="var(--color-success)" fillOpacity={0.1} />
           </AreaChart>
         </ResponsiveContainer>
       )}

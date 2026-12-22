@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Building2, Globe, Mail, DollarSign, CheckCircle, AlertCircle } from 'lucide-react';
@@ -22,7 +22,7 @@ const CURRENCIES = [
 ];
 
 export default function OnboardSchoolPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,8 +41,13 @@ export default function OnboardSchoolPage() {
     adminPassword: '',
   });
 
-  if (session?.user?.role !== 'SUPER_ADMIN') {
-    router.push('/dashboard');
+  useEffect(() => {
+    if (status === 'authenticated' && session?.user?.role !== 'SUPER_ADMIN') {
+      router.push('/dashboard');
+    }
+  }, [status, session, router]);
+
+  if (status === 'loading' || session?.user?.role !== 'SUPER_ADMIN') {
     return null;
   }
 

@@ -230,7 +230,7 @@ export default function SubjectsPage() {
 
       {/* Create Subject Drawer */}
       {showCreate && isAdmin && (
-        <Card className="border border-border/80 shadow-md rounded-2xl p-6 bg-slate-50/50">
+        <Card className="border border-border/80 shadow-md rounded-2xl p-6 bg-background/60">
           <div className="pb-3 border-b border-border/40 mb-4">
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-text-primary">
               Register New Academic Subject

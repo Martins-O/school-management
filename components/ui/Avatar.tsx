@@ -3,12 +3,11 @@
 import Image from 'next/image';
 
 const palette = [
-  { bg: '#E6F1ED', text: '#0E5E4E' },
-  { bg: '#FBEDE4', text: '#A4512B' },
-  { bg: '#E2F3EA', text: '#176E48' },
-  { bg: '#FBF0D9', text: '#A56A18' },
-  { bg: '#E4F0F7', text: '#235D84' },
-  { bg: '#F3E8F6', text: '#7A3E8C' },
+  { bg: 'var(--color-primary-light)', text: 'var(--color-primary)' },
+  { bg: 'var(--color-accent-light)', text: 'var(--color-accent)' },
+  { bg: 'var(--color-success-light)', text: 'var(--color-success-dark)' },
+  { bg: 'var(--color-warning-light)', text: 'var(--color-warning)' },
+  { bg: 'var(--color-info-light)', text: 'var(--color-info)' },
 ];
 
 function hashName(name: string): number {
@@ -65,7 +64,7 @@ export function Avatar({ name, image, size = 'md', className = '' }: AvatarProps
 
   return (
     <div
-      className={`inline-flex items-center justify-center rounded-full font-semibold ring-1 ring-inset ring-black/5 ${dims.container} ${dims.text} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold ring-1 ring-inset ring-border ${dims.container} ${dims.text} ${className}`}
       style={{ backgroundColor: colors.bg, color: colors.text }}
       title={name}
     >

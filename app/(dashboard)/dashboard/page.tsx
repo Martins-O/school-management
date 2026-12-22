@@ -151,7 +151,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap gap-2.5">
             <button
               onClick={() => router.push('/attendance')}
-              className="inline-flex items-center gap-2 rounded-xl bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-cream/90"
             >
               <ClipboardCheck className="h-4 w-4" /> Take attendance
             </button>

@@ -43,14 +43,14 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const DAY_INDICES = [1, 2, 3, 4, 5];
 
 const SUBJECT_PALETTE = [
-  { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
-  { bg: '#F0FDF4', text: '#15803D', border: '#BBF7D0' },
-  { bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
-  { bg: '#FAF5FF', text: '#7E22CE', border: '#E9D5FF' },
-  { bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
-  { bg: '#ECFEFF', text: '#0E7490', border: '#A5F3FC' },
-  { bg: '#FFF7ED', text: '#C2410C', border: '#FED7AA' },
-  { bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
+  { bg: 'var(--color-primary-light)', text: 'var(--color-primary)', border: 'rgb(var(--color-primary-rgb) / 0.3)' },
+  { bg: 'var(--color-success-light)', text: 'var(--color-success)', border: 'rgb(var(--color-success-rgb) / 0.3)' },
+  { bg: 'var(--color-warning-light)', text: 'var(--color-warning)', border: 'rgb(var(--color-warning-rgb) / 0.3)' },
+  { bg: 'var(--color-info-light)', text: 'var(--color-info)', border: 'rgb(var(--color-info-rgb) / 0.3)' },
+  { bg: 'var(--color-accent-light)', text: 'var(--color-accent)', border: 'rgb(var(--color-accent-rgb) / 0.3)' },
+  { bg: 'var(--color-danger-light)', text: 'var(--color-danger)', border: 'rgb(var(--color-danger-rgb) / 0.3)' },
+  { bg: 'var(--color-primary-light)', text: 'var(--color-primary-dark)', border: 'rgb(var(--color-primary-rgb) / 0.3)' },
+  { bg: 'var(--color-info-light)', text: 'var(--color-info)', border: 'rgb(var(--color-info-rgb) / 0.3)' },
 ];
 
 function hashSubjectId(id: string): number {
@@ -367,7 +367,7 @@ export default function TimetablePage() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {timeSlots.map((slot) => (
-                  <tr key={`${slot.startTime}-${slot.endTime}`} className="hover:bg-slate-50/20">
+                  <tr key={`${slot.startTime}-${slot.endTime}`} className="hover:bg-background/60">
                     <td className="px-4 py-4 text-xs font-extrabold text-text-muted whitespace-nowrap bg-background/30 font-mono">
                       {slot.startTime} - {slot.endTime}
                     </td>
@@ -393,9 +393,9 @@ export default function TimetablePage() {
                               >
                                 {entry.subjectId.name}
                               </span>
-                              <div className="flex items-center justify-between gap-1.5 mt-1 pt-1 border-t border-black/5">
+                              <div className="flex items-center justify-between gap-1.5 mt-1 pt-1 border-t border-border/60">
                                 <span
-                                  className="inline-flex items-center justify-center rounded-full w-5 h-5 text-[9px] font-black shrink-0 text-white shadow-xs"
+                                  className="inline-flex items-center justify-center rounded-full w-5 h-5 text-[9px] font-black shrink-0 text-surface shadow-xs"
                                   style={{ backgroundColor: color?.text }}
                                 >
                                   {getInitials(entry.teacherId.firstName, entry.teacherId.lastName)}

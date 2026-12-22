@@ -186,12 +186,12 @@ export default function DailyAttendanceSheetPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="h-10 w-48 bg-slate-200 animate-pulse rounded-lg" />
+        <div className="h-10 w-48 bg-border animate-pulse rounded-lg" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="h-32 bg-slate-100 animate-pulse rounded-2xl md:col-span-2" />
-          <div className="h-32 bg-slate-100 animate-pulse rounded-2xl" />
+          <div className="h-32 bg-background animate-pulse rounded-2xl md:col-span-2" />
+          <div className="h-32 bg-background animate-pulse rounded-2xl" />
         </div>
-        <div className="h-[500px] bg-slate-50 animate-pulse rounded-3xl" />
+        <div className="h-[500px] bg-background animate-pulse rounded-3xl" />
       </div>
     );
   }
@@ -241,10 +241,10 @@ export default function DailyAttendanceSheetPage() {
                 setDate(e.target.value);
                 setSubmitted(false);
               }}
-              className="bg-white border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-text-primary focus:ring-4 focus:ring-primary/5 focus:border-primary outline-none transition-all cursor-pointer shadow-sm"
+              className="bg-surface border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-text-primary focus:ring-4 focus:ring-primary/5 focus:border-primary outline-none transition-all cursor-pointer shadow-sm"
             />
           </div>
-          <Button variant="ghost" size="md" className="rounded-xl border-border bg-white shadow-sm" onClick={() => window.print()}>
+          <Button variant="ghost" size="md" className="rounded-xl border-border bg-surface shadow-sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4 mr-2" /> Print
           </Button>
         </div>
@@ -252,7 +252,7 @@ export default function DailyAttendanceSheetPage() {
 
       {/* Sheet Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm space-y-3">
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-black uppercase tracking-widest text-text-muted">Class Name</span>
             <Users className="h-4 w-4 text-primary" />
@@ -263,7 +263,7 @@ export default function DailyAttendanceSheetPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm space-y-3">
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-black uppercase tracking-widest text-text-muted">Current Date</span>
             <History className="h-4 w-4 text-info" />
@@ -274,7 +274,7 @@ export default function DailyAttendanceSheetPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm md:col-span-2 flex items-center justify-around divide-x divide-border">
+        <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm md:col-span-2 flex items-center justify-around divide-x divide-border">
           <div className="px-4 text-center">
             <div className="text-2xl font-black text-success">{presentCount}</div>
             <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">Present</div>
@@ -295,10 +295,10 @@ export default function DailyAttendanceSheetPage() {
       </div>
 
       {/* The Attendance Sheet */}
-      <div className="bg-white border-2 border-border/60 rounded-[32px] overflow-hidden shadow-xl shadow-slate-200/50 relative">
+      <div className="bg-surface border border-border rounded-[32px] overflow-hidden shadow-sm relative">
         <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-info to-success" />
         
-        <div className="p-8 border-b border-border bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-8 border-b border-border bg-background/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-black text-text-primary uppercase tracking-tight">Academic Attendance Ledger</h2>
             <p className="text-xs font-medium text-text-muted flex items-center gap-1.5 mt-0.5">
@@ -317,16 +317,16 @@ export default function DailyAttendanceSheetPage() {
 
         {students.length === 0 ? (
           <div className="py-24 flex flex-col items-center justify-center space-y-4">
-            <div className="p-4 rounded-full bg-slate-100">
-               <Users className="h-10 w-10 text-slate-400" />
+            <div className="p-4 rounded-full bg-background">
+               <Users className="h-10 w-10 text-text-muted" />
             </div>
-            <p className="text-sm font-bold text-slate-500">No students enrolled in this class roster.</p>
+            <p className="text-sm font-bold text-text-secondary">No students enrolled in this class roster.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-border">
+                <tr className="bg-background border-b border-border">
                   <th className="px-6 py-4 text-left text-[10px] font-black text-text-muted uppercase tracking-[0.2em] border-r border-border w-16">No.</th>
                   <th className="px-6 py-4 text-left text-[10px] font-black text-text-muted uppercase tracking-[0.2em] border-r border-border">Student Identity</th>
                   <th className="px-6 py-4 text-center text-[10px] font-black text-text-muted uppercase tracking-[0.2em] border-r border-border min-w-[320px]">Attendance Status Selection</th>
@@ -337,13 +337,13 @@ export default function DailyAttendanceSheetPage() {
                 {students.map((student, index) => {
                   const currentStatus = records[student._id];
                   return (
-                    <tr key={student._id} className="group hover:bg-slate-50/80 transition-colors">
+                    <tr key={student._id} className="group hover:bg-background/70 transition-colors">
                       <td className="px-6 py-5 text-sm font-black text-text-muted border-r border-border/60">
                         {String(index + 1).padStart(2, '0')}
                       </td>
                       <td className="px-6 py-5 border-r border-border/60">
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 rounded-full bg-slate-100 flex items-center justify-center text-[11px] font-bold text-slate-500 border border-border group-hover:bg-white transition-colors">
+                          <div className="h-9 w-9 rounded-full bg-background flex items-center justify-center text-[11px] font-bold text-text-secondary border border-border group-hover:bg-surface transition-colors">
                             {student.firstName.charAt(0)}{student.lastName.charAt(0)}
                           </div>
                           <div>
@@ -374,7 +374,7 @@ export default function DailyAttendanceSheetPage() {
                                   className={`relative flex flex-col items-center justify-center w-16 h-14 rounded-2xl border-2 transition-all ${
                                     isActive 
                                       ? `border-primary bg-primary/5 shadow-md shadow-primary/5 z-10` 
-                                      : `border-transparent hover:border-border hover:bg-white`
+                                      : `border-transparent hover:border-border hover:bg-surface`
                                   } disabled:cursor-default`}
                                 >
                                   <Icon className={`h-4 w-4 ${isActive ? 'text-primary' : 'text-text-muted opacity-40'}`} />
@@ -400,7 +400,7 @@ export default function DailyAttendanceSheetPage() {
                             value={notes[student._id] || ''}
                             onChange={(e) => setNote(student._id, e.target.value)}
                             disabled={submitted}
-                            className="w-full bg-slate-50 border border-border/60 focus:border-primary focus:bg-white focus:outline-none rounded-xl pl-9 pr-4 py-2.5 text-xs font-bold text-text-primary placeholder:text-text-muted placeholder:opacity-50 transition-all disabled:opacity-60"
+                            className="w-full bg-background border border-border/60 focus:border-primary focus:bg-surface focus:outline-none rounded-xl pl-9 pr-4 py-2.5 text-xs font-bold text-text-primary placeholder:text-text-muted placeholder:opacity-50 transition-all disabled:opacity-60"
                           />
                         </div>
                       </td>
@@ -413,7 +413,7 @@ export default function DailyAttendanceSheetPage() {
         )}
 
         {/* Action Footer */}
-        <div className="p-8 bg-slate-50/50 border-t border-border flex items-center justify-between">
+        <div className="p-8 bg-background/60 border-t border-border flex items-center justify-between">
            <div className="text-[11px] font-bold text-text-muted italic flex items-center gap-2">
               <History className="h-4 w-4" />
               {submitted 
@@ -439,7 +439,7 @@ export default function DailyAttendanceSheetPage() {
 
       {error && (
         <div className="bg-danger/10 border border-danger/20 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-          <div className="p-2 rounded-full bg-white">
+          <div className="p-2 rounded-full bg-surface">
             <UserX className="h-5 w-5 text-danger" />
           </div>
           <span className="text-sm font-bold text-danger">{error}</span>

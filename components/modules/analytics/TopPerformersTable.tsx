@@ -37,7 +37,7 @@ export function TopPerformersTable({ data, loading }: Props) {
                   <td className="px-3 py-2 text-sm text-text-muted">{i + 1}</td>
                   <td className="px-3 py-2 text-sm font-medium text-text-primary">{student.firstName} {student.lastName}</td>
                   <td className="px-3 py-2 text-sm text-text-secondary">{student.className}</td>
-                  <td className="px-3 py-2 text-sm text-right font-semibold" style={{ color: student.averageScore >= 70 ? '#22c55e' : student.averageScore >= 50 ? '#f59e0b' : '#ef4444' }}>
+                  <td className="px-3 py-2 text-sm text-right font-semibold" style={{ color: student.averageScore >= 70 ? 'var(--color-success)' : student.averageScore >= 50 ? 'var(--color-warning)' : 'var(--color-danger)' }}>
                     {student.averageScore}%
                   </td>
                 </tr>
