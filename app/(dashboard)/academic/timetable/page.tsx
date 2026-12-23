@@ -167,6 +167,7 @@ export default function TimetablePage() {
   const [modalTerm, setModalTerm] = useState('');
   const [modalAcademicYear, setModalAcademicYear] = useState('');
   const [modalSaving, setModalSaving] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -313,6 +314,7 @@ export default function TimetablePage() {
     setModalTeacher('');
     setModalTerm(terms.length > 0 ? terms[0].name : '');
     setModalAcademicYear(configYear || '');
+    setModalError('');
   }
   function openEditModal(entry: TimetableEntry) {
     setModalMode('edit');
@@ -324,13 +326,20 @@ export default function TimetablePage() {
     setModalTeacher(entry.teacherId._id);
     setModalTerm(entry.term);
     setModalAcademicYear(entry.academicYear);
+    setModalError('');
   }
   function closeModal() {
     setModalMode(null);
     setModalEntry(null);
+    setModalError('');
   }
   async function handleModalSave() {
+    setModalError('');
     if (!modalSubject || !modalTerm || !modalAcademicYear) return;
+    if (timeToMin(modalStart) >= timeToMin(modalEnd)) {
+      setModalError('Start time must be before end time.');
+      return;
+    }
     setError('');
     setModalSaving(true);
     try {
@@ -784,6 +793,9 @@ export default function TimetablePage() {
                 <input type="text" value={modalAcademicYear} onChange={(e) => setModalAcademicYear(e.target.value)} placeholder="2025/2026" className="w-full rounded-md border border-border px-3 py-2 text-sm text-text-primary placeholder-text-muted" style={{ height: '40px' }} />
               </div>
             </div>
+            {modalError && (
+              <p className="mt-4 text-sm font-medium text-danger">{modalError}</p>
+            )}
             <div className="mt-6 flex items-center justify-between">
               {modalMode === 'edit' && modalEntry && (
                 <Button variant="danger" size="sm" onClick={() => handleDelete(modalEntry._id)} loading={deleting}>
