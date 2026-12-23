@@ -5,6 +5,7 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Class from '@/lib/models/Class';
 import { createClassSchema, classQuerySchema } from '@/lib/validation/class';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiCreated,
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!parsed.success) {
-      return apiBadRequest('Invalid query parameters');
+      return apiBadRequest(`Invalid query parameters: ${formatZodError(parsed.error)}`);
     }
 
     const { page, limit, level, academicYear } = parsed.data;
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
@@ -93,8 +94,7 @@ export async function POST(request: NextRequest) {
 
     const parsed = createClassSchema.safeParse(body);
     if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
+      return apiBadRequest(`Could not create class: ${formatZodError(parsed.error)}`);
     }
 
     const { name, level, academicYear, teacherId } = parsed.data;
@@ -106,7 +106,9 @@ export async function POST(request: NextRequest) {
       .lean();
 
     if (existing) {
-      return apiBadRequest('A class with this name already exists for this academic year');
+      return apiBadRequest(
+        `A class with this name already exists for the ${academicYear} academic year. Change the class name, or select a different academic year.`
+      );
     }
 
     const cls = await Class.create({

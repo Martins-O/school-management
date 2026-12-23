@@ -30,7 +30,7 @@ vi.mock('next/server', () => ({
 }));
 
 import { NextRequest, NextResponse } from 'next/server';
-import { parseSubdomain, resolveTenant } from './resolveTenant';
+import { parseSubdomain, resolveTenant, isAllowedHost } from './resolveTenant';
 
 function mockRequest(url: string, host?: string): NextRequest {
   const headers: Record<string, string> = {};
@@ -159,5 +159,111 @@ describe('resolveTenant', () => {
       expect.objectContaining({ success: false, error: 'Unknown tenant' }),
       expect.objectContaining({ status: 404 })
     );
+  });
+});
+
+describe('isAllowedHost (SEC-01 SSRF guard)', () => {
+  it('allows loopback and local development hosts', () => {
+    expect(isAllowedHost('localhost:3000')).toBe(true);
+    expect(isAllowedHost('greenfield.localhost:3000')).toBe(true);
+    expect(isAllowedHost('127.0.0.1')).toBe(true);
+  });
+
+  it('allows the configured platform domain and its subdomains', () => {
+    process.env.NEXT_PUBLIC_APP_DOMAIN = 'school.com';
+    expect(isAllowedHost('school.com')).toBe(true);
+    expect(isAllowedHost('greenfield.school.com')).toBe(true);
+    delete process.env.NEXT_PUBLIC_APP_DOMAIN;
+  });
+
+  it('allows hosted preview domains', () => {
+    expect(isAllowedHost('my-app.vercel.app')).toBe(true);
+    expect(isAllowedHost('my-app.onrender.com')).toBe(true);
+  });
+
+  it('rejects attacker-controlled hosts', () => {
+    expect(isAllowedHost('evil.com')).toBe(false);
+    expect(isAllowedHost('a.b.evil.com')).toBe(false);
+    expect(isAllowedHost('school.com.evil.io')).toBe(false);
+    expect(isAllowedHost('10.0.0.5:8080')).toBe(false);
+    expect(isAllowedHost('169.254.169.254')).toBe(false);
+  });
+
+  it('rejects an empty host', () => {
+    expect(isAllowedHost('')).toBe(false);
+  });
+});
+
+describe('resolveTenant SSRF regression (SEC-01)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    delete process.env.NEXT_PUBLIC_APP_DOMAIN;
+    process.env.INTERNAL_API_TOKEN = 'super-secret-internal-token';
+  });
+
+  it('never dials a host we do not own, so the token cannot be exfiltrated', async () => {
+    const fetcher = vi.fn();
+
+    // parseSubdomain() returns "a" for this host, so without the allowlist the
+    // middleware would issue a fetch carrying INTERNAL_API_TOKEN to evil.com.
+    const request = mockRequest('http://a.b.evil.com/', 'a.b.evil.com');
+    const result = await resolveTenant(request, fetcher);
+
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(NextResponse.json).toHaveBeenCalledWith(
+      expect.objectContaining({ success: false, error: 'Unknown tenant' }),
+      expect.objectContaining({ status: 404 })
+    );
+    expect(result).not.toBeNull();
+  });
+
+  it('does not SSRF into the private network via Host', async () => {
+    const fetcher = vi.fn();
+
+    // parseSubdomain() returns "a" for this host, so the allowlist is the only
+    // thing standing between the caller and a fetch to the private network.
+    const ipRequest = mockRequest('http://placeholder.invalid/', 'a.10.0.0.5:8080');
+    await resolveTenant(ipRequest, fetcher);
+
+    expect(fetcher).not.toHaveBeenCalled();
+
+    // Same for the bare metadata endpoint form.
+    const metaRequest = mockRequest('http://placeholder.invalid/', '169.254.169.254');
+    await resolveTenant(metaRequest, fetcher);
+
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('strips a client-supplied x-school-id on pass-through', async () => {
+    const fetcher = vi.fn();
+    const request = new NextRequest('http://localhost:3000/', {
+      headers: { host: 'localhost:3000', 'x-school-id': 'deadbeefdeadbeefdeadbeef' },
+    });
+
+    const result = await resolveTenant(request, fetcher);
+
+    expect(fetcher).not.toHaveBeenCalled();
+    // The spoofed header must not reach downstream handlers.
+    expect(result.headers.get('x-school-id')).toBeNull();
+  });
+
+  it('overrides any spoofed x-school-id with the resolved tenant', async () => {
+    const fakeId = '507f1f77bcf86cd799439011';
+    const fetcher = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ schoolId: fakeId }),
+    } as Response);
+
+    const request = new NextRequest('http://greenfield.localhost:3000/', {
+      headers: {
+        host: 'greenfield.localhost:3000',
+        'x-school-id': 'deadbeefdeadbeefdeadbeef',
+      },
+    });
+
+    const result = await resolveTenant(request, fetcher);
+
+    expect(result.headers.get('x-school-id')).toBe(fakeId);
   });
 });

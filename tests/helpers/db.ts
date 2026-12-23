@@ -1,7 +1,8 @@
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryServer, MongoMemoryReplSet } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 
 let mongoServer: MongoMemoryServer;
+let mongoReplSet: MongoMemoryReplSet;
 
 export async function startMemoryServer(): Promise<string> {
   mongoServer = await MongoMemoryServer.create();
@@ -14,6 +15,21 @@ export async function stopMemoryServer(): Promise<void> {
   await mongoose.disconnect();
   if (mongoServer) {
     await mongoServer.stop({ doCleanup: true });
+  }
+}
+
+// Transactions need a replica set. Use this helper in tests that exercise them.
+export async function startMemoryReplSet(): Promise<string> {
+  mongoReplSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  const uri = mongoReplSet.getUri();
+  process.env.MONGODB_URI = uri;
+  return uri;
+}
+
+export async function stopMemoryReplSet(): Promise<void> {
+  await mongoose.disconnect();
+  if (mongoReplSet) {
+    await mongoReplSet.stop({ doCleanup: true });
   }
 }
 

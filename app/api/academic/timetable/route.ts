@@ -5,6 +5,11 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
 import User from '@/lib/models/User';
+// Imported so populate() has the referenced schemas registered.
+import Class from '@/lib/models/Class';
+import Subject from '@/lib/models/Subject';
+void Class;
+void Subject;
 import { createTimetableSchema, timetableQuerySchema } from '@/lib/validation/timetable';
 import {
   apiSuccess,
@@ -62,7 +67,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
@@ -89,15 +94,28 @@ export async function POST(request: NextRequest) {
       return apiBadRequest('teacherId is required');
     }
 
-    const teacher = await User.findOne({
-      _id: data.teacherId,
-      schoolId,
-      role: 'TEACHER',
-      isActive: true,
-    })
-      .select('_id')
-      .lean();
+    const [cls, subject, teacher] = await Promise.all([
+      Class.findOne({ _id: data.classId, schoolId }).select('_id').lean(),
+      Subject.findOne({ _id: data.subjectId, schoolId }).select('_id').lean(),
+      User.findOne({ _id: data.teacherId, schoolId, role: 'TEACHER', isActive: true }).select('_id').lean(),
+    ]);
+    if (!cls) return apiBadRequest('Class not found');
+    if (!subject) return apiBadRequest('Subject not found');
     if (!teacher) return apiBadRequest('Teacher not found or not active');
+
+    const conflict = await Timetable.findOne({
+      schoolId,
+      dayOfWeek: data.dayOfWeek,
+      term: data.term,
+      academicYear: data.academicYear,
+      $or: [
+        { classId: data.classId },
+        { teacherId: data.teacherId },
+      ],
+      startTime: { $lt: data.endTime },
+      endTime: { $gt: data.startTime },
+    }).lean();
+    if (conflict) return apiBadRequest('Timetable clash: class or teacher already booked at this time');
 
     const entry = await Timetable.create({
       schoolId,

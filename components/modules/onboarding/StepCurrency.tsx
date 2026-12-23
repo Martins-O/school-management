@@ -12,7 +12,7 @@ export function StepCurrency({ form, updateField, currencies }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-text-primary">Currency Selection</h3>
+        <h3 className="font-display text-[24px] font-semibold text-text-primary">Choose your currency</h3>
         <p className="text-sm text-text-secondary mt-0.5">
           Choose your school&apos;s base currency for all financial transactions.
         </p>
@@ -29,7 +29,7 @@ export function StepCurrency({ form, updateField, currencies }: Props) {
               className={`relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all ${
                 selected
                   ? 'border-primary bg-primary/5 text-primary'
-                  : 'border-border bg-white text-text-secondary hover:border-border/80 hover:bg-gray-50'
+                  : 'border-border bg-surface text-text-secondary hover:border-primary/30 hover:bg-primary-light/30'
               }`}
             >
               <span className="text-2xl">{c.flag}</span>

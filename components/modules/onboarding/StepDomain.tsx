@@ -33,7 +33,7 @@ export function StepDomain({ form, slugChecking, slugAvailable, handleSlugChange
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-text-primary">Subdomain Configuration</h3>
+        <h3 className="font-display text-[24px] font-semibold text-text-primary">Subdomain setup</h3>
         <p className="text-sm text-text-secondary mt-0.5">
           Choose your school&apos;s unique web address.
         </p>

@@ -16,8 +16,8 @@ export default function AcademicHubPage() {
       href: '/academic/subjects',
       adminOnly: true,
       icon: BookOpen,
-      color: 'from-blue-500 to-indigo-600',
-      shadow: 'shadow-blue-500/10 hover:shadow-blue-500/20 hover:border-blue-500/30',
+      color: 'from-primary to-primary-dark',
+      shadow: 'hover:border-primary/30',
     },
     {
       title: 'Timetable',
@@ -25,8 +25,8 @@ export default function AcademicHubPage() {
       href: '/academic/timetable',
       adminOnly: false,
       icon: Clock,
-      color: 'from-emerald-500 to-teal-600',
-      shadow: 'shadow-emerald-500/10 hover:shadow-emerald-500/20 hover:border-emerald-500/30',
+      color: 'from-info to-primary',
+      shadow: 'hover:border-info/30',
     },
     {
       title: 'Grade Book',
@@ -34,8 +34,8 @@ export default function AcademicHubPage() {
       href: '/academic/grades',
       adminOnly: false,
       icon: GraduationCap,
-      color: 'from-purple-500 to-indigo-600',
-      shadow: 'shadow-purple-500/10 hover:shadow-purple-500/20 hover:border-purple-500/30',
+      color: 'from-accent to-accent-dark',
+      shadow: 'hover:border-accent/30',
     },
   ];
 
@@ -48,7 +48,7 @@ export default function AcademicHubPage() {
       <div className="pb-6 border-b border-border/80">
         <h1
           className="text-3xl font-extrabold text-text-primary tracking-tight"
-          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+          style={{ fontFamily: 'var(--font-display)' }}
         >
           Academic Operations Hub
         </h1>
@@ -65,13 +65,13 @@ export default function AcademicHubPage() {
             <div
               key={link.title}
               onClick={() => router.push(link.href)}
-              className={`relative overflow-hidden bg-white border border-border/80 rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-md ${link.shadow} group`}
+              className={`relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-md ${link.shadow} group`}
             >
               {/* Background gradient splash */}
-              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-transparent to-black/5 rounded-bl-full pointer-events-none" />
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-transparent to-primary/10 rounded-bl-full pointer-events-none" />
               
               <div className="space-y-4">
-                <div className={`inline-flex items-center justify-center p-3 rounded-xl bg-gradient-to-tr ${link.color} text-white shadow-md shadow-black/5`}>
+                <div className={`inline-flex items-center justify-center p-3 rounded-xl bg-gradient-to-tr ${link.color} text-on-primary shadow-sm`}>
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>

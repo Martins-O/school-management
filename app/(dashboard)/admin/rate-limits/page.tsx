@@ -146,7 +146,7 @@ export default function RateLimitsPage() {
         {filtered.map((school) => (
           <div
             key={school._id}
-            className="bg-white rounded-3xl border border-border p-5 shadow-xs transition-all"
+            className="bg-surface rounded-3xl border border-border p-5 shadow-xs transition-all"
           >
             <div className="flex items-center justify-between">
               <div className="space-y-1 flex-1 min-w-0">

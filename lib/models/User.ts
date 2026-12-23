@@ -32,7 +32,7 @@ const UserSchema = new Schema(
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
     email: { type: String, required: true },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
       required: true,
@@ -60,6 +60,16 @@ const UserSchema = new Schema(
 );
 
 UserSchema.index({ schoolId: 1, email: 1 }, { unique: true });
+
+// Defence in depth: `select: false` keeps the hash out of query results, and this
+// transform guarantees it can never reach an API response even if a caller loads
+// it explicitly (e.g. for password verification) and serialises the whole document.
+UserSchema.set('toJSON', {
+  transform: (_doc, ret: Record<string, unknown>) => {
+    delete ret.passwordHash;
+    return ret;
+  },
+});
 
 const SALT_ROUNDS = 12;
 

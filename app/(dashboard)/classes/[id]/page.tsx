@@ -103,7 +103,7 @@ export default function ClassDetailPage() {
 
   if (error) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-red-50/50 p-6 text-red-600 border border-red-100 backdrop-blur-sm">
+      <div className="flex items-center gap-3 rounded-2xl bg-danger/10 p-6 text-danger border border-danger/20 backdrop-blur-sm">
         <ShieldAlert className="w-5 h-5" />
         <span className="font-medium">{error}</span>
       </div>
@@ -113,11 +113,11 @@ export default function ClassDetailPage() {
   if (!cls) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-          <Users className="w-8 h-8 text-gray-400" />
+        <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-4">
+          <Users className="w-8 h-8 text-text-muted" />
         </div>
-        <h3 className="text-xl font-medium text-gray-900 mb-1">Class Not Found</h3>
-        <p className="text-gray-500">The class you are looking for does not exist or has been removed.</p>
+        <h3 className="text-xl font-medium text-text-primary mb-1">Class Not Found</h3>
+        <p className="text-text-secondary">The class you are looking for does not exist or has been removed.</p>
         <Button onClick={() => router.push('/classes')} className="mt-6" variant="secondary">
           Return to Classes
         </Button>
@@ -133,17 +133,17 @@ export default function ClassDetailPage() {
       {/* Navigation */}
       <button
         onClick={() => router.push('/classes')}
-        className="group flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+        className="group flex items-center gap-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"
       >
-        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 group-hover:border-gray-300 group-hover:shadow-sm transition-all duration-300">
+        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-surface border border-border group-hover:border-border-strong group-hover:shadow-sm transition-all duration-300">
           <ArrowLeft className="h-4 w-4" />
         </div>
         Back to Classes
       </button>
 
       {/* Hero Banner */}
-      <div className={`relative overflow-hidden rounded-3xl ${isPrimary ? 'bg-gradient-to-br from-emerald-500 to-teal-700' : 'bg-gradient-to-br from-blue-600 to-indigo-800'} text-white shadow-xl shadow-${isPrimary ? 'emerald' : 'blue'}-900/20`}>
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
+      <div className={`relative overflow-hidden rounded-3xl ${isPrimary ? 'bg-gradient-to-br from-primary to-primary-dark text-on-primary' : 'bg-gradient-to-br from-accent to-accent-dark text-white'} shadow-lg`}>
+        <div className="absolute inset-0 bg-grid-white bg-grid opacity-40" />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 blur-3xl rounded-full"></div>
         <div className="relative p-8 md:p-12 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
           <div className="space-y-4">
@@ -151,10 +151,10 @@ export default function ClassDetailPage() {
               <GraduationCap className="w-4 h-4" />
               {isPrimary ? 'Primary Education' : 'Secondary Education'}
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-dm-serif-display)' }}>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
               {cls.name}
             </h1>
-            <div className="flex items-center gap-4 text-white/80">
+            <div className="flex items-center gap-4 text-on-primary/80">
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
                 <span>{cls.academicYear}</span>
@@ -168,7 +168,7 @@ export default function ClassDetailPage() {
           {isAdmin && (
             <button
               onClick={() => router.push(`/classes/${cls._id}/edit`)}
-              className="flex items-center gap-2 px-6 py-2.5 bg-white text-gray-900 rounded-full font-medium hover:bg-opacity-90 hover:scale-105 hover:shadow-lg transition-all duration-300 focus:ring-4 focus:ring-white/30"
+              className="flex items-center gap-2 px-6 py-2.5 bg-cream text-ink rounded-full font-medium hover:bg-cream/90 hover:scale-105 hover:shadow-lg transition-all duration-300 focus:ring-4 focus:ring-white/30"
             >
               <Edit3 className="w-4 h-4" />
               Edit Class
@@ -180,42 +180,42 @@ export default function ClassDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left column — class info */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-gray-50 to-transparent rounded-bl-full -z-0 opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <h2 className="text-lg font-bold text-gray-900 mb-6 relative z-10 flex items-center gap-2">
-              <div className="w-1.5 h-6 rounded-full bg-indigo-500"></div>
+          <div className="bg-surface rounded-3xl p-6 border border-border shadow-sm relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full -z-0 opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <h2 className="text-lg font-bold text-text-primary mb-6 relative z-10 flex items-center gap-2">
+              <div className="w-1.5 h-6 rounded-full bg-primary"></div>
               Class Details
             </h2>
             <dl className="space-y-5 relative z-10">
-              <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100/50 hover:bg-gray-100/50 transition-colors">
-                <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Level</dt>
-                <dd className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-background border border-border/60 hover:bg-border/30 transition-colors">
+                <dt className="text-xs font-bold text-text-muted uppercase tracking-wider mb-1">Level</dt>
+                <dd className="text-sm font-semibold text-text-primary flex items-center gap-2">
                   <Badge variant={isPrimary ? 'success' : 'info'}>
                     {isPrimary ? 'Primary' : 'Secondary'}
                   </Badge>
                 </dd>
               </div>
-              <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100/50 hover:bg-gray-100/50 transition-colors">
-                <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Academic Year</dt>
-                <dd className="text-sm font-semibold text-gray-900">{cls.academicYear}</dd>
+              <div className="p-4 rounded-2xl bg-background border border-border/60 hover:bg-border/30 transition-colors">
+                <dt className="text-xs font-bold text-text-muted uppercase tracking-wider mb-1">Academic Year</dt>
+                <dd className="text-sm font-semibold text-text-primary">{cls.academicYear}</dd>
               </div>
-              <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100/50 hover:bg-gray-100/50 transition-colors">
-                <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Class Teacher</dt>
+              <div className="p-4 rounded-2xl bg-background border border-border/60 hover:bg-border/30 transition-colors">
+                <dt className="text-xs font-bold text-text-muted uppercase tracking-wider mb-1">Class Teacher</dt>
                 <dd className="text-sm font-medium">
                   {teacherName ? (
                     <button
                       onClick={() => router.push(`/staff/${cls.teacherId}`)}
                       className="group/teacher flex items-center gap-3"
                     >
-                      <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs group-hover/teacher:scale-110 transition-transform">
+                      <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs group-hover/teacher:scale-110 transition-transform">
                         {getInitials(teacherName.split(' ')[0], teacherName.split(' ')[1] || '')}
                       </div>
-                      <span className="text-indigo-600 font-semibold group-hover/teacher:text-indigo-800 transition-colors">
+                      <span className="text-primary font-semibold group-hover/teacher:text-primary-dark transition-colors">
                         {teacherName}
                       </span>
                     </button>
                   ) : (
-                    <span className="inline-flex items-center gap-2 text-gray-500 italic bg-white px-3 py-1.5 rounded-lg border border-dashed border-gray-300">
+                    <span className="inline-flex items-center gap-2 text-text-muted italic bg-surface px-3 py-1.5 rounded-lg border border-dashed border-border-strong">
                       Not assigned
                     </span>
                   )}
@@ -225,16 +225,16 @@ export default function ClassDetailPage() {
           </div>
 
           {isAdmin && !teacherName && (
-            <div className="bg-amber-50 rounded-3xl p-6 border border-amber-100 relative overflow-hidden">
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-200/50 rounded-full blur-xl"></div>
-              <h3 className="font-semibold text-amber-900 mb-2 relative z-10">Action Required</h3>
-              <p className="text-sm text-amber-700 mb-4 relative z-10">
+            <div className="bg-warning-light rounded-3xl p-6 border border-warning/20 relative overflow-hidden">
+              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-warning/20 rounded-full blur-xl"></div>
+              <h3 className="font-semibold text-text-primary mb-2 relative z-10">Action Required</h3>
+              <p className="text-sm text-text-secondary mb-4 relative z-10">
                 This class currently has no assigned teacher. Assigning a teacher enables proper class management.
               </p>
               <Button
                 onClick={() => router.push(`/classes/${cls._id}/edit`)}
                 variant="secondary"
-                className="w-full relative z-10 bg-white hover:bg-amber-100 border-amber-200 text-amber-800 hover:text-amber-900 transition-colors"
+                className="w-full relative z-10 bg-surface hover:bg-warning/10 border-warning/20 text-warning transition-colors"
               >
                 Assign Teacher
               </Button>
@@ -244,24 +244,24 @@ export default function ClassDetailPage() {
 
         {/* Right column — student list */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm h-full">
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-50">
-              <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <div className="w-1.5 h-6 rounded-full bg-blue-500"></div>
+          <div className="bg-surface rounded-3xl p-6 border border-border shadow-sm h-full">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
+              <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                <div className="w-1.5 h-6 rounded-full bg-accent"></div>
                 Student Roster
               </h2>
-              <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold">
+              <span className="px-3 py-1 bg-background text-text-secondary rounded-full text-xs font-bold">
                 {students.length} Total
               </span>
             </div>
 
             {students.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/50">
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
-                  <Users className="w-8 h-8 text-gray-300" />
+              <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-border rounded-2xl bg-background/50">
+                <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mb-4 shadow-sm">
+                  <Users className="w-8 h-8 text-text-muted" />
                 </div>
-                <h3 className="text-gray-900 font-medium mb-1">No Students Yet</h3>
-                <p className="text-sm text-gray-500 max-w-sm">
+                <h3 className="text-text-primary font-medium mb-1">No Students Yet</h3>
+                <p className="text-sm text-text-secondary max-w-sm">
                   There are no students enrolled in this class for the current academic year.
                 </p>
               </div>
@@ -270,22 +270,22 @@ export default function ClassDetailPage() {
                 {students.map((s, idx) => (
                   <div
                     key={s._id}
-                    className="group relative flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 hover:border-blue-200 hover:shadow-md hover:shadow-blue-500/5 hover:-translate-y-1 cursor-pointer transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
+                    className="group relative flex items-center justify-between rounded-2xl border border-border bg-surface p-4 hover:border-primary/30 hover:shadow-md hover:-translate-y-1 cursor-pointer transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
                     style={{ animationDelay: `${idx * 50}ms` }}
                     onClick={() => router.push(`/students/${s._id}`)}
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div className="relative">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 text-sm font-bold text-blue-600 group-hover:scale-110 group-hover:from-blue-500 group-hover:to-indigo-600 group-hover:text-white transition-all duration-500 shadow-inner">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 text-sm font-bold text-primary group-hover:scale-110 group-hover:from-primary group-hover:to-primary-dark group-hover:text-on-primary transition-all duration-500 shadow-inner">
                           {getInitials(s.firstName, s.lastName)}
                         </div>
-                        <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white ${s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-gray-400'}`}></div>
+                        <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-surface ${s.status === 'ACTIVE' ? 'bg-success' : 'bg-text-muted'}`}></div>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-gray-900 truncate group-hover:text-blue-600 transition-colors">
+                        <p className="text-sm font-bold text-text-primary truncate group-hover:text-primary transition-colors">
                           {s.firstName} {s.lastName}
                         </p>
-                        <p className="text-xs font-medium text-gray-500 capitalize">{s.gender.toLowerCase()}</p>
+                        <p className="text-xs font-medium text-text-secondary capitalize">{s.gender.toLowerCase()}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -295,7 +295,7 @@ export default function ClassDetailPage() {
                             e.stopPropagation();
                             // Remove from class logic here
                           }}
-                          className="opacity-0 group-hover:opacity-100 flex items-center justify-center w-8 h-8 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300"
+                          className="opacity-0 group-hover:opacity-100 flex items-center justify-center w-8 h-8 rounded-full bg-danger/10 text-danger hover:bg-danger hover:text-white transition-all duration-300"
                           title="Remove from class"
                         >
                           <UserMinus className="h-4 w-4" />

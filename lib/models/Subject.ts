@@ -1,6 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import type { ISubject } from '@/types/subject';
-import type { SchoolLevel } from '@/types/student';
+import type { ISubject, SubjectLevel } from '@/types/subject';
 
 export interface SubjectDocument extends Omit<ISubject, '_id'>, Document {}
 
@@ -17,7 +16,7 @@ const SubjectSchema = new Schema(
     level: {
       type: String,
       required: true,
-      enum: ['PRIMARY', 'SECONDARY'] satisfies SchoolLevel[],
+      enum: ['PRIMARY', 'SECONDARY', 'BOTH'] satisfies SubjectLevel[],
     },
     isActive: { type: Boolean, default: true },
   },

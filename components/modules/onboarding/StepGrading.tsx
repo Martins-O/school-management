@@ -16,7 +16,7 @@ export function StepGrading({ form, updateField, addBoundary, updateBoundary, re
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-text-primary">Grading Configuration</h3>
+        <h3 className="font-display text-[24px] font-semibold text-text-primary">Grading setup</h3>
         <p className="text-sm text-text-secondary mt-0.5">
           Choose how student performance is assessed and reported.
         </p>
@@ -41,7 +41,7 @@ export function StepGrading({ form, updateField, addBoundary, updateBoundary, re
                 className={`relative flex items-center gap-3 rounded-xl border-2 p-4 transition-all ${
                   selected
                     ? 'border-primary bg-primary/5 text-primary'
-                    : 'border-border bg-white text-text-secondary hover:border-border/80 hover:bg-gray-50'
+                    : 'border-border bg-surface text-text-secondary hover:border-primary/30 hover:bg-primary-light/30'
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
@@ -76,7 +76,7 @@ export function StepGrading({ form, updateField, addBoundary, updateBoundary, re
             {form.boundaries.map((b, i) => (
               <div
                 key={i}
-                className="flex items-center gap-2 bg-white border border-border rounded-xl p-3"
+                className="flex items-center gap-2 rounded-xl border border-border bg-background/40 p-3"
               >
                 <input
                   type="text"

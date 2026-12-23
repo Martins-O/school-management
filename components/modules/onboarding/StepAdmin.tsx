@@ -16,7 +16,7 @@ export function StepAdmin({ form, updateField, getPasswordStrength }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-text-primary">Admin Account</h3>
+        <h3 className="font-display text-[24px] font-semibold text-text-primary">Admin account</h3>
         <p className="text-sm text-text-secondary mt-0.5">
           Create the master administrator account for your school.
         </p>

@@ -498,10 +498,15 @@ Each school gets a unique subdomain: `{schoolSlug}.yourdomain.com`.
 - `schoolSlug` is set at onboarding, must be unique, URL-safe, lowercase.
 - Add `slug: string` (unique index) to the `School` schema.
 - Next.js middleware reads the subdomain from the `Host` header on every request,
-  resolves it to a `schoolId`, and injects `schoolId` into the request context.
+  resolves it to a `schoolId`, and injects `schoolId` into the request context
+  for redirects and display.
 - If the subdomain does not match any school, return 404.
-- The resolved `schoolId` from subdomain middleware is the authoritative tenant
-  scope — it takes precedence over any session claim in case of conflict.
+- The session `schoolId` is the **only authoritative tenant scope**
+  (§3.3, §7). API handlers never trust `x-school-id` because a client can send
+  it; `lib/api/tenant.ts:getSchoolId` ignores that header. If the subdomain and
+  the session claim point at different schools, the session claim wins and the
+  request stays inside the session's school. Middleware strips any
+  client-supplied `x-school-id`.
 
 ```typescript
 // lib/middleware/resolveTenant.ts
@@ -558,7 +563,7 @@ a proxy. Document this in README.md.
 - **Unified Orchestrator**: `lib/notification/notify.ts` — runs in-app/email/SMS channels per recipient in parallel via `Promise.allSettled`; errors logged, never thrown.
 - **User Preferences**: `notificationPreferences` sub-document on User model with `defaults` (`{ inApp: true, email: true, sms: false }`) + per-type `overrides`. UI at `/settings` → Notifications tab.
 - **Business Event Hooks**: Student CRUD (`STUDENT_ENROLLED`, `STUDENT_WITHDRAWN`), payments (`PAYMENT_RECEIVED`), grades (`GRADE_ENTERED`) — fire-and-forget `notify()` calls wrapped in try/catch.
-- **Cron Jobs** (all in `app/api/cron/`): `fee-overdue-check` (daily midnight), `attendance-check` (weekly Mon 6AM), `timetable-reminders` (weekday mornings). All secured via `x-internal-token`.
+- **Cron Jobs** (all in `app/api/cron/`): `fee-overdue-check` (daily midnight), `attendance-check` (weekly Mon 6AM), `timetable-reminders` (weekday mornings). Accept `Authorization: Bearer $CRON_SECRET` (Vercel Cron) or `x-internal-token: $INTERNAL_API_TOKEN` (manual/internal runner); both GET and POST work. They fail closed when neither secret is set.
 - **Staff Welcome**: On staff creation, sends in-app `STAFF_CREATED` notification, queues welcome email via `buildStaffWelcomeHtml`, and falls back to SMS (if within 160 chars, e.g., `welcomeTeacher.ts` template).
 
 ## 15. Remaining Open Questions
@@ -573,68 +578,132 @@ making assumptions in code.
 
 ### Test Framework
 - **Vitest 4.x** with in-memory MongoDB via `mongodb-memory-server`.
+- **Playwright** for end-to-end browser tests.
 - `globals: true` — no need to import `describe`, `it`, `expect`, `vi` in test files.
 - TypeScript strict mode on for all test files.
 
 ### Test Commands
 ```bash
-npm test                    # Run all tests (unit + integration) — 408 tests
-npm run test:unit           # Unit tests only — 393 tests
-npm run test:integration    # Integration tests only — 15 tests
-npm run test:coverage       # Run with coverage report
+npm test                    # Unit + integration — 700 tests
+npm run test:unit           # Unit only — 633 tests (fast inner loop, no DB)
+npm run test:integration    # Integration only — 67 tests
+npm run test:coverage       # All tests + coverage report
+npm run test:e2e            # Playwright end-to-end
+npm run test:e2e:ui         # Playwright interactive UI
 npm run test:endpoint       # Manual API endpoint smoke tests (bash script)
+npm run check:tenant-scope  # Static guard: tenant model queries need schoolId (CI runs it)
 ```
+
+`npm test` runs the integration suite too. The default `vitest.config.ts`
+**includes** `*.int.test.ts`; use `test:unit` for the fast signal. CI runs
+`test:coverage`, so the tenant-isolation suite always executes.
 
 ### Test Structure
 ```
-__tests__/                   # Co-located test directories
-  route.test.ts              # Unit tests (mocked DB, mocked auth)
-  crud.int.test.ts           # Integration tests (real in-memory MongoDB)
+app/**/__tests__/           # Co-located API route tests
+  route.test.ts             # Unit (mocked DB, mocked auth)
+  *.int.test.ts             # Integration (real in-memory MongoDB)
+lib/**/__tests__/           # Library tests (models, middleware, validation, utils)
+utils/__tests__/            # Pure utility tests
 tests/
   helpers/
-    db.ts                    # In-memory MongoDB lifecycle (start/stop/clear/connect)
-    seed.ts                  # Factory functions for all models (seedSchool, seedStudent, etc.)
-    int-utils.ts             # Session mocks and request builders for integration tests
+    db.ts                   # In-memory MongoDB lifecycle (start/stop/clear/connect)
+    seed.ts                 # Factory functions for all models
+    int-utils.ts            # Session mocks and request builders
+  e2e/                      # Playwright specs
+    helpers/auth.ts         # NextAuth sign-in helper + skip guards
 ```
 
-### Unit vs Integration Tests
+### Unit vs Integration vs E2E
 
 **Unit tests** (`*.test.ts`):
 - Mock all DB and auth modules via `vi.mock()`.
-- Fast (~13s total). No real database.
+- Fast, no real database.
 - Test route logic, validation, error handling in isolation.
-- Cover all API routes, middleware, validation schemas, utilities.
 
 **Integration tests** (`*.int.test.ts`):
-- Use `mongodb-memory-server` — real MongoDB, real Mongoose queries.
-- Mock only `next/server` (NextRequest/NextResponse) and `next-auth` (session).
-- Test full route → model → DB pipeline with actual data.
-- Cover tenant isolation (P0), CRUD operations (P1), business logic (P2).
-- Slower (~8s total, requires MongoDB binary download on first run).
+- Use `mongodb-memory-server` — real MongoDB, real Mongoose queries, **real indexes**.
+- Mock only `next/server` and `next-auth`.
+- Test full route → model → DB pipeline, including uniqueness constraints.
+- `connectTestDb` does **not** build indexes. Call `Model.createIndexes()` in
+  `beforeEach` when a test depends on a unique or partial index.
+
+**E2E tests** (`tests/e2e/*.spec.ts`):
+- Drive the real app in a browser via Playwright.
+- Authenticate through NextAuth: `GET /api/auth/csrf` then
+  `POST /api/auth/callback/credentials`. There is **no** `/api/auth/login`
+  endpoint.
+- Credential-gated specs use `test.skip(!canAuthenticate(), SKIP_REASON)` so
+  they appear in the report as skipped **with a reason**. Never use an early
+  `return` to make a test pass vacuously.
+- Set `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`, `TEST_SCHOOL_SLUG` to enable
+  them; seed the minimal E2E tenant with `npm run seed:e2e` first (idempotent;
+  CI runs it against a MongoDB service before Playwright). The browser sign-in
+  helper opens `/auth/login?slug=$TEST_SCHOOL_SLUG`.
+- `npm run check:tenant-scope` runs in CI. It scans every `app/api/**/route.ts`
+  for tenant-model queries without `schoolId`; intentional all-tenant scans
+  (cron jobs, super-admin feedback, token-hash lookups) carry an explicit
+  `// tenant-scope-ignore: <reason>` comment.
 
 ### Critical Integration Test Coverage
 
 | Test File | Tests | What It Verifies |
 |---|---|---|
-| `tenant-isolation.int.test.ts` | 4 | School A can't see School B's data, cross-tenant classId rejected, scoped creation |
+| `students/tenant-isolation.int.test.ts` | 4 | School A can't see School B's data, cross-tenant classId rejected, scoped creation |
+| `students/student-number.int.test.ts` | 4 | Student numbers are unique **per school**, not globally; partial index permits unnumbered students |
 | `crud.int.test.ts` (classes) | 4 | Empty list, create, duplicate rejection, list with data |
 | `crud.int.test.ts` (attendance) | 4 | Empty list, bulk record, query by classId, invalid input rejected |
 | `crud.int.test.ts` (grades) | 3 | Empty list, bulk create with records array, query by class/subject/term |
+| `cron/*/tenant-scoping.int.test.ts` | 6 | Cron jobs ignore another school's student, class, teacher or reminder row |
+| `finance/fee-structures/role-isolation.int.test.ts` | 5 | Admin write scoping, teacher 403, cross-tenant PATCH/DELETE 404 |
+| `finance/fees/generate/role-isolation.int.test.ts` | 3 | Teacher 403, invoices only for own-school students/structures |
+| `academic/timetable/role-isolation.int.test.ts` | 4 | Teacher write 403, cross-tenant teacher rejected, teacher sees only own entries |
+| `attendance/bulk/role-isolation.int.test.ts` | 4 | Unassigned class 403, unenrolled/cross-tenant student rejected |
+| `term-remarks/role-isolation.int.test.ts` | 4 | Unassigned class 403, cross-tenant class rejected |
+| `lib/api/__tests__/rateLimitDistributed.int.test.ts` | 3 | Shared MongoDB limit, concurrent cap enforced, tenant buckets separate |
+| `tests/seed-e2e.int.test.ts` | 2 | E2E seed is idempotent and refreshes the admin password |
 
 ### Integration Test Conventions
 - Session userId must be a valid 24-char ObjectId hex string (e.g., `'00000000000000000000000a'`).
 - SchoolId in session must match the seeded school's `_id`.
-- Use `seedData()` helper in each test file for consistent setup.
 - Each test file has its own `beforeAll`/`afterAll` for DB lifecycle and `beforeEach` for data cleanup.
 
 ### Coverage Thresholds
 ```json
-{ "lines": 48, "functions": 40, "branches": 40, "statements": 45 }
+{ "lines": 28, "functions": 38, "branches": 25, "statements": 27 }
 ```
+Coverage is measured across `app/`, `lib/`, `utils/` and `hooks/` — not only
+files a test happens to import. The baseline is ~28% statements: **there is no
+component, page, hook or type test in the repo**, and 52 of 67 API routes still
+have no test file. Treat these numbers as a floor to raise, not a target. Do not
+lower them.
+
+### Dev vs Build Output
+`next dev` writes to `.next-dev/`; `next build` writes to `.next/`. Do not share
+one directory between them — that corrupts the module registry and produces
+spurious `__webpack_modules__[moduleId] is not a function` errors.
 
 ---
 
-Last updated: July 2026. Update this file whenever architecture, scope, or
+Last updated: December 2026. Update this file whenever architecture, scope, or
 conventions change. An outdated AGENTS.md is worse than none.
 
 ---
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

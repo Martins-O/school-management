@@ -3,7 +3,7 @@
 import { useState, FormEvent } from 'react';
 import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
 import { Button } from '@/components/ui/Button';
-import { Mail, ArrowLeft, CheckCircle, AlertCircle } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle, AlertCircle, Globe } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ForgotPasswordPage() {
@@ -46,86 +46,97 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthSplitLayout>
-      <div className="w-full max-w-md mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {sent ? (
-          <div className="bg-white p-8 rounded-3xl border border-border shadow-xs text-center space-y-4">
-            <CheckCircle className="h-12 w-12 text-success mx-auto" />
-            <h2 className="font-display text-2xl font-black text-text-primary">Check Your Email</h2>
-            <p className="text-sm text-text-secondary">
-              If an account exists for <strong>{email}</strong> at this school, we&apos;ve sent a password reset link. It expires in 1 hour.
+          <div className="rounded-2xl border border-border bg-surface p-8 text-center shadow-md">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-success-light text-success">
+              <CheckCircle className="h-7 w-7" />
+            </div>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-text-primary">Check your email</h1>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              If an account exists for <strong className="font-semibold text-text-primary">{email}</strong> at this school, we sent a password reset link. It expires in 1 hour.
             </p>
             <Link
               href="/auth/login"
-              className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline mt-4"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
             >
-              <ArrowLeft className="h-4 w-4" /> Back to Sign In
+              <ArrowLeft className="h-4 w-4" /> Back to sign in
             </Link>
           </div>
         ) : (
           <>
             <div>
-              <h2 className="font-display text-3xl font-black text-text-primary tracking-tight">Forgot Password</h2>
-              <p className="text-sm text-text-secondary mt-1.5">
-                Enter your email and school slug to receive a reset link.
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                Account help
+              </span>
+              <h1 className="mt-2 font-display text-[34px] font-semibold leading-tight tracking-tight text-text-primary">
+                Forgot your password?
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                Enter your email and school slug. We will send you a link to choose a new password.
               </p>
             </div>
 
-            <div className="bg-white p-7 sm:p-8 rounded-3xl border border-border shadow-xs space-y-6">
+            <div className="rounded-2xl border border-border bg-surface p-6 shadow-md sm:p-7">
               {error && (
-                <div className="rounded-2xl bg-danger/5 border border-danger/25 p-3.5 text-xs font-medium text-danger flex items-start gap-2.5">
-                  <AlertCircle className="h-4.5 w-4.5 shrink-0 mt-0.5" />
+                <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-light px-3.5 py-3 text-xs font-medium text-danger">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="space-y-1.5">
-                  <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
-                    Email Address
+                <div>
+                  <label htmlFor="forgot-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                    Email address
                   </label>
-                  <div className="relative rounded-xl shadow-xs">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                      <Mail className="h-4.5 w-4.5 text-text-muted" />
-                    </div>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                     <input
+                      id="forgot-email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@school.com"
+                      placeholder="you@school.edu"
                       required
                       disabled={loading}
-                      className="block w-full rounded-xl border border-border pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:bg-background disabled:text-text-muted"
-                      style={{ height: '44px' }}
+                      className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-4 text-sm text-text-primary shadow-xs transition-all placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
-                    School Slug
+                <div>
+                  <label htmlFor="forgot-slug" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                    School slug
                   </label>
-                  <input
-                    type="text"
-                    value={slug}
-                    onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                    placeholder="e.g. educare"
-                    required
-                    disabled={loading}
-                    className="block w-full rounded-xl border border-border px-4 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:bg-background disabled:text-text-muted"
-                    style={{ height: '44px' }}
-                  />
+                  <div className="relative">
+                    <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                    <input
+                      id="forgot-slug"
+                      type="text"
+                      value={slug}
+                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                      placeholder="e.g. brightfuture"
+                      required
+                      disabled={loading}
+                      className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-4 font-mono text-sm text-text-primary shadow-xs transition-all placeholder:font-sans placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-text-muted">
+                    This is the first part of your school portal address.
+                  </p>
                 </div>
 
-                <Button type="submit" loading={loading} className="w-full flex items-center justify-center gap-2 h-11">
-                  <span>{loading ? 'Sending...' : 'Send Reset Link'}</span>
+                <Button type="submit" loading={loading} className="h-11 w-full">
+                  {loading ? 'Sending...' : 'Send reset link'}
                 </Button>
               </form>
 
-              <p className="text-center">
-                <Link href="/auth/login" className="text-xs font-bold text-primary hover:underline">
-                  <ArrowLeft className="h-3.5 w-3.5 inline mr-1" /> Back to Sign In
+              <div className="mt-6 border-t border-border pt-5 text-center">
+                <Link href="/auth/login" className="inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
                 </Link>
-              </p>
+              </div>
             </div>
           </>
         )}

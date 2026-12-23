@@ -6,12 +6,14 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Attendance from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
+import Student from '@/lib/models/Student';
 import { attendanceQuerySchema } from '@/lib/validation/attendance';
 import {
   apiSuccess,
   apiBadRequest,
   apiUnauthorized,
   apiForbidden,
+  apiNotFound,
   apiServerError,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
@@ -57,7 +59,24 @@ export async function GET(request: NextRequest) {
         if (!ids.includes(classId)) {
           return apiForbidden('You do not have access to this class');
         }
-      } else if (!studentId) {
+      } else if (studentId) {
+        // Previously this branch fell through with no class restriction, so a
+        // teacher could read the full attendance register of ANY student in the
+        // school by passing ?studentId= alone. Resolve the student's class and
+        // check it against the teacher's assignments.
+        const target = await Student.findOne({ _id: studentId, schoolId })
+          .select('classId')
+          .lean();
+
+        if (!target) {
+          return apiNotFound('Student not found');
+        }
+
+        const targetClassId = String(target.classId ?? '');
+        if (!targetClassId || !ids.includes(targetClassId)) {
+          return apiForbidden('You do not have access to this student');
+        }
+      } else {
         if (ids.length === 0) {
           return apiSuccess({ attendance: [], pagination: null });
         }

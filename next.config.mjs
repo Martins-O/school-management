@@ -1,13 +1,15 @@
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  experimental: {
-    serverComponentsExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
-  },
+  // `next build` and `next dev` shared `.next/` and corrupted each other's
+  // module registry whenever both ran (symptom: "__webpack_modules__[moduleId]
+  // is not a function" in the browser, or a 500 from an API route that was fine
+  // seconds earlier). Give dev its own output directory so the two can never
+  // collide.
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
+  poweredByHeader: false,
+  serverExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
   async headers() {
     return [
       {
@@ -31,21 +33,7 @@ const nextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
-          },
-          {
-            key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob:",
-              "font-src 'self'",
-              "connect-src 'self' https://*.sentry.io https://vitals.vercel-insights.com https://*.google-analytics.com",
-              "frame-ancestors 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-            ].join('; '),
+            value: 'camera=(), microphone=(), geolocation=()',
           },
         ],
       },

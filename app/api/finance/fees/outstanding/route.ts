@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
+import Class from '@/lib/models/Class';
 import mongoose, { type PipelineStage } from 'mongoose';
 import { outstandingQuerySchema } from '@/lib/validation/fee';
 import {
@@ -14,6 +15,7 @@ import {
   apiServerError,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
+import { escapeRegex } from '@/lib/utils/escapeRegex';
 
 export async function GET(request: NextRequest) {
   try {
@@ -29,6 +31,7 @@ export async function GET(request: NextRequest) {
       classId: searchParams.get('classId') || undefined,
       term: searchParams.get('term') || undefined,
       academicYear: searchParams.get('academicYear') || undefined,
+      search: searchParams.get('search') || undefined,
       sortBy: searchParams.get('sortBy') || undefined,
       sortDir: searchParams.get('sortDir') || undefined,
       page: searchParams.get('page') || undefined,
@@ -37,48 +40,51 @@ export async function GET(request: NextRequest) {
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');
 
-    const { classId, term, academicYear, sortBy, sortDir, page, limit } = parsed.data;
+    const { classId, term, academicYear, search, sortBy, sortDir, page, limit } = parsed.data;
 
     await connectDB();
 
-    const matchFilter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
+    const schoolObjId = new mongoose.Types.ObjectId(schoolId);
+    const matchFilter: Record<string, unknown> = { schoolId: schoolObjId };
 
     if (classId) matchFilter.classId = new mongoose.Types.ObjectId(classId);
     if (term) matchFilter.term = term;
     if (academicYear) matchFilter.academicYear = academicYear;
 
     const sortStage: Record<string, 1 | -1> =
-      sortBy === 'name' ? { 'student.firstName': sortDir === 'desc' ? -1 : 1 } : { totalOwed: sortDir === 'desc' ? -1 : 1 };
+      sortBy === 'name' ? { studentFirstName: sortDir === 'desc' ? -1 : 1 } : { totalOwed: sortDir === 'desc' ? -1 : 1 };
 
     const pipeline: PipelineStage[] = [
       { $match: matchFilter as Record<string, unknown> },
       {
         $lookup: {
           from: 'students',
-          localField: 'studentId',
-          foreignField: '_id',
+          let: { studentId: '$studentId' },
+          pipeline: [
+            { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$studentId'] } } },
+          ],
           as: 'student',
         },
       },
       { $unwind: { path: '$student', preserveNullAndEmptyArrays: true } },
+      ...(search
+        ? (() => {
+            const escaped = escapeRegex(search);
+            return [{ $match: { $or: [{ 'student.firstName': { $regex: escaped, $options: 'i' } }, { 'student.lastName': { $regex: escaped, $options: 'i' } }] } }];
+          })()
+        : []),
+      { $sort: { dueDate: 1 } },
       {
         $group: {
           _id: '$studentId',
+          fees: { $push: { _id: '$_id', status: '$status', dueDate: '$dueDate' } },
           studentFirstName: { $first: '$student.firstName' },
           studentLastName: { $first: '$student.lastName' },
           studentLevel: { $first: '$student.level' },
           studentClassId: { $first: '$student.classId' },
           totalInvoiced: { $sum: '$amount' },
-          totalPaid: {
-            $sum: {
-              $reduce: {
-                input: '$payments',
-                initialValue: 0,
-                in: { $add: ['$$value', '$$this.amount'] },
-              },
-            },
-          },
-          totalOwed: { $sum: { $subtract: ['$amount', { $reduce: { input: '$payments', initialValue: 0, in: { $add: ['$$value', '$$this.amount'] } } }] } },
+          totalPaid: { $sum: { $sum: '$payments.amount' } },
+          totalOwed: { $sum: { $subtract: ['$amount', { $sum: '$payments.amount' }] } },
           feeCount: { $sum: 1 },
           unpaidCount: { $sum: { $cond: [{ $ne: ['$status', 'PAID'] }, 1, 0] } },
         },
@@ -97,14 +103,13 @@ export async function GET(request: NextRequest) {
     const results = await Fee.aggregate(resultsPipeline);
 
     // Populate class name for each summary
-    const ClassModel = mongoose.model('Class');
     const classIds = results
       .filter((r: Record<string, unknown>) => r.studentClassId)
-      .map((r: Record<string, unknown>) => r.studentClassId);
+      .map((r: Record<string, unknown>) => r.studentClassId as mongoose.Types.ObjectId);
 
     const classMap = new Map<string, string>();
     if (classIds.length > 0) {
-      const classes = await ClassModel.find({ _id: { $in: classIds }, schoolId })
+      const classes = await Class.find({ _id: { $in: classIds }, schoolId })
         .select('name')
         .lean();
       for (const c of classes) {
@@ -114,6 +119,7 @@ export async function GET(request: NextRequest) {
 
     const summaries = results.map((r: Record<string, unknown>) => ({
       studentId: r._id,
+      feeId: (r.fees as Array<{ _id: unknown; status: string }> | undefined)?.find((f) => f.status !== 'PAID')?._id,
       firstName: r.studentFirstName,
       lastName: r.studentLastName,
       level: r.studentLevel,

@@ -98,7 +98,7 @@ export default function AdminSchoolsPage() {
         {schools.map((school) => (
           <div
             key={school._id}
-            className={`bg-white rounded-3xl border p-5 shadow-xs transition-all ${
+            className={`bg-surface rounded-3xl border p-5 shadow-xs transition-all ${
               school.isActive ? 'border-border' : 'border-danger/25 opacity-70'
             }`}
           >

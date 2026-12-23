@@ -29,13 +29,14 @@ export function AttendanceTrendChart({ data, loading }: Props) {
                 border: '1px solid var(--color-border)',
                 borderRadius: 8,
                 fontSize: 12,
+                color: 'var(--color-text-primary)',
               }}
             />
-            <Legend />
-            <Area type="monotone" dataKey="present" name="Present" stackId="1" stroke="#22c55e" fill="#22c55e" fillOpacity={0.3} />
-            <Area type="monotone" dataKey="absent" name="Absent" stackId="1" stroke="#ef4444" fill="#ef4444" fillOpacity={0.3} />
-            <Area type="monotone" dataKey="late" name="Late" stackId="1" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.3} />
-            <Area type="monotone" dataKey="excused" name="Excused" stackId="1" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.3} />
+            <Legend wrapperStyle={{ fontSize: 12, color: 'var(--color-text-secondary)' }} />
+            <Area type="monotone" dataKey="present" name="Present" stackId="1" stroke="var(--color-success)" fill="var(--color-success)" fillOpacity={0.3} />
+            <Area type="monotone" dataKey="absent" name="Absent" stackId="1" stroke="var(--color-danger)" fill="var(--color-danger)" fillOpacity={0.3} />
+            <Area type="monotone" dataKey="late" name="Late" stackId="1" stroke="var(--color-warning)" fill="var(--color-warning)" fillOpacity={0.3} />
+            <Area type="monotone" dataKey="excused" name="Excused" stackId="1" stroke="var(--color-info)" fill="var(--color-info)" fillOpacity={0.3} />
           </AreaChart>
         </ResponsiveContainer>
       )}

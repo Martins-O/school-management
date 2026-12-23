@@ -9,6 +9,7 @@ import User from '@/lib/models/User';
 import School from '@/lib/models/School';
 import Counter from '@/lib/models/Counter';
 import { createStudentSchema, studentQuerySchema } from '@/lib/validation/student';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiCreated,
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!parsed.success) {
-      return apiBadRequest('Invalid query parameters');
+      return apiBadRequest(`Invalid query parameters: ${formatZodError(parsed.error)}`);
     }
 
     const { page, limit, search, classId, level, status } = parsed.data;
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit;
 
-    const [students, total, activeCount, primaryCount, secondaryCount] = await Promise.all([
+    const [students, total, activeCount, primaryCount, secondaryCount, schoolTotal] = await Promise.all([
       Student.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -87,6 +88,7 @@ export async function GET(request: NextRequest) {
       Student.countDocuments({ schoolId, status: 'ACTIVE' }),
       Student.countDocuments({ schoolId, level: 'PRIMARY' }),
       Student.countDocuments({ schoolId, level: 'SECONDARY' }),
+      Student.countDocuments({ schoolId }),
     ]);
 
     return apiSuccess({
@@ -101,6 +103,7 @@ export async function GET(request: NextRequest) {
         active: activeCount,
         primary: primaryCount,
         secondary: secondaryCount,
+        total: schoolTotal,
       },
     });
   } catch (error) {
@@ -110,11 +113,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  return withIdempotency(request, async () => {
+  return withIdempotency(request, async (session) => {
     try {
-      const rateLimited = rateLimit(request);
+      const rateLimited = await rateLimit(request);
       if (rateLimited) return rateLimited;
-      const session = await getServerSession(authOptions);
       if (!session) return apiUnauthorized('Authentication required');
       if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can enrol students');
 
@@ -130,8 +132,7 @@ export async function POST(request: NextRequest) {
 
       const parsed = createStudentSchema.safeParse(body);
       if (!parsed.success) {
-        const firstError = parsed.error.issues[0];
-        return apiBadRequest(firstError.message);
+        return apiBadRequest(`Could not enrol student: ${formatZodError(parsed.error)}`);
       }
 
       const { firstName, lastName, dateOfBirth, gender, level, classId, enrollmentDate, guardians } =
@@ -139,9 +140,18 @@ export async function POST(request: NextRequest) {
 
       await connectDB();
 
-      const cls = await Class.findOne({ _id: classId, schoolId }).select('level').lean();
-      if (!cls) return apiBadRequest('Class not found');
-      if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
+      const cls = await Class.findOne({ _id: classId, schoolId }).select('name level').lean();
+      if (!cls) {
+        return apiBadRequest(
+          'Class not found: it may have been deleted or belongs to another school. Select a class from the list and try again.'
+        );
+      }
+      if (cls.level !== level) {
+        return apiBadRequest(
+          `Student level "${level}" does not match class level "${cls.level}". Change the level, or select a class in the ${level} stream.`
+        );
+      }
+      const className = (cls as unknown as Record<string, unknown>).name as string;
 
       const school = await School.findOne({ _id: schoolId }).select('studentIdPrefix').lean();
       const prefix = (school as unknown as Record<string, unknown>)?.studentIdPrefix as string || 'STU';
@@ -171,20 +181,16 @@ export async function POST(request: NextRequest) {
       } as Record<string, unknown>);
 
       try {
-        const cls = await Class.findById(classId).select('name').lean();
-        if (cls) {
-          const clsName = (cls as unknown as Record<string, unknown>).name as string;
-          await notify({
-            schoolId,
-            type: 'STUDENT_ENROLLED',
-            title: 'Student Enrolled',
-            message: `${firstName} ${lastName} has been enrolled in ${clsName}.`,
-            data: { studentId: student._id.toString(), classId },
-            recipients: [
-              { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
-            ],
-          });
-        }
+        await notify({
+          schoolId,
+          type: 'STUDENT_ENROLLED',
+          title: 'Student Enrolled',
+          message: `${firstName} ${lastName} has been enrolled in ${className}.`,
+          data: { studentId: student._id.toString(), classId },
+          recipients: [
+            { userId: session.user.id, preferences: { inApp: true, email: false, sms: false } },
+          ],
+        });
       } catch (e) {
         logger.warn('students', 'Failed to send enrolment notification', e);
       }
@@ -207,7 +213,7 @@ export async function POST(request: NextRequest) {
       });
     } catch (error) {
       logger.error('students', 'POST /api/students failed', error);
-      return apiServerError();
+      return apiServerError('Could not enrol the student because of a server error. Check that all fields are correct, then try again.');
     }
   });
 }

@@ -99,18 +99,29 @@ export async function GET(request: NextRequest) {
     const isAdmin = session.user.role === 'ADMIN';
 
     if (!isAdmin) {
-      const user = await User.findById(session.user.id)
+      // findOne with schoolId rather than findById — every tenant-scoped lookup
+      // must carry the tenant (AGENTS.md §3.2).
+      const user = await User.findOne({ _id: session.user.id, schoolId })
         .select('assignedClassIds assignedSubjectIds')
         .lean();
-      if (user?.assignedClassIds?.length) {
-        teacherClassIds = user.assignedClassIds.map(
-          (id: unknown) => new mongoose.Types.ObjectId(id as string)
-        );
+
+      const assignedClasses = user?.assignedClassIds ?? [];
+      const assignedSubjects = user?.assignedSubjectIds ?? [];
+
+      // Always defined for a teacher, even when empty. Previously these stayed
+      // undefined for a teacher with no assignments, which made the
+      // `else if (classId)` branches below apply the *teacher-supplied* class
+      // with no ownership check.
+      teacherClassIds = assignedClasses.map((id: unknown) => new mongoose.Types.ObjectId(id as string));
+      teacherSubjectIds = assignedSubjects.map((id: unknown) => new mongoose.Types.ObjectId(id as string));
+
+      // Reject a filter the teacher is not assigned to rather than silently
+      // widening or ignoring it.
+      if (classId && !assignedClasses.some((c: unknown) => String(c) === classId)) {
+        return apiForbidden('You do not have access to this class');
       }
-      if (user?.assignedSubjectIds?.length) {
-        teacherSubjectIds = user.assignedSubjectIds.map(
-          (id: unknown) => new mongoose.Types.ObjectId(id as string)
-        );
+      if (subjectId && !assignedSubjects.some((s: unknown) => String(s) === subjectId)) {
+        return apiForbidden('You do not have access to this subject');
       }
     }
 
@@ -125,30 +136,21 @@ export async function GET(request: NextRequest) {
     if (teacherClassIds) {
       attendanceMatch.classId = { $in: teacherClassIds };
     }
-    if (!teacherClassIds && classId) {
-      attendanceMatch.classId = new mongoose.Types.ObjectId(classId);
-    }
 
     const gradeMatch: Record<string, unknown> = { schoolId: schoolObjId, academicYear: resolvedYear, term: resolvedTerm };
     if (teacherClassIds) {
       gradeMatch.classId = { $in: teacherClassIds };
-    } else if (classId) {
-      gradeMatch.classId = new mongoose.Types.ObjectId(classId);
     }
     if (teacherSubjectIds) {
       gradeMatch.subjectId = { $in: teacherSubjectIds };
-    } else if (subjectId) {
-      gradeMatch.subjectId = new mongoose.Types.ObjectId(subjectId);
     }
 
     const feeMatch: Record<string, unknown> = { schoolId: schoolObjId, academicYear: resolvedYear, term: resolvedTerm };
-    if (classId) feeMatch.classId = new mongoose.Types.ObjectId(classId);
+    if (isAdmin && classId) feeMatch.classId = new mongoose.Types.ObjectId(classId);
 
     const studentMatch: Record<string, unknown> = { schoolId: schoolObjId };
     if (teacherClassIds) {
       studentMatch.classId = { $in: teacherClassIds };
-    } else if (classId) {
-      studentMatch.classId = new mongoose.Types.ObjectId(classId);
     }
 
     const [attendanceResult, gradeResult, feeResult, enrollmentResult, classPerfResult, topPerfResult] =
@@ -249,8 +251,10 @@ export async function GET(request: NextRequest) {
           {
             $lookup: {
               from: 'classes',
-              localField: '_id',
-              foreignField: '_id',
+              let: { classId: '$_id' },
+              pipeline: [
+                { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$classId'] } } },
+              ],
               as: 'class',
             },
           },
@@ -286,8 +290,10 @@ export async function GET(request: NextRequest) {
           {
             $lookup: {
               from: 'students',
-              localField: '_id',
-              foreignField: '_id',
+              let: { studentId: '$_id' },
+              pipeline: [
+                { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$studentId'] } } },
+              ],
               as: 'student',
             },
           },
@@ -295,8 +301,10 @@ export async function GET(request: NextRequest) {
           {
             $lookup: {
               from: 'classes',
-              localField: 'student.classId',
-              foreignField: '_id',
+              let: { classId: '$student.classId' },
+              pipeline: [
+                { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$classId'] } } },
+              ],
               as: 'class',
             },
           },

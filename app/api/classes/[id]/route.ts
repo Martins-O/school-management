@@ -6,6 +6,7 @@ import connectDB from '@/lib/db/connect';
 import Class from '@/lib/models/Class';
 import Student from '@/lib/models/Student';
 import { updateClassSchema } from '@/lib/validation/class';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiBadRequest,
@@ -22,7 +23,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -41,8 +42,7 @@ export async function PATCH(
 
     const parsed = updateClassSchema.safeParse(body);
     if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
+      return apiBadRequest(`Could not update class: ${formatZodError(parsed.error)}`);
     }
 
     const updates: Record<string, unknown> = {};
@@ -71,7 +71,9 @@ export async function PATCH(
         .lean();
 
       if (existing) {
-        return apiBadRequest('A class with this name already exists for this academic year');
+        return apiBadRequest(
+          'A class with this name already exists for this academic year. Change the class name, or select a different academic year.'
+        );
       }
     }
 
@@ -81,7 +83,7 @@ export async function PATCH(
       { new: true, runValidators: true }
     ).lean();
 
-    if (!cls) return apiNotFound('Class not found');
+    if (!cls) return apiNotFound('Class not found: it may have been deleted, or it belongs to another school.');
 
     return apiSuccess({ class: cls });
   } catch (error) {
@@ -95,7 +97,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -113,7 +115,7 @@ export async function DELETE(
     }
 
     const cls = await Class.findOneAndDelete({ _id: id, schoolId }).lean();
-    if (!cls) return apiNotFound('Class not found');
+    if (!cls) return apiNotFound('Class not found: it may have been deleted, or it belongs to another school.');
 
     return apiSuccess({ class: cls });
   } catch (error) {

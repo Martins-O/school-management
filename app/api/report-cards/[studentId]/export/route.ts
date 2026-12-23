@@ -26,7 +26,7 @@ export async function POST(
   { params }: { params: Promise<{ studentId: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();

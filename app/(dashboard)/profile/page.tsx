@@ -244,7 +244,7 @@ export default function ProfilePage() {
         <div className="space-y-6">
           <Card className="flex flex-col items-center text-center relative overflow-hidden group">
             {/* Glowing Accent Banner inside Card */}
-            <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-primary via-indigo-500 to-info" />
+            <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-primary via-accent to-info" />
             
             <div className="mt-4 mb-4">
               <Avatar name={fullName} size="xl" className="ring-4 ring-primary-light ring-offset-2 transition-transform duration-300 group-hover:scale-105" />

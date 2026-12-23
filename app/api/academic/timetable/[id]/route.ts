@@ -4,6 +4,9 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
+import Class from '@/lib/models/Class';
+import Subject from '@/lib/models/Subject';
+import User from '@/lib/models/User';
 import { updateTimetableSchema } from '@/lib/validation/timetable';
 import {
   apiSuccess,
@@ -21,7 +24,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
@@ -43,9 +46,52 @@ export async function PATCH(
 
     await connectDB();
 
+    const data = parsed.data;
+
+    if (data.classId) {
+      const cls = await Class.findOne({ _id: data.classId, schoolId }).select('_id').lean();
+      if (!cls) return apiBadRequest('Class not found');
+    }
+    if (data.subjectId) {
+      const subject = await Subject.findOne({ _id: data.subjectId, schoolId }).select('_id').lean();
+      if (!subject) return apiBadRequest('Subject not found');
+    }
+    if (data.teacherId) {
+      const teacher = await User.findOne({ _id: data.teacherId, schoolId, role: 'TEACHER', isActive: true }).select('_id').lean();
+      if (!teacher) return apiBadRequest('Teacher not found or not active');
+    }
+
+    const existing = await Timetable.findOne({ _id: id, schoolId }).lean();
+    if (!existing) return apiNotFound('Timetable entry not found');
+
+    const merged = {
+      classId: data.classId ?? existing.classId,
+      teacherId: data.teacherId ?? existing.teacherId,
+      dayOfWeek: data.dayOfWeek ?? existing.dayOfWeek,
+      startTime: data.startTime ?? existing.startTime,
+      endTime: data.endTime ?? existing.endTime,
+      term: data.term ?? existing.term,
+      academicYear: data.academicYear ?? existing.academicYear,
+    };
+
+    const conflict = await Timetable.findOne({
+      _id: { $ne: id },
+      schoolId,
+      dayOfWeek: merged.dayOfWeek,
+      term: merged.term,
+      academicYear: merged.academicYear,
+      $or: [
+        { classId: merged.classId },
+        { teacherId: merged.teacherId },
+      ],
+      startTime: { $lt: merged.endTime },
+      endTime: { $gt: merged.startTime },
+    }).lean();
+    if (conflict) return apiBadRequest('Timetable clash: class or teacher already booked at this time');
+
     const entry = await Timetable.findOneAndUpdate(
       { _id: id, schoolId },
-      { $set: parsed.data },
+      { $set: data },
       { new: true, runValidators: true }
     ).lean();
 
@@ -63,7 +109,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();

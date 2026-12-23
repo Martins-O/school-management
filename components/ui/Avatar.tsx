@@ -3,12 +3,11 @@
 import Image from 'next/image';
 
 const palette = [
-  { bg: '#EEF3FF', text: '#1B4FD8' },
-  { bg: '#DCFCE7', text: '#16A34A' },
-  { bg: '#FEF3C7', text: '#D97706' },
-  { bg: '#FEE2E2', text: '#DC2626' },
-  { bg: '#CFFAFE', text: '#0891B2' },
-  { bg: '#F3E8FF', text: '#9333EA' },
+  { bg: 'var(--color-primary-light)', text: 'var(--color-primary)' },
+  { bg: 'var(--color-accent-light)', text: 'var(--color-accent)' },
+  { bg: 'var(--color-success-light)', text: 'var(--color-success-dark)' },
+  { bg: 'var(--color-warning-light)', text: 'var(--color-warning)' },
+  { bg: 'var(--color-info-light)', text: 'var(--color-info)' },
 ];
 
 function hashName(name: string): number {
@@ -33,9 +32,9 @@ const imageSize: Record<string, number> = {
 };
 
 const sizeMap: Record<string, { container: string; text: string }> = {
-  sm: { container: 'h-7 w-7', text: 'text-xs' },
-  md: { container: 'h-9 w-9', text: 'text-sm' },
-  lg: { container: 'h-12 w-12', text: 'text-base' },
+  sm: { container: 'h-7 w-7', text: 'text-[11px]' },
+  md: { container: 'h-9 w-9', text: 'text-xs' },
+  lg: { container: 'h-12 w-12', text: 'text-sm' },
   xl: { container: 'h-20 w-20', text: 'text-2xl' },
 };
 
@@ -65,7 +64,7 @@ export function Avatar({ name, image, size = 'md', className = '' }: AvatarProps
 
   return (
     <div
-      className={`inline-flex items-center justify-center rounded-full font-medium ${dims.container} ${dims.text} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold ring-1 ring-inset ring-border ${dims.container} ${dims.text} ${className}`}
       style={{ backgroundColor: colors.bg, color: colors.text }}
       title={name}
     >

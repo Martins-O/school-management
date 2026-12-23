@@ -6,14 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
-import { 
-  Mail, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
-  AlertCircle 
-} from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Globe } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -50,11 +43,11 @@ function LoginForm() {
         return;
       }
 
-      const session = await getSession()
+      const session = await getSession();
       if (session?.user?.role === 'SUPER_ADMIN') {
-        router.push('/admin/schools')
+        router.push('/admin/schools');
       } else {
-        router.push('/dashboard')
+        router.push('/dashboard');
       }
     } catch {
       setError('An unexpected server error occurred.');
@@ -65,113 +58,128 @@ function LoginForm() {
 
   return (
     <AuthSplitLayout>
-      <div className="w-full max-w-md mx-auto space-y-6">
-        
-        {/* Sign In Header Slogans */}
+      <div className="w-full space-y-6">
         <div>
-          <h2 className="font-display text-3xl font-black text-text-primary tracking-tight">Welcome Back</h2>
-          <p className="text-sm text-text-secondary mt-1.5 leading-normal">
-            Sign in to access your administrative dashboard or grading workspace.
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+            Welcome back
+          </span>
+          <h1 className="mt-2 font-display text-[34px] font-semibold leading-tight tracking-tight text-text-primary">
+            Sign in to your school
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+            Enter your staff account details to open your workspace.
           </p>
         </div>
 
-        {/* Premium Login Form Card */}
-        <div className="bg-white p-7 sm:p-8 rounded-3xl border border-border shadow-xs space-y-6">
-          
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-md sm:p-7">
           {error && (
-            <div className="rounded-2xl bg-danger/5 border border-danger/25 p-3.5 text-xs font-medium text-danger flex items-start gap-2.5 shadow-inner">
-              <AlertCircle className="h-4.5 w-4.5 shrink-0 mt-0.5" />
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-light px-3.5 py-3 text-xs font-medium text-danger">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
+          {!schoolSlug && (
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-primary/15 bg-primary-light px-3.5 py-3 text-xs text-text-secondary">
+              <Globe className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <span>
+                No school selected. You can still sign in with your email if you use a custom portal, or{' '}
+                <Link href="/portal" className="font-semibold text-primary hover:underline">find your school</Link>.
+              </span>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-5">
-            
-            {/* Email Address Input */}
-            <div className="space-y-1.5">
-              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
-                Official Email
+            <div>
+              <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                Official email
               </label>
-              <div className="relative rounded-xl shadow-xs">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                  <Mail className="h-4.5 w-4.5 text-text-muted" />
-                </div>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
+                  aria-label="Official Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@school.com"
+                  placeholder="you@school.edu"
                   required
                   disabled={loading}
-                  className="block w-full rounded-xl border border-border pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:bg-background disabled:text-text-muted"
-                  style={{ height: '44px' }}
+                  className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-4 text-sm text-text-primary shadow-xs transition-all placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
                 />
               </div>
             </div>
 
-            {/* Password Input */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
-                <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary block">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="login-password" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                   Password
                 </label>
-                <Link
-                  href="/auth/forgot-password"
-                  className="text-xs font-bold text-primary hover:underline focus:outline-none"
-                >
-                  Forgot?
+                <Link href="/auth/forgot-password" className="text-xs font-semibold text-primary hover:underline">
+                  Forgot password?
                 </Link>
               </div>
-              <div className="relative rounded-xl shadow-xs">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                  <Lock className="h-4.5 w-4.5 text-text-muted" />
-                </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  aria-label="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                   required
                   disabled={loading}
-                  className="block w-full rounded-xl border border-border pl-10 pr-10 py-2.5 text-sm text-text-primary placeholder-text-muted transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-40 disabled:bg-background disabled:text-text-muted"
-                  style={{ height: '44px' }}
+                  className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-11 text-sm text-text-primary shadow-xs transition-all placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-muted hover:text-text-primary focus:outline-none"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-text-muted transition-colors hover:text-text-primary focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
-                  {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Remember Me Toggle */}
-            <div className="flex items-center">
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4.5 w-4.5 rounded border-border text-primary focus:ring-primary focus:ring-offset-2 transition-all cursor-pointer"
-                />
-                <span className="text-xs font-bold text-text-secondary leading-none">Keep me signed in</span>
-              </label>
-            </div>
+            <label className="flex cursor-pointer items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-border-strong text-primary focus:ring-primary/30"
+              />
+              <span className="text-xs font-medium text-text-secondary">Keep me signed in</span>
+            </label>
 
-            {/* Submit Button */}
-            <Button 
-              type="submit" 
-              loading={loading} 
-              className="w-full flex items-center justify-center gap-2 group h-11"
+            <Button
+              type="submit"
+              loading={loading}
+              className="group h-11 w-full"
             >
-              <span>{loading ? 'Authenticating...' : 'Sign In to Workspace'}</span>
-              {!loading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
+              <span>{loading ? 'Signing in...' : 'Sign in to workspace'}</span>
+              {!loading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
             </Button>
-
           </form>
+
+          <div className="mt-6 border-t border-border pt-5 text-center">
+            <p className="text-xs text-text-secondary">
+              Looking for another school?{' '}
+              <Link href="/portal" className="font-semibold text-primary hover:underline">Use the portal finder</Link>
+            </p>
+          </div>
         </div>
 
+        <p className="text-center text-xs text-text-secondary">
+          New to EDUControl?{' '}
+          <Link href="/onboarding" className="font-semibold text-primary hover:underline">Set up a school workspace</Link>
+        </p>
       </div>
     </AuthSplitLayout>
   );

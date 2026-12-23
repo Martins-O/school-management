@@ -17,7 +17,7 @@ export function StepAcademicYear({ form, updateField, addTerm, updateTerm, remov
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-text-primary">Academic Year Setup</h3>
+        <h3 className="font-display text-[24px] font-semibold text-text-primary">Academic year setup</h3>
         <p className="text-sm text-text-secondary mt-0.5">
           Define your academic calendar and term structure.
         </p>
@@ -53,7 +53,7 @@ export function StepAcademicYear({ form, updateField, addTerm, updateTerm, remov
           {form.terms.map((term, i) => (
             <div
               key={i}
-              className="relative bg-white border border-border rounded-xl p-4"
+              className="relative rounded-xl border border-border bg-background/40 p-4"
             >
               {form.terms.length > 1 && (
                 <button

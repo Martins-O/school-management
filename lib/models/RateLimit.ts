@@ -14,7 +14,9 @@ const RateLimitSchema = new Schema({
   resetAt: { type: Date, required: true },
 });
 
-RateLimitSchema.index({ key: 1, resetAt: 1 }, { unique: true });
+// One bucket per key. The atomic upsert resets an expired window in place, so
+// a unique key also makes concurrent first requests race-safe.
+RateLimitSchema.index({ key: 1 }, { unique: true });
 RateLimitSchema.index({ resetAt: 1 }, { expireAfterSeconds: 0 });
 
 const RateLimit =

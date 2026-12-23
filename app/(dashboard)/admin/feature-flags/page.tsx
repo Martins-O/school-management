@@ -236,7 +236,7 @@ export default function FeatureFlagsPage() {
         {filtered.map((flag) => (
           <div
             key={flag._id}
-            className={`bg-white rounded-3xl border p-5 shadow-xs transition-all ${
+            className={`bg-surface rounded-3xl border p-5 shadow-xs transition-all ${
               flag.enabled ? 'border-border' : 'border-border opacity-70'
             }`}
           >
@@ -374,7 +374,7 @@ export default function FeatureFlagsPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                     editEnabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />

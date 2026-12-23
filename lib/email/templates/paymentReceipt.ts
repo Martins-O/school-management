@@ -13,7 +13,7 @@ export function buildPaymentReceiptHtml(params: {
 <head><meta charset="utf-8"><title>Payment Receipt</title></head>
 <body style="font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px;">
   <div style="max-width: 480px; margin: 0 auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
-    <div style="background: linear-gradient(135deg, #1a56db, #4338ca); padding: 24px; text-align: center;">
+    <div style="background: linear-gradient(135deg, #7C3AED, #A78BFA); padding: 24px; text-align: center;">
       <h2 style="color: #fff; margin: 0; font-size: 18px;">Payment Receipt</h2>
       <p style="color: #c7d2fe; margin: 4px 0 0; font-size: 12px;">${params.schoolName}</p>
     </div>

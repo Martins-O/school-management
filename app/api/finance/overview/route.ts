@@ -32,7 +32,8 @@ export async function GET(request: NextRequest) {
     const currentYear = (school as unknown as { academicYearConfig?: { currentYear: string } })?.academicYearConfig?.currentYear;
     const currency = (school as unknown as { currency: string })?.currency;
 
-    const matchFilter: Record<string, unknown> = { schoolId: new mongoose.Types.ObjectId(schoolId) };
+    const schoolObjId = new mongoose.Types.ObjectId(schoolId);
+    const matchFilter: Record<string, unknown> = { schoolId: schoolObjId };
     if (currentYear) {
       matchFilter.academicYear = currentYear;
     }
@@ -82,8 +83,10 @@ export async function GET(request: NextRequest) {
       {
         $lookup: {
           from: 'students',
-          localField: 'studentId',
-          foreignField: '_id',
+          let: { studentId: '$studentId' },
+          pipeline: [
+            { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$studentId'] } } },
+          ],
           as: 'student',
         },
       },
@@ -91,8 +94,10 @@ export async function GET(request: NextRequest) {
       {
         $lookup: {
           from: 'classes',
-          localField: 'student.classId',
-          foreignField: '_id',
+          let: { classId: '$student.classId' },
+          pipeline: [
+            { $match: { schoolId: schoolObjId, $expr: { $eq: ['$_id', '$$classId'] } } },
+          ],
           as: 'class',
         },
       },

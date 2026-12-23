@@ -33,7 +33,7 @@ export const authOptions: NextAuthOptions = {
             if (!school) return null;
 
             const schoolId = school._id as unknown as mongoose.Types.ObjectId;
-            const user = await User.findOne({ email: credentials.email, schoolId, isActive: true } as Record<string, unknown>);
+            const user = await User.findOne({ email: credentials.email, schoolId, isActive: true } as Record<string, unknown>).select('+passwordHash');
             if (!user) return null;
 
             const valid = await bcrypt.compare(credentials.password, user.passwordHash);
@@ -50,7 +50,7 @@ export const authOptions: NextAuthOptions = {
             };
           }
 
-          const superAdmin = await SystemAdmin.findOne({ email: credentials.email, isActive: true });
+          const superAdmin = await SystemAdmin.findOne({ email: credentials.email, isActive: true }).select('+passwordHash');
           if (!superAdmin) return null;
 
           const valid = await bcrypt.compare(credentials.password, superAdmin.passwordHash);

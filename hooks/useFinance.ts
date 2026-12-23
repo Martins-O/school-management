@@ -5,9 +5,10 @@ import { useApi } from './useApi';
 interface OverviewData {
   totalInvoiced: number;
   totalCollected: number;
-  outstanding: number;
-  overdue: number;
+  outstandingAmount: number;
+  overdueCount: number;
   currency: string;
+  recentOutstanding: unknown[];
 }
 
 export function useFinance() {

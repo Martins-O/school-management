@@ -178,7 +178,7 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
         className="relative ml-auto flex h-full w-full max-w-[480px] flex-col bg-surface shadow-2xl border-l border-border/80 animate-in slide-in-from-right duration-300"
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-border/60 px-6 py-4.5 bg-white">
+        <div className="flex items-center justify-between border-b border-border/60 px-6 py-4.5 bg-surface">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <UserPlus className="h-4.5 w-4.5" />
@@ -275,7 +275,7 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
                         className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition-all duration-200 select-none ${
                           selected
                             ? 'border-primary bg-primary/5 text-primary shadow-xs'
-                            : 'border-border/60 bg-white hover:bg-background text-text-secondary'
+                            : 'border-border/60 bg-surface hover:bg-background text-text-secondary'
                         }`}
                       >
                         <input
@@ -312,7 +312,7 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
                         className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition-all duration-200 select-none ${
                           selected
                             ? 'border-primary bg-primary/5 text-primary shadow-xs'
-                            : 'border-border/60 bg-white hover:bg-background text-text-secondary'
+                            : 'border-border/60 bg-surface hover:bg-background text-text-secondary'
                         }`}
                       >
                         <input
@@ -333,7 +333,7 @@ export function StaffModal({ open, onClose, staff, onSaved }: StaffModalProps) {
         </div>
 
         {/* Drawer Action Controls */}
-        <div className="flex items-center justify-end gap-3 border-t border-border/60 px-6 py-4 bg-white">
+        <div className="flex items-center justify-end gap-3 border-t border-border/60 px-6 py-4 bg-surface">
           <Button variant="secondary" onClick={onClose} className="rounded-xl font-bold border-border/80">
             Cancel
           </Button>

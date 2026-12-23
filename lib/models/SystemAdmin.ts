@@ -6,7 +6,7 @@ export interface SystemAdminDocument extends Omit<ISystemAdmin, '_id'>, Document
 const SystemAdminSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, required: true, select: false },
     name: { type: String, required: true },
     isActive: { type: Boolean, default: true },
   },

@@ -33,11 +33,12 @@ export function ClassPerformanceChart({ data, loading }: Props) {
                 border: '1px solid var(--color-border)',
                 borderRadius: 8,
                 fontSize: 12,
+                color: 'var(--color-text-primary)',
               }}
             />
             <Bar dataKey="averageScore" name="Avg Score" radius={[0, 4, 4, 0]}>
               {data.map((entry, i) => (
-                <Cell key={i} fill={entry.averageScore >= 70 ? '#22c55e' : entry.averageScore >= 50 ? '#f59e0b' : '#ef4444'} />
+                <Cell key={i} fill={entry.averageScore >= 70 ? 'var(--color-success)' : entry.averageScore >= 50 ? 'var(--color-warning)' : 'var(--color-danger)'} />
               ))}
             </Bar>
           </BarChart>

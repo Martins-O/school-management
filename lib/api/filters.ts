@@ -118,6 +118,7 @@ export function gradeFilter(schoolId: string, params: {
   term?: string;
   academicYear?: string;
   teacherAssignedSubjectIds?: mongoose.Types.ObjectId[];
+  teacherAssignedClassIds?: mongoose.Types.ObjectId[];
 }) {
   const filter: Record<string, unknown> = { schoolId };
 
@@ -143,6 +144,22 @@ export function gradeFilter(schoolId: string, params: {
   if (params.term) filter.term = params.term;
   if (params.academicYear) filter.academicYear = params.academicYear;
 
+  // Teachers are scoped to their assigned classes as well as their subjects.
+  // Scoping by subject alone let a Maths teacher read and write grades for
+  // every class in the school (AUTH-05).
+  if (params.teacherAssignedClassIds) {
+    if (params.classId) {
+      const allowed = params.teacherAssignedClassIds.some(
+        (c) => c.toString() === params.classId
+      );
+      filter.classId = allowed
+        ? new mongoose.Types.ObjectId(params.classId)
+        : { $in: params.teacherAssignedClassIds };
+    } else {
+      filter.classId = { $in: params.teacherAssignedClassIds };
+    }
+  }
+
   return filter;
 }
 
@@ -167,7 +184,12 @@ export function subjectFilter(schoolId: string, params: {
 }) {
   const filter: Record<string, unknown> = { schoolId, isActive: true };
 
-  if (params.level) filter.level = params.level;
+  if (params.level) {
+    // A subject marked BOTH applies to primary and secondary streams, so a
+    // PRIMARY filter must also return BOTH subjects. Filtering by BOTH returns
+    // only the shared subjects.
+    filter.level = params.level === 'BOTH' ? 'BOTH' : { $in: [params.level, 'BOTH'] };
+  }
 
   return filter;
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { TrackedCache, resetCacheStats } from '../cache/tracked';
 
 describe('Tracked Cache', () => {
@@ -33,8 +33,12 @@ describe('Tracked Cache', () => {
     cache.set('key1', 'value1');
     expect(cache.get('key1')).toBe('value1');
 
-    await new Promise((r) => setTimeout(r, 60));
+    // Deterministic: the cache reads Date.now(), so advance the clock instead
+    // of sleeping for real.
+    vi.useFakeTimers();
+    vi.advanceTimersByTime(60);
     expect(cache.get('key1')).toBeNull();
+    vi.useRealTimers();
   });
 
   it('should implement getOrSet with tracking', () => {
@@ -64,4 +68,8 @@ describe('Tracked Cache', () => {
     expect(stats.totalEntries).toBe(2);
     expect(stats.hitRate).toBeCloseTo(0.5, 1);
   });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });

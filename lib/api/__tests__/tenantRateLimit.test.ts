@@ -1,110 +1,98 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('@/lib/db/connect', () => ({
-  default: vi.fn(),
+const fake = vi.hoisted(() => ({
+  rows: new Map<string, { count: number; resetAt: number }>(),
 }));
+
+vi.mock('@/lib/db/connect', () => ({ default: vi.fn() }));
 
 vi.mock('@/lib/models/RateLimit', () => ({
   default: {
-    findOne: vi.fn(),
-    create: vi.fn(),
-    deleteMany: vi.fn(),
+    findOneAndUpdate: vi.fn((filter: { key: string }) => {
+      const now = Date.now();
+      const existing = fake.rows.get(filter.key);
+      const row =
+        !existing || existing.resetAt <= now
+          ? { count: 1, resetAt: now + 60_000 }
+          : { count: existing.count + 1, resetAt: existing.resetAt };
+      fake.rows.set(filter.key, row);
+      return { lean: async () => row };
+    }),
   },
 }));
 
 import { tenantRateLimit, tenantRateLimitDb } from '../rateLimit';
-import RateLimit from '@/lib/models/RateLimit';
 
-const mockFindOne = vi.mocked(RateLimit.findOne);
-const mockCreate = vi.mocked(RateLimit.create);
-const mockDeleteMany = vi.mocked(RateLimit.deleteMany);
-
-describe('tenantRateLimit (in-memory)', () => {
+describe('tenantRateLimit (shared store)', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    fake.rows.clear();
   });
 
-  it('allows first request for a school', () => {
-    const result = tenantRateLimit('school1', 5);
-    expect(result).toBeNull();
+  it('allows first request for a school', async () => {
+    expect(await tenantRateLimit('school1', 5)).toBeNull();
   });
 
-  it('blocks after exceeding max requests', () => {
+  it('blocks after exceeding max requests', async () => {
     for (let i = 0; i < 5; i++) {
-      tenantRateLimit('school2', 5);
+      await tenantRateLimit('school2', 5);
     }
 
-    const result = tenantRateLimit('school2', 5);
+    const result = await tenantRateLimit('school2', 5);
     expect(result).not.toBeNull();
     expect(result!.status).toBe(429);
   });
 
-  it('tracks schools independently', () => {
+  it('tracks schools independently', async () => {
     for (let i = 0; i < 5; i++) {
-      tenantRateLimit('schoolA', 5);
+      await tenantRateLimit('schoolA', 5);
     }
 
-    const blocked = tenantRateLimit('schoolA', 5);
-    expect(blocked).not.toBeNull();
-
-    const allowed = tenantRateLimit('schoolB', 5);
-    expect(allowed).toBeNull();
+    expect(await tenantRateLimit('schoolA', 5)).not.toBeNull();
+    expect(await tenantRateLimit('schoolB', 5)).toBeNull();
   });
 
-  it('returns null for empty schoolId', () => {
-    const result = tenantRateLimit('', 5);
-    expect(result).toBeNull();
+  it('returns null for empty schoolId', async () => {
+    expect(await tenantRateLimit('', 5)).toBeNull();
   });
 
-  it('returns TENANT_RATE_LIMIT code on 429', () => {
+  it('returns TENANT_RATE_LIMIT code on 429', async () => {
     for (let i = 0; i < 3; i++) {
-      tenantRateLimit('school3', 3);
+      await tenantRateLimit('school3', 3);
     }
 
-    const result = tenantRateLimit('school3', 3);
+    const result = await tenantRateLimit('school3', 3);
     expect(result).not.toBeNull();
-    result!.json().then((body: Record<string, unknown>) => {
-      expect(body.code).toBe('TENANT_RATE_LIMIT');
-    });
+    const body = (await result!.json()) as Record<string, unknown>;
+    expect(body.code).toBe('TENANT_RATE_LIMIT');
   });
 });
 
 describe('tenantRateLimitDb', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    fake.rows.clear();
   });
 
-  it('allows first request and creates record', async () => {
-    mockDeleteMany.mockResolvedValue({ deletedCount: 0 } as never);
-    mockFindOne.mockResolvedValue(null);
-
-    const result = await tenantRateLimitDb('school1', 10);
-    expect(result).toBeNull();
-    expect(mockCreate).toHaveBeenCalled();
+  it('allows first request', async () => {
+    expect(await tenantRateLimitDb('school1', 10)).toBeNull();
   });
 
   it('blocks after exceeding max', async () => {
-    mockDeleteMany.mockResolvedValue({ deletedCount: 0 } as never);
-    mockFindOne.mockResolvedValue({ count: 10 } as never);
-
-    const result = await tenantRateLimitDb('school1', 10);
+    for (let i = 0; i < 10; i++) {
+      await tenantRateLimitDb('school2', 10);
+    }
+    const result = await tenantRateLimitDb('school2', 10);
     expect(result).not.toBeNull();
     expect(result!.status).toBe(429);
   });
 
-  it('increments count on valid request', async () => {
-    mockDeleteMany.mockResolvedValue({ deletedCount: 0 } as never);
-    const mockDoc = { count: 5, save: vi.fn() };
-    mockFindOne.mockResolvedValue(mockDoc as never);
-
-    const result = await tenantRateLimitDb('school1', 10);
-    expect(result).toBeNull();
-    expect(mockDoc.count).toBe(6);
-    expect(mockDoc.save).toHaveBeenCalled();
+  it('does not count up past the limit', async () => {
+    await tenantRateLimitDb('school3', 2);
+    await tenantRateLimitDb('school3', 2);
+    expect(await tenantRateLimitDb('school3', 2)).not.toBeNull();
+    expect(fake.rows.get('tenant:school3')?.count).toBe(3);
   });
 
   it('returns null for empty schoolId', async () => {
-    const result = await tenantRateLimitDb('', 10);
-    expect(result).toBeNull();
+    expect(await tenantRateLimitDb('', 10)).toBeNull();
   });
 });

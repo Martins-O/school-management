@@ -28,10 +28,10 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl
     const parsed = feedbackQuerySchema.safeParse({
-      category: searchParams.get('category'),
-      status: searchParams.get('status'),
-      page: searchParams.get('page'),
-      limit: searchParams.get('limit'),
+      category: searchParams.get('category') || undefined,
+      status: searchParams.get('status') || undefined,
+      page: searchParams.get('page') || undefined,
+      limit: searchParams.get('limit') || undefined,
     })
     if (!parsed.success) return apiBadRequest('Invalid query parameters')
 
@@ -48,9 +48,11 @@ export async function GET(request: NextRequest) {
     if (category) filter.category = category
     if (status) filter.status = status
 
+    // tenant-scope-ignore: super admins read all feedback; other roles filter.schoolId is set above
     const total = await Feedback.countDocuments(filter)
     const totalPages = Math.ceil(total / limit)
 
+    // tenant-scope-ignore: super admins read all feedback; other roles filter.schoolId is set above
     const feedbacks = await Feedback.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)

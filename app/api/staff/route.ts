@@ -5,6 +5,8 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
 import School from '@/lib/models/School';
+import ClassModel from '@/lib/models/Class';
+import Subject from '@/lib/models/Subject';
 import { buildLoginUrl } from '@/lib/email/notificationHelpers';
 import { buildWelcomeTeacherHtml } from '@/lib/email/templates/welcomeTeacher';
 import { notify } from '@/lib/notification';
@@ -90,11 +92,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  return withIdempotency(request, async () => {
+  return withIdempotency(request, async (session) => {
     try {
-      const rateLimited = rateLimit(request);
+      const rateLimited = await rateLimit(request);
       if (rateLimited) return rateLimited;
-      const session = await getServerSession(authOptions);
       if (!session) return apiUnauthorized('Authentication required');
       if (session.user.role !== 'ADMIN') return apiForbidden('Only admins can create staff');
 
@@ -122,6 +123,33 @@ export async function POST(request: NextRequest) {
       const existing = await User.findOne({ schoolId, email }).select('_id').lean();
       if (existing) {
         return apiBadRequest('A user with this email already exists in your school');
+      }
+
+      // Referenced classes and subjects must belong to THIS school. The Zod
+      // schema only proves the ids are well-formed ObjectIds, so without this an
+      // admin could persist another tenant's class ids and /api/profile would
+      // populate and return that tenant's class names (DATA-03).
+      const requestedClassIds = assignedClassIds ?? [];
+      const requestedSubjectIds = assignedSubjectIds ?? [];
+
+      if (requestedClassIds.length > 0) {
+        const found = await ClassModel.countDocuments({
+          _id: { $in: requestedClassIds },
+          schoolId,
+        });
+        if (found !== requestedClassIds.length) {
+          return apiBadRequest('One or more assigned classes do not belong to your school');
+        }
+      }
+
+      if (requestedSubjectIds.length > 0) {
+        const found = await Subject.countDocuments({
+          _id: { $in: requestedSubjectIds },
+          schoolId,
+        });
+        if (found !== requestedSubjectIds.length) {
+          return apiBadRequest('One or more assigned subjects do not belong to your school');
+        }
       }
 
       const tempPassword = crypto.randomUUID().slice(0, 12);

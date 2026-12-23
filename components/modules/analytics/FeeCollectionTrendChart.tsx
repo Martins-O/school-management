@@ -33,12 +33,13 @@ export function FeeCollectionTrendChart({ data, currency, loading }: Props) {
                 border: '1px solid var(--color-border)',
                 borderRadius: 8,
                 fontSize: 12,
+                color: 'var(--color-text-primary)',
               }}
             />
-            <Legend />
-            <Bar dataKey="invoiced" name="Invoiced" fill="#94a3b8" radius={[4, 4, 0, 0]} />
-            <Line type="monotone" dataKey="collected" name="Collected" stroke="#22c55e" strokeWidth={2} />
-            <Line type="monotone" dataKey="outstanding" name="Outstanding" stroke="#ef4444" strokeWidth={2} strokeDasharray="5 5" />
+            <Legend wrapperStyle={{ fontSize: 12, color: 'var(--color-text-secondary)' }} />
+            <Bar dataKey="invoiced" name="Invoiced" fill="var(--color-border-strong)" radius={[4, 4, 0, 0]} />
+            <Line type="monotone" dataKey="collected" name="Collected" stroke="var(--color-success)" strokeWidth={2} />
+            <Line type="monotone" dataKey="outstanding" name="Outstanding" stroke="var(--color-danger)" strokeWidth={2} strokeDasharray="5 5" />
           </ComposedChart>
         </ResponsiveContainer>
       )}

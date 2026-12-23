@@ -43,14 +43,14 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const DAY_INDICES = [1, 2, 3, 4, 5];
 
 const SUBJECT_PALETTE = [
-  { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
-  { bg: '#F0FDF4', text: '#15803D', border: '#BBF7D0' },
-  { bg: '#FFFBEB', text: '#B45309', border: '#FDE68A' },
-  { bg: '#FAF5FF', text: '#7E22CE', border: '#E9D5FF' },
-  { bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
-  { bg: '#ECFEFF', text: '#0E7490', border: '#A5F3FC' },
-  { bg: '#FFF7ED', text: '#C2410C', border: '#FED7AA' },
-  { bg: '#F0FDFA', text: '#0F766E', border: '#99F6E4' },
+  { bg: 'var(--color-primary-light)', text: 'var(--color-primary)', border: 'rgb(var(--color-primary-rgb) / 0.3)' },
+  { bg: 'var(--color-success-light)', text: 'var(--color-success)', border: 'rgb(var(--color-success-rgb) / 0.3)' },
+  { bg: 'var(--color-warning-light)', text: 'var(--color-warning)', border: 'rgb(var(--color-warning-rgb) / 0.3)' },
+  { bg: 'var(--color-info-light)', text: 'var(--color-info)', border: 'rgb(var(--color-info-rgb) / 0.3)' },
+  { bg: 'var(--color-accent-light)', text: 'var(--color-accent)', border: 'rgb(var(--color-accent-rgb) / 0.3)' },
+  { bg: 'var(--color-danger-light)', text: 'var(--color-danger)', border: 'rgb(var(--color-danger-rgb) / 0.3)' },
+  { bg: 'var(--color-primary-light)', text: 'var(--color-primary-dark)', border: 'rgb(var(--color-primary-rgb) / 0.3)' },
+  { bg: 'var(--color-info-light)', text: 'var(--color-info)', border: 'rgb(var(--color-info-rgb) / 0.3)' },
 ];
 
 function hashSubjectId(id: string): number {
@@ -142,7 +142,7 @@ export default function TimetablePage() {
 
   useEffect(() => {
     fetchEntries();
-  }, [fetchEntries, selectedClass]);
+  }, [fetchEntries]);
 
   const timeSlots = useMemo(() => {
     const seen = new Set<string>();
@@ -278,9 +278,9 @@ export default function TimetablePage() {
       <div className="pb-6 border-b border-border/80">
         <h1
           className="text-3xl font-extrabold text-text-primary tracking-tight"
-          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+          style={{ fontFamily: 'var(--font-display)' }}
         >
-          Class Scheduling Timetable
+          Timetable Calendar
         </h1>
         <p className="text-sm text-text-secondary mt-1">
           Plan, view, and coordinate weekly subject slots, teacher assignments, and time grids.
@@ -294,24 +294,33 @@ export default function TimetablePage() {
       )}
 
       {/* Class Selector card */}
-      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between">
+      <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between">
         {isAdmin ? (
-          <div className="w-72">
-            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
-              Active Class Roster
-            </label>
-            <Select
-              value={selectedClass}
-              onChange={(e) => setSelectedClass(e.target.value)}
-              options={[
-                { value: '', label: 'Select class stream...' },
-                ...classes.map((c) => ({
-                  value: c._id,
-                  label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
-                })),
-              ]}
-              className="w-full"
-            />
+          <div className="flex items-center gap-4">
+            <div className="w-72">
+              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+                Active Class Roster
+              </label>
+              <Select
+                value={selectedClass}
+                onChange={(e) => setSelectedClass(e.target.value)}
+                options={[
+                  { value: '', label: 'Select class stream...' },
+                  ...classes.map((c) => ({
+                    value: c._id,
+                    label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+                  })),
+                ]}
+                className="w-full"
+              />
+            </div>
+            <Button
+              variant="primary"
+              onClick={() => openCreateModal(1, '08:00', '09:00')}
+              disabled={!selectedClass}
+            >
+              <Plus className="h-4 w-4" /> Add Entry
+            </Button>
           </div>
         ) : (
           <div className="flex items-center gap-3 text-sm text-text-secondary">
@@ -332,22 +341,29 @@ export default function TimetablePage() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
           <LoadingSkeleton lines={8} />
         </div>
       ) : entries.length === 0 ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-12 text-center shadow-xs">
           <Clock className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40 animate-pulse" />
           <p className="text-sm font-bold text-text-secondary">No timetable records configured.</p>
           <p className="text-xs text-text-muted mt-0.5">
             {isAdmin && selectedClass 
-              ? 'Add weekly entries by clicking the placeholder slots.' 
+              ? 'Add weekly entries using the button below.' 
               : 'Select a class above to populate the weekly schedule.'}
           </p>
+          {isAdmin && selectedClass && (
+            <div className="mt-4">
+              <Button variant="primary" onClick={() => openCreateModal(1, '08:00', '09:00')}>
+                <Plus className="h-4 w-4" /> Add Entry
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         /* Table timetable ledger card */
-        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full border-collapse">
               <thead>
@@ -367,7 +383,7 @@ export default function TimetablePage() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {timeSlots.map((slot) => (
-                  <tr key={`${slot.startTime}-${slot.endTime}`} className="hover:bg-slate-50/20">
+                  <tr key={`${slot.startTime}-${slot.endTime}`} className="hover:bg-background/60">
                     <td className="px-4 py-4 text-xs font-extrabold text-text-muted whitespace-nowrap bg-background/30 font-mono">
                       {slot.startTime} - {slot.endTime}
                     </td>
@@ -393,9 +409,9 @@ export default function TimetablePage() {
                               >
                                 {entry.subjectId.name}
                               </span>
-                              <div className="flex items-center justify-between gap-1.5 mt-1 pt-1 border-t border-black/5">
+                              <div className="flex items-center justify-between gap-1.5 mt-1 pt-1 border-t border-border/60">
                                 <span
-                                  className="inline-flex items-center justify-center rounded-full w-5 h-5 text-[9px] font-black shrink-0 text-white shadow-xs"
+                                  className="inline-flex items-center justify-center rounded-full w-5 h-5 text-[9px] font-black shrink-0 text-surface shadow-xs"
                                   style={{ backgroundColor: color?.text }}
                                 >
                                   {getInitials(entry.teacherId.firstName, entry.teacherId.lastName)}
@@ -410,7 +426,8 @@ export default function TimetablePage() {
                               <button
                                 type="button"
                                 onClick={() => openCreateModal(day, slot.startTime, slot.endTime)}
-                                className="w-full h-full flex items-center justify-center rounded-xl border border-dashed border-border text-text-muted opacity-0 group-hover:opacity-100 hover:border-primary hover:text-primary transition-all hover:bg-primary/5"
+                                className="w-full h-full flex items-center justify-center rounded-xl border border-dashed border-border text-text-muted opacity-40 hover:opacity-100 hover:border-primary hover:text-primary transition-all hover:bg-primary/5"
+                                title="Add entry"
                               >
                                 <Plus className="h-4 w-4" />
                               </button>

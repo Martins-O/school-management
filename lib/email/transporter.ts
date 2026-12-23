@@ -20,7 +20,7 @@ export function getSystemMailOptions() {
 }
 
 export function getSystemFromAddress(): string {
-  const name = process.env.EMAIL_FROM_NAME || 'School Management';
+  const name = process.env.EMAIL_FROM_NAME || 'EDUControl';
   const address = process.env.EMAIL_FROM_ADDRESS || 'noreply@schoolmanagement.com';
   return `"${name}" <${address}>`;
 }

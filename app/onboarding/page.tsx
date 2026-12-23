@@ -231,119 +231,175 @@ export default function OnboardingPage() {
 
   if (completed) {
     return (
-      <div className="text-center py-12 px-6 bg-white rounded-3xl border border-border shadow-lg max-w-lg mx-auto">
-        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-success/10 mb-6">
-          <div className="h-16 w-16 rounded-full bg-success flex items-center justify-center shadow-md">
-            <Check className="h-10 w-10 text-white" />
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-5 py-12">
+        <div className="pointer-events-none absolute inset-0 bg-grid-dark bg-grid [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
+        <div className="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
+
+        <div className="relative z-10 mb-8 flex items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
+            <GraduationCap className="h-5 w-5" />
+          </span>
+          <span className="font-display text-[24px] font-semibold tracking-tight text-text-primary">
+            EDU<span className="text-primary">Control</span>
+          </span>
+        </div>
+
+        <div className="relative z-10 w-full max-w-xl rounded-[28px] border border-border bg-surface p-8 text-center shadow-xl sm:p-10">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-success-light text-success ring-1 ring-inset ring-success/15">
+            <Check className="h-8 w-8" />
+          </div>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Setup complete</span>
+          <h1 className="mt-2 text-balance font-display text-[34px] font-semibold leading-tight tracking-tight text-text-primary">
+            {form.name} is ready.
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-text-secondary">
+            Your school workspace has been created with its own admin account, terms, grading rules, and report card template.
+          </p>
+
+          <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-border bg-background/60 px-4 py-3 font-mono text-xs font-medium text-text-secondary">
+            <Globe className="h-4 w-4 shrink-0 text-primary" />
+            <span className="truncate">{form.slug}.{APP_DOMAIN}</span>
+          </div>
+
+          <div className="mt-7 space-y-3">
+            <Button onClick={() => { window.location.href = `http://${form.slug}.${APP_DOMAIN}/auth/login`; }} size="lg" className="w-full">
+              <span>Go to sign in</span><ArrowRight className="h-4 w-4" />
+            </Button>
+            <button
+              onClick={() => { window.location.href = '/portal'; }}
+              className="w-full rounded-xl px-4 py-2.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-background hover:text-primary"
+            >
+              Open the portal finder instead
+            </button>
           </div>
         </div>
-        <h1 className="font-display text-3xl font-extrabold text-text-primary mb-3">{form.name}</h1>
-        <p className="text-lg text-text-secondary mb-8">Your custom EduCore portal has been successfully provisioned.</p>
-        <Button onClick={() => { window.location.href = `http://${form.slug}.${APP_DOMAIN}/auth/login`; }} size="lg" className="w-full flex items-center justify-center gap-2">
-          <span>Go to Administrative Dashboard</span><ArrowRight className="h-5 w-5" />
-        </Button>
       </div>
     );
   }
 
   return (
     <div className="flex min-h-screen w-full bg-background">
-      <div className="hidden lg:flex lg:w-[38%] bg-primary flex-col justify-between p-12 text-white relative overflow-hidden shrink-0 min-h-screen">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-72 h-72 rounded-full bg-white" />
-          <div className="absolute bottom-20 right-10 w-56 h-56 rounded-full bg-white" />
-        </div>
+      <aside className="relative hidden min-h-screen w-[40%] shrink-0 flex-col justify-between overflow-hidden bg-ink p-10 text-white lg:flex xl:p-12">
+        <div className="pointer-events-none absolute inset-0 bg-grid-white bg-grid opacity-50" />
+        <div className="pointer-events-none absolute -left-24 top-1/4 h-96 w-96 rounded-full bg-primary/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
+
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-sm">
-            <span className="text-xl font-black text-white">E</span>
-          </div>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/15">
+            <GraduationCap className="h-5 w-5 text-white" />
+          </span>
           <div>
-            <h1 className="font-display text-2xl font-black tracking-tight leading-none">EduCore</h1>
-            <span className="text-[10px] text-white/60 font-bold uppercase tracking-widest mt-1 block">SaaS Platform</span>
+            <h1 className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">
+              EDU<span className="text-primary">Control</span>
+            </h1>
+            <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">School setup</span>
           </div>
         </div>
-        <div className="relative z-10 my-auto py-8 max-w-md space-y-6">
-          <div className="inline-flex p-3 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 text-white shadow-inner">
-            {step === 0 && <Building2 className="h-7 w-7" />}
-            {step === 1 && <Globe className="h-7 w-7" />}
-            {step === 2 && <Coins className="h-7 w-7" />}
-            {step === 3 && <Calendar className="h-7 w-7" />}
-            {step === 4 && <Award className="h-7 w-7" />}
-            {step === 5 && <ShieldCheck className="h-7 w-7" />}
+
+        <div className="relative z-10 my-auto max-w-md space-y-6 py-8">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-primary">
+            {step === 0 && <Building2 className="h-6 w-6" />}
+            {step === 1 && <Globe className="h-6 w-6" />}
+            {step === 2 && <Coins className="h-6 w-6" />}
+            {step === 3 && <Calendar className="h-6 w-6" />}
+            {step === 4 && <Award className="h-6 w-6" />}
+            {step === 5 && <ShieldCheck className="h-6 w-6" />}
           </div>
           <div>
-            <span className="text-[10px] uppercase font-extrabold tracking-widest text-white/50 block mb-1">Onboarding Guide</span>
-            <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-white">{currentStepInfo.title}</h2>
-            <p className="text-sm text-white/80 leading-relaxed mt-3">{currentStepInfo.desc}</p>
+            <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">Step {step + 1} of {STEPS.length}</span>
+            <h2 className="text-balance font-display text-[36px] font-semibold leading-[1.12] tracking-tight text-white xl:text-[40px]">{currentStepInfo.title}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/70">{currentStepInfo.desc}</p>
           </div>
-          <div className="pt-6 border-t border-white/10 space-y-4">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-white/70 block">Setup Best Practices</span>
+          <div className="space-y-3 border-t border-white/10 pt-6">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">Good to know</span>
             {currentStepInfo.tips.map((tip, index) => (
-              <div key={index} className="flex gap-3 bg-white/5 backdrop-blur-xs p-3 rounded-xl border border-white/10 shadow-xs">
-                <div className="h-5 w-5 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-sm">{index + 1}</div>
+              <div key={index} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-sm">
+                <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-primary">{index + 1}</div>
                 <div>
-                  <span className="text-xs font-bold text-white block">{tip.title}</span>
-                  <span className="text-xs text-white/70 leading-relaxed mt-0.5 block">{tip.text}</span>
+                  <span className="block text-xs font-semibold text-white">{tip.title}</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-white/65">{tip.text}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
-        <div className="relative z-10 pt-6 border-t border-white/10 space-y-4">
-          <div className="flex items-center justify-between text-xs text-white/60">
-            <span>Step {step + 1} of {STEPS.length} completed</span>
-            <span className="font-bold">{Math.round(((step + 1) / STEPS.length) * 100)}% Complete</span>
+
+        <div className="relative z-10 space-y-4 border-t border-white/10 pt-6">
+          <div className="flex items-center justify-between text-xs text-white/55">
+            <span>Step {step + 1} of {STEPS.length}</span>
+            <span className="font-semibold text-white/80">{Math.round(((step + 1) / STEPS.length) * 100)}% complete</span>
           </div>
-          <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-            <div className="h-full bg-white rounded-full transition-all duration-500 ease-out shadow-sm" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-primary transition-all duration-500 ease-out" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
-          <div className="flex items-center gap-2 text-xs text-white/70 pt-1">
-            <ShieldCheck className="h-4 w-4 text-white/80 shrink-0" />
-            <span>FERPA & GDPR compliant data isolation layer</span>
+          <div className="flex items-center gap-2 pt-1 text-[11px] text-white/55">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+            <span>Each school gets its own isolated workspace</span>
           </div>
         </div>
-      </div>
+      </aside>
 
-      <div className="flex-1 flex flex-col items-center justify-center bg-background p-6 sm:p-12 lg:p-16 min-h-screen overflow-y-auto w-full">
-        <div className="lg:hidden flex items-center gap-3 mb-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white font-black shadow-sm">E</div>
-          <span className="font-display text-xl font-bold text-text-primary">EduCore</span>
+      <main className="relative flex min-h-screen w-full flex-1 flex-col items-center justify-center overflow-y-auto bg-background p-5 sm:p-10 lg:p-14">
+        <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
+
+        <div className="relative mb-8 flex items-center gap-2.5 lg:hidden">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
+            <GraduationCap className="h-5 w-5" />
+          </span>
+          <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
+            EDU<span className="text-primary">Control</span>
+          </span>
         </div>
 
-        <div className="w-full max-w-xl space-y-6">
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-border shadow-xs">
-            <div className="flex items-center justify-between overflow-x-auto pb-1 scrollbar-none">
+        <div className="relative w-full max-w-2xl space-y-5">
+          <div className="rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-5">
+            <div className="scrollbar-none flex items-center justify-between gap-1 overflow-x-auto pb-1">
               {STEPS.map((s, i) => (
-                <div key={s.label} className="flex items-center shrink-0">
-                  <button type="button" onClick={() => { if (i < step) setStep(i); }} disabled={i >= step} className="flex items-center text-left focus:outline-none disabled:cursor-not-allowed group">
-                    <div className={`flex h-9 w-9 items-center justify-center rounded-lg text-xs font-bold transition-all ${i < step ? 'bg-primary text-white shadow-sm shadow-primary/20' : i === step ? 'border-2 border-primary text-primary bg-primary/5 shadow-inner' : 'border-2 border-border text-text-muted hover:border-text-muted/50'}`}>
+                <div key={s.label} className="flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    onClick={() => { if (i < step) setStep(i); }}
+                    disabled={i >= step}
+                    aria-label={`Step ${i + 1}: ${s.label}`}
+                    title={s.label}
+                    className="group flex items-center text-left focus:outline-none disabled:cursor-not-allowed"
+                  >
+                    <div className={`flex h-9 w-9 items-center justify-center rounded-xl text-xs font-semibold transition-all ${
+                      i < step
+                        ? 'bg-primary text-on-primary shadow-sm'
+                        : i === step
+                          ? 'border-2 border-primary bg-primary-light text-primary'
+                          : 'border-2 border-border text-text-muted'
+                    }`}>
                       {i < step ? <Check className="h-4 w-4" /> : i + 1}
                     </div>
                   </button>
-                  {i < STEPS.length - 1 && <ChevronRight className={`h-4 w-4 mx-2 shrink-0 ${i < step ? 'text-primary' : 'text-border'}`} />}
+                  {i < STEPS.length - 1 && (
+                    <span className={`mx-1.5 h-px w-4 shrink-0 sm:w-7 ${i < step ? 'bg-primary' : 'bg-border'}`} />
+                  )}
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/60">
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted">Step {step + 1} of {STEPS.length}</span>
-                <span className="font-display text-sm font-bold text-text-primary block">{currentStepInfo.label}</span>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">Step {step + 1} of {STEPS.length}</span>
+                <span className="block font-display text-lg font-semibold leading-tight text-text-primary">{currentStepInfo.label}</span>
               </div>
-              <span className="text-xs text-text-secondary bg-primary-light px-2.5 py-1 rounded-full font-bold">{currentStepInfo.sub}</span>
+              <span className="shrink-0 rounded-full bg-primary-light px-3 py-1 text-[11px] font-semibold text-primary">{currentStepInfo.sub}</span>
             </div>
           </div>
 
           {error && (
-            <div className="rounded-2xl bg-danger/5 border border-danger/20 p-4 text-sm text-danger flex items-start gap-3 shadow-xs">
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 rounded-2xl border border-danger/20 bg-danger-light p-4 text-sm text-danger shadow-xs">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
-                <h4 className="font-bold">Please check your input</h4>
+                <h4 className="font-semibold">Please check your input</h4>
                 <p className="mt-1 opacity-90">{error}</p>
               </div>
             </div>
           )}
 
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-border shadow-xs">
+          <div className="rounded-[28px] border border-border bg-surface p-6 shadow-md sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
               {step === 0 && <StepSchoolDetails form={form} updateField={updateField} schoolTypes={SCHOOL_TYPES} />}
 
@@ -357,25 +413,29 @@ export default function OnboardingPage() {
 
               {step === 5 && <StepAdmin form={form} updateField={updateField} getPasswordStrength={getPasswordStrength} />}
 
-              <div className="mt-8 pt-6 border-t border-border flex items-center justify-between">
-                <Button type="button" variant="secondary" onClick={handleBack} disabled={step === 0} className="flex items-center gap-2">
+              <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-6">
+                <Button type="button" variant="secondary" onClick={handleBack} disabled={step === 0}>
                   <ArrowLeft className="h-4 w-4" /><span>Back</span>
                 </Button>
                 {step < STEPS.length - 1 ? (
-                  <Button type="button" onClick={handleNext} className="flex items-center gap-2">
-                    <span>Next Step</span><ArrowRight className="h-4 w-4" />
+                  <Button type="button" onClick={handleNext}>
+                    <span>Continue</span><ArrowRight className="h-4 w-4" />
                   </Button>
                 ) : (
-                  <Button type="submit" loading={submitting} className="flex items-center gap-2 bg-success hover:bg-success-dark text-white border-none shadow-md shadow-success/20">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>{submitting ? 'Provisioning Tenant...' : 'Initialize School Instance'}</span>
+                  <Button type="submit" loading={submitting}>
+                    {!submitting && <ShieldCheck className="h-4 w-4" />}
+                    <span>{submitting ? 'Creating workspace...' : 'Create school workspace'}</span>
                   </Button>
                 )}
               </div>
             </form>
           </div>
+
+          <p className="text-center text-[11px] text-text-muted">
+            Your progress is saved in this tab until you finish setup.
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

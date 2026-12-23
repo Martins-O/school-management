@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
 
     const tokenHash = hashToken(refreshTokenValue);
 
+    // tenant-scope-ignore: token hash is globally unique; schoolId is read from the stored token
     const stored = await RefreshToken.findOne({
       token: tokenHash,
       isRevoked: false,
@@ -35,7 +36,11 @@ export async function POST(request: NextRequest) {
       return apiUnauthorized('Invalid or expired session');
     }
 
-    const user = await User.findById(stored.userId).select('firstName lastName role isActive').lean();
+    // Scope the user lookup to the token's tenant so a mismatched record can
+    // never mint a session for another school.
+    const user = await User.findOne({ _id: stored.userId, schoolId: stored.schoolId })
+      .select('firstName lastName role isActive')
+      .lean();
     if (!user || !user.isActive) {
       return apiUnauthorized('User account is inactive or not found');
     }

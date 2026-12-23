@@ -5,7 +5,9 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Attendance, { type AttendanceDocument } from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
+import Student from '@/lib/models/Student';
 import { bulkAttendanceSchema } from '@/lib/validation/attendance';
+import { formatZodError } from '@/lib/validation';
 import type { AnyBulkWriteOperation } from 'mongoose';
 import {
   apiCreated,
@@ -19,7 +21,7 @@ import { rateLimit } from '@/lib/api/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
@@ -36,13 +38,36 @@ export async function POST(request: NextRequest) {
 
     const parsed = bulkAttendanceSchema.safeParse(body);
     if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
+      return apiBadRequest(`Could not save attendance: ${formatZodError(parsed.error)}`);
     }
 
     const { classId, date, records } = parsed.data;
 
     await connectDB();
+
+    // Every submitted student must actually be enrolled in the submitted class.
+    // The teacher check above only proves they own `classId`; without this, a
+    // teacher assigned to Class A could write attendance rows asserting that
+    // Class A's register contains students from Class B — corrupting a legally
+    // relevant record (DATA-02).
+    const submittedIds = records.map((r) => r.studentId);
+    const enrolledInClass = await Student.find({
+      _id: { $in: submittedIds },
+      schoolId,
+      classId,
+      status: 'ACTIVE',
+    })
+      .select('_id')
+      .lean();
+
+    const enrolledIds = new Set(enrolledInClass.map((s) => s._id.toString()));
+    const foreignIds = submittedIds.filter((id) => !enrolledIds.has(id));
+
+    if (foreignIds.length > 0) {
+      return apiBadRequest(
+        `${foreignIds.length} student(s) are not enrolled in this class`
+      );
+    }
 
     if (session.user.role === 'TEACHER') {
       const teacher = await User.findOne({ _id: session.user.id, schoolId })

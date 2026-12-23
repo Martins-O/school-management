@@ -330,7 +330,7 @@ export default function AttendanceReportPage() {
       )}
 
       {/* Report Table Wrap */}
-      <div className="bg-white border border-border/80 rounded-3xl overflow-hidden shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-3xl overflow-hidden shadow-xs">
         <Table
           columns={columns}
           data={report}

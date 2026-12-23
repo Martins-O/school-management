@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: 'class',
+  darkMode: "class",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -11,47 +11,60 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: "var(--color-primary)",
-          dark: "var(--color-primary-dark)",
-          light: "var(--color-primary-light)",
+          DEFAULT: "rgb(var(--color-primary-rgb) / <alpha-value>)",
+          dark: "rgb(var(--color-primary-dark-rgb) / <alpha-value>)",
+          light: "rgb(var(--color-primary-light-rgb) / <alpha-value>)",
         },
-        surface: "var(--color-surface)",
-        background: "var(--color-background)",
+        on: {
+          primary: "rgb(var(--color-on-primary-rgb) / <alpha-value>)",
+        },
+        accent: {
+          DEFAULT: "rgb(var(--color-accent-rgb) / <alpha-value>)",
+          dark: "rgb(var(--color-accent-dark-rgb) / <alpha-value>)",
+          light: "rgb(var(--color-accent-light-rgb) / <alpha-value>)",
+        },
+        surface: "rgb(var(--color-surface-rgb) / <alpha-value>)",
+        background: "rgb(var(--color-background-rgb) / <alpha-value>)",
         border: {
-          DEFAULT: "var(--color-border)",
-          strong: "var(--color-border-strong)",
+          DEFAULT: "rgb(var(--color-border-rgb) / <alpha-value>)",
+          strong: "rgb(var(--color-border-strong-rgb) / <alpha-value>)",
         },
         text: {
-          primary: "var(--color-text-primary)",
-          secondary: "var(--color-text-secondary)",
-          muted: "var(--color-text-muted)",
+          primary: "rgb(var(--color-text-primary-rgb) / <alpha-value>)",
+          secondary: "rgb(var(--color-text-secondary-rgb) / <alpha-value>)",
+          muted: "rgb(var(--color-text-muted-rgb) / <alpha-value>)",
         },
         success: {
-          DEFAULT: "var(--color-success)",
-          light: "var(--color-success-light)",
+          DEFAULT: "rgb(var(--color-success-rgb) / <alpha-value>)",
+          light: "rgb(var(--color-success-light-rgb) / <alpha-value>)",
+          dark: "rgb(var(--color-success-dark-rgb) / <alpha-value>)",
         },
         warning: {
-          DEFAULT: "var(--color-warning)",
-          light: "var(--color-warning-light)",
+          DEFAULT: "rgb(var(--color-warning-rgb) / <alpha-value>)",
+          light: "rgb(var(--color-warning-light-rgb) / <alpha-value>)",
         },
         danger: {
-          DEFAULT: "var(--color-danger)",
-          light: "var(--color-danger-light)",
+          DEFAULT: "rgb(var(--color-danger-rgb) / <alpha-value>)",
+          light: "rgb(var(--color-danger-light-rgb) / <alpha-value>)",
         },
         info: {
-          DEFAULT: "var(--color-info)",
-          light: "var(--color-info-light)",
+          DEFAULT: "rgb(var(--color-info-rgb) / <alpha-value>)",
+          light: "rgb(var(--color-info-light-rgb) / <alpha-value>)",
         },
+        ink: "rgb(var(--color-ink-rgb) / <alpha-value>)",
+        cream: "rgb(var(--color-cream-rgb) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-dm-serif-display)", "Georgia", "serif"],
-        mono: ["var(--font-jetbrains-mono)", "Menlo", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        heading: ["var(--font-display)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "Menlo", "monospace"],
       },
       fontSize: {
         xs: ["11px", "16px"],
         sm: ["13px", "20px"],
         base: ["15px", "22px"],
+        md: ["15px", "22px"],
         lg: ["17px", "26px"],
         xl: ["20px", "28px"],
         "2xl": ["24px", "32px"],
@@ -63,6 +76,7 @@ const config: Config = {
         2: "8px",
         3: "12px",
         4: "16px",
+        4.5: "18px",
         5: "20px",
         6: "24px",
         8: "32px",
@@ -75,12 +89,28 @@ const config: Config = {
         md: "8px",
         lg: "12px",
         xl: "16px",
+        "2xl": "20px",
+        "3xl": "28px",
         full: "9999px",
       },
       boxShadow: {
-        sm: "0 1px 2px rgba(15,21,35,0.06)",
-        md: "0 4px 12px rgba(15,21,35,0.08)",
-        lg: "0 8px 24px rgba(15,21,35,0.10)",
+        xs: "var(--shadow-sm)",
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        xl: "var(--shadow-lg)",
+      },
+      backdropBlur: {
+        xs: "2px",
+      },
+      backgroundImage: {
+        "grid-white":
+          "linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px)",
+        "grid-dark":
+          "linear-gradient(rgba(23,33,30,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(23,33,30,0.06) 1px, transparent 1px)",
+      },
+      backgroundSize: {
+        grid: "28px 28px",
       },
     },
   },

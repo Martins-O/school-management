@@ -2,10 +2,18 @@ services:
   - type: web
     name: school-mgmt-pdf
     env: docker
-    plan: free
+    plan: starter
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: ALLOWED_ORIGIN
+      # Note: the code reads ALLOWED_ORIGINS (plural). The previous
+      # "ALLOWED_ORIGIN" key was silently ignored, leaving CORS unset.
+      - key: ALLOWED_ORIGINS
         value: https://school-mgmt.vercel.app
-
+      # REQUIRED. /convert rejects every request without this bearer token.
+      # Must match PDF_SERVICE_TOKEN in the Next.js app's environment.
+      - key: PDF_SERVICE_TOKEN
+        sync: false
+      - key: PDF_CONVERTER_PORT
+        value: "3001"

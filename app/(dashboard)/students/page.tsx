@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { Avatar } from '@/components/ui/Avatar';
 import { useStudents } from '@/hooks/useStudents';
 import { useClasses } from '@/hooks/useClasses';
@@ -168,6 +169,7 @@ export default function StudentListPage() {
 
   // Compute visual stats based on the currently loaded school and student contexts
   const totalStudentsCount = pagination?.total ?? 0;
+  const schoolTotalCount = counts?.total ?? 0;
   const activeStudentsCount = counts?.active ?? 0;
   const primaryCount = counts?.primary ?? 0;
   const secondaryCount = counts?.secondary ?? 0;
@@ -180,7 +182,7 @@ export default function StudentListPage() {
         <div>
           <h1
             className="text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight"
-            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+            style={{ fontFamily: 'var(--font-display)' }}
           >
             Student Cohort
             <span className="text-sm font-semibold px-3 py-1 bg-primary/10 text-primary rounded-full border border-primary/20">
@@ -222,7 +224,7 @@ export default function StudentListPage() {
       {/* Modern Dashboard Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Total Registered */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-primary/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full transition-all duration-300 group-hover:bg-primary/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Total Cohort</span>
@@ -232,7 +234,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {totalStudentsCount}
+              {schoolTotalCount}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> School-wide records
@@ -241,7 +243,7 @@ export default function StudentListPage() {
         </div>
 
         {/* Primary Cohort */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-success/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-success/5 rounded-bl-full transition-all duration-300 group-hover:bg-success/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Primary Cohort</span>
@@ -260,7 +262,7 @@ export default function StudentListPage() {
         </div>
 
         {/* Secondary Cohort */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-info/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-info/5 rounded-bl-full transition-all duration-300 group-hover:bg-info/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Secondary Cohort</span>
@@ -279,7 +281,7 @@ export default function StudentListPage() {
         </div>
 
         {/* Active Ratio */}
-        <div className="relative overflow-hidden bg-white border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
+        <div className="relative overflow-hidden bg-surface border border-border/80 rounded-2xl p-5 shadow-xs transition-all duration-300 hover:shadow-md hover:border-warning/30 group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-warning/5 rounded-bl-full transition-all duration-300 group-hover:bg-warning/10" />
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase font-extrabold tracking-wider text-text-secondary">Active Rate</span>
@@ -289,7 +291,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {totalStudentsCount ? `${Math.round((activeStudentsCount / totalStudentsCount) * 100)}%` : '0%'}
+              {schoolTotalCount ? `${Math.round((activeStudentsCount / schoolTotalCount) * 100)}%` : '0%'}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-warning" /> Fully active status
@@ -299,7 +301,7 @@ export default function StudentListPage() {
       </div>
 
       {/* Advanced Filter Panel */}
-      <div className="bg-white border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
+      <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap gap-4 items-end">
           {/* Search bar */}
           <div className="relative flex-1 min-w-[280px]">
@@ -374,14 +376,15 @@ export default function StudentListPage() {
 
       {/* Error Alert */}
       {error && (
-        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger flex items-start gap-2.5 shadow-inner">
-          <Users className="h-5 w-5 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
+        <ErrorAlert
+          title="Students could not load"
+          message={error}
+          hint="Adjust the filters or reload the page. If the problem stays, sign in again."
+        />
       )}
 
       {/* Main Ledger Table Card */}
-      <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
         {!loading && students.length === 0 && !error ? (
           <div className="py-12">
             <EmptyState

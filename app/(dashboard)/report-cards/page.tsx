@@ -369,7 +369,7 @@ export default function ReportCardsPage() {
       )}
 
       {selectedClass && students.length > 0 && term && academicYear && (
-        <div className="mt-8 bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="mt-8 bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="px-6 py-4 border-b border-border/80 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-primary" />

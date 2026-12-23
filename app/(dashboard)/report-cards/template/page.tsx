@@ -347,7 +347,7 @@ export default function TemplateEditorPage() {
             )}
           </div>
 
-          <div className="bg-white border border-border/80 rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-300 relative">
+          <div className="bg-surface border border-border/80 rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-300 relative">
             <div className="p-6 md:p-8 min-h-[460px] flex flex-col justify-between">
               
               {previewData ? (
@@ -390,7 +390,7 @@ export default function TemplateEditorPage() {
                     <div className="overflow-x-auto border border-border/80 rounded-2xl">
                       <table className="w-full border-collapse">
                         <thead>
-                          <tr className="bg-primary text-white text-[10px] font-bold uppercase tracking-wider">
+                          <tr className="bg-primary text-on-primary text-[10px] font-bold uppercase tracking-wider">
                             <th className="p-2.5 text-left">{columnLabels.subject}</th>
                             <th className="p-2.5 text-center w-24">{columnLabels.score}</th>
                             <th className="p-2.5 text-center w-20">{columnLabels.grade}</th>

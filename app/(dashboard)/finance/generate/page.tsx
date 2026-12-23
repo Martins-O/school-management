@@ -190,7 +190,7 @@ export default function GenerateInvoicesPage() {
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
                 i < step
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-on-primary'
                   : i === step
                   ? 'bg-primary-light text-primary'
                   : 'bg-background text-text-muted'

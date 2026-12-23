@@ -1,44 +1,81 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PlusCircle, ArrowLeft, Check, Layers, Calendar, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Card } from '@/components/ui/Card';
-import { PlusCircle, ArrowLeft, Check, AlertCircle } from 'lucide-react';
+import { Select } from '@/components/ui/Select';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
+import { getAcademicYearOptions } from '@/utils/academicYear';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 
 export default function CreateClassPage() {
   const router = useRouter();
+  const { academicYear: currentYear, loading: configLoading } = useSchoolConfig();
 
   const [name, setName] = useState('');
   const [level, setLevel] = useState<'PRIMARY' | 'SECONDARY'>('PRIMARY');
   const [academicYear, setAcademicYear] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
+  const [errorHint, setErrorHint] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  const yearOptions = useMemo(
+    () => getAcademicYearOptions(currentYear, academicYear ? [academicYear] : []),
+    [currentYear, academicYear]
+  );
+
+  // Pre-select the school's current academic year once it loads.
+  useEffect(() => {
+    if (!academicYear && currentYear) setAcademicYear(currentYear);
+  }, [currentYear, academicYear]);
+
+  function validate(): boolean {
+    const next: Record<string, string> = {};
+    if (!name.trim()) next.name = 'Class name is required. For example: Year 7A or Primary 3.';
+    else if (name.trim().length > 100) next.name = 'Class name must be 100 characters or fewer.';
+    if (!academicYear.trim()) next.academicYear = 'Select an academic year from the list.';
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
+    setErrorHint('');
+    if (!validate()) return;
+
     setLoading(true);
 
     try {
-      const res = await fetch('/api/classes', {
+      await requestJson('/api/classes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, level, academicYear }),
+        body: JSON.stringify({ name: name.trim(), level, academicYear }),
+      }, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}). The class was not created.`,
+        fallbackMessage: (status) => `Could not create the class (HTTP ${status}).`,
+        hints: {
+          401: 'Your session expired. Sign in again and resubmit.',
+          403: 'Only school admins can create classes.',
+          429: 'Too many requests. Wait one minute, then try again.',
+          default: 'Check the class name and academic year, then try again.',
+        },
+        unreadableHint: 'Check your connection, then try again.',
+        networkMessage: (err) => `Could not reach the server. The class was not created. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try again.',
       });
-
-      const json = await res.json();
-
-      if (!json.success) {
-        setError(json.error || 'Failed to create class');
-        return;
-      }
-
       setSuccess(true);
-    } catch {
-      setError('An unexpected error occurred');
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+        setErrorHint(err.hint ?? '');
+      }
     } finally {
       setLoading(false);
     }
@@ -46,131 +83,164 @@ export default function CreateClassPage() {
 
   if (success) {
     return (
-      <div className="max-w-xl mx-auto py-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
-        <Card className="rounded-3xl p-8 border border-success/20 bg-white shadow-lg text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-success/5 rounded-bl-full pointer-events-none" />
-          
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success/10 border border-success/20 text-success mb-6">
+      <div className="mx-auto max-w-xl py-10 animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="rounded-3xl border border-success/25 bg-surface p-8 text-center shadow-sm">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-success/25 bg-success/10 text-success">
             <Check className="h-8 w-8" />
-          </div>
-
-          <h1 className="font-heading text-3xl font-black text-text-primary tracking-tight mb-2">Class Cohort Created</h1>
-          <p className="text-sm text-text-secondary leading-relaxed max-w-sm mx-auto mb-8">
-            The class <strong className="text-text-primary">{name}</strong> has been initialized successfully under the active academic calendar ledger.
+          </span>
+          <h1 className="font-display text-3xl font-semibold text-text-primary">Class created</h1>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-text-secondary">
+            <strong className="text-text-primary">{name}</strong> is ready for the {academicYear} academic year.
+            You can now add students to this class.
           </p>
-
-          <div className="flex gap-3 justify-center pt-6 border-t border-border/60">
-            <Button onClick={() => router.push('/classes')} className="rounded-xl px-5 font-bold shadow-md shadow-primary/10">
-              Back to Classes
+          <div className="mt-7 flex flex-col justify-center gap-3 border-t border-border pt-6 sm:flex-row">
+            <Button onClick={() => router.push('/classes')}>Back to classes</Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setName('');
+                setLevel('PRIMARY');
+                setAcademicYear(currentYear || '');
+                setFieldErrors({});
+                setError('');
+                setSuccess(false);
+              }}
+            >
+              Create another class
             </Button>
           </div>
-        </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      
-      {/* Back to classes */}
-      <button
-        onClick={() => router.push('/classes')}
-        className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-text-secondary hover:text-primary transition-colors duration-200"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Classes
-      </button>
-
-      {/* Header */}
-      <div className="flex items-center gap-3 border-b border-border pb-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <PlusCircle className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="font-heading text-3xl font-black text-text-primary tracking-tight">Create Class</h1>
-          <p className="text-xs text-text-secondary">Register a new class cohort and configure its academic stream level.</p>
+    <div className="mx-auto max-w-2xl space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      <div className="border-b border-border pb-5">
+        <Link
+          href="/classes"
+          className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Classes
+        </Link>
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <PlusCircle className="h-5 w-5" />
+          </span>
+          <div>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">
+              Create Class
+            </h1>
+            <p className="mt-1 text-sm text-text-secondary">
+              Add a new class for an academic year. Class names must be unique within the same academic year.
+            </p>
+          </div>
         </div>
       </div>
 
-      <Card className="rounded-3xl p-6 md:p-8 hover:shadow-md transition-shadow duration-300">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {error && (
-            <div className="flex items-center gap-2.5 rounded-2xl border border-danger/10 bg-danger/5 px-4 py-3 text-sm font-medium text-danger animate-in fade-in duration-200">
-              <AlertCircle className="h-4.5 w-4.5 shrink-0" />
-              {error}
-            </div>
-          )}
+      {error && (
+        <ErrorAlert
+          title="Class was not created"
+          message={error}
+          hint={errorHint}
+          onDismiss={() => {
+            setError('');
+            setErrorHint('');
+          }}
+        />
+      )}
 
-          <Input
-            label="Class Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Year 7A, Primary 3"
-            className="font-medium"
-          />
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-xs md:p-8"
+      >
+        <Input
+          label="Class Name"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setFieldErrors((prev) => ({ ...prev, name: '' }));
+          }}
+          placeholder="e.g. Year 7A, Primary 3"
+          error={fieldErrors.name}
+          helperText="Use the name your school uses on timetables and report cards."
+          className="font-medium"
+        />
 
-          {/* Level Radio Cards */}
-          <div className="space-y-2">
-            <label className="block text-xs uppercase font-extrabold tracking-wider text-text-secondary">
-              Academic Stream Level
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              {(['PRIMARY', 'SECONDARY'] as const).map((l) => {
-                const isChecked = level === l;
-                return (
-                  <label
-                    key={l}
-                    className={`flex items-center gap-3.5 p-4 border rounded-2xl cursor-pointer transition-all duration-300 select-none ${
-                      isChecked
-                        ? 'border-primary bg-primary/5 shadow-xs'
-                        : 'border-border/60 bg-white hover:bg-background'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="level"
-                      value={l}
-                      checked={isChecked}
-                      onChange={(e) => setLevel(e.target.value as 'PRIMARY' | 'SECONDARY')}
-                      className="h-4 w-4 text-primary border-border focus:ring-primary focus:ring-offset-0 focus:ring-opacity-0"
-                    />
-                    <div className="space-y-0.5">
-                      <span className={`text-sm font-bold block ${isChecked ? 'text-primary' : 'text-text-primary'}`}>
-                        {l === 'PRIMARY' ? 'Primary Stream' : 'Secondary Stream'}
-                      </span>
-                      <span className="text-[11px] text-text-secondary block">
-                        {l === 'PRIMARY' ? 'Grades 1 - 6' : 'Years 7 - 12'}
-                      </span>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
+        <div className="space-y-2">
+          <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+            <Layers className="h-3.5 w-3.5 text-primary" /> Academic level
+          </span>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Academic level">
+            {(['PRIMARY', 'SECONDARY'] as const).map((l) => {
+              const isChecked = level === l;
+              return (
+                <label
+                  key={l}
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                    isChecked
+                      ? 'border-primary bg-primary-light/50'
+                      : 'border-border-strong/80 bg-surface hover:bg-background'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="level"
+                    value={l}
+                    checked={isChecked}
+                    onChange={() => setLevel(l)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]"
+                  />
+                  <span>
+                    <span className={`block text-sm font-bold ${isChecked ? 'text-primary' : 'text-text-primary'}`}>
+                      {l === 'PRIMARY' ? 'Primary' : 'Secondary'}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-text-secondary">
+                      {l === 'PRIMARY' ? 'Primary school classes' : 'Secondary school classes'}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
+        </div>
 
-          <Input
+        <div className="space-y-1.5">
+          <Select
             label="Academic Year"
             value={academicYear}
-            onChange={(e) => setAcademicYear(e.target.value)}
-            placeholder="e.g. 2025/2026"
+            onChange={(e) => {
+              setAcademicYear(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, academicYear: '' }));
+            }}
+            options={[
+              { value: '', label: configLoading ? 'Loading academic years...' : 'Select an academic year...' },
+              ...yearOptions.map((year) => ({
+                value: year,
+                label: year === currentYear ? `${year} (current year)` : year,
+              })),
+            ]}
+            error={fieldErrors.academicYear}
             className="font-medium"
           />
+          <p className="flex items-center gap-1.5 text-xs text-text-muted">
+            <Calendar className="h-3.5 w-3.5" />
+            {currentYear
+              ? `Your school calendar is set to ${currentYear}. Other years are shown so you can plan ahead.`
+              : 'The list uses the school calendar. You can change the current year in Settings.'}
+          </p>
+        </div>
 
-          <div className="flex gap-3 pt-4 border-t border-border/60">
-            <Button type="submit" loading={loading} disabled={loading} className="rounded-xl px-5 font-bold shadow-md shadow-primary/10">
-              {loading ? 'Creating...' : 'Create Class'}
-            </Button>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={() => router.push('/classes')}
-              className="rounded-xl px-5 font-bold border-border/80"
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </Card>
+        <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+          <Button type="submit" loading={loading} disabled={loading} iconLeft={BookOpen}>
+            {loading ? 'Creating class...' : 'Create class'}
+          </Button>
+          <Button variant="secondary" type="button" onClick={() => router.push('/classes')}>
+            Cancel
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

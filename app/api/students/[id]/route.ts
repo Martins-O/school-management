@@ -9,6 +9,7 @@ import User from '@/lib/models/User';
 import Attendance from '@/lib/models/Attendance';
 import School from '@/lib/models/School';
 import { updateStudentSchema } from '@/lib/validation/student';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiBadRequest,
@@ -52,6 +53,10 @@ export async function GET(
     const school = await School.findOne({ _id: schoolId })
       .select('academicYearConfig')
       .lean();
+
+    const cls = student.classId
+      ? await Class.findOne({ _id: student.classId, schoolId }).select('name').lean()
+      : null;
 
     let attendanceSummary = { present: 0, absent: 0, late: 0, excused: 0, total: 0 };
 
@@ -105,7 +110,7 @@ export async function GET(
         )?.name || school.academicYearConfig.terms[0].name)
       : 'Current term';
 
-    return apiSuccess({ student, attendanceSummary, term: termName });
+    return apiSuccess({ student, className: (cls as { name?: string } | null)?.name ?? 'N/A', attendanceSummary, term: termName });
   } catch (error) {
     logger.error('students', 'GET /api/students/[id] failed', error);
     return apiServerError();
@@ -117,7 +122,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -136,8 +141,7 @@ export async function PATCH(
 
     const parsed = updateStudentSchema.safeParse(body);
     if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
+      return apiBadRequest(`Could not update student: ${formatZodError(parsed.error)}`);
     }
 
     const updates: Record<string, unknown> = {};
@@ -177,11 +181,17 @@ export async function PATCH(
       const currentStudent = levelToCheck ? null : await Student.findOne({ _id: id, schoolId }).select('level').lean();
 
       const newClass = await Class.findOne({ _id: updates.classId, schoolId }).select('level').lean();
-      if (!newClass) return apiBadRequest('Class not found');
+      if (!newClass) {
+        return apiBadRequest(
+          'Class not found: it may have been deleted or belongs to another school. Select a class from the list and try again.'
+        );
+      }
 
       const effectiveLevel = levelToCheck || (currentStudent?.level as string);
       if (newClass.level !== effectiveLevel) {
-        return apiBadRequest(`Student level "${effectiveLevel}" does not match class level "${newClass.level}"`);
+        return apiBadRequest(
+          `Student level "${effectiveLevel}" does not match class level "${newClass.level}". Change the level, or select a class in the ${effectiveLevel} stream.`
+        );
       }
     }
 

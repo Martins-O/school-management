@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
-import bcrypt from 'bcryptjs';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import School from '@/lib/models/School';
@@ -10,6 +9,7 @@ import { queueEmail } from '@/lib/email/sendEmail';
 import { buildResetLinkHtml } from '@/lib/email/templates/resetLink';
 import { apiSuccess, apiBadRequest, apiServerError } from '@/lib/api/response';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { hashToken } from '@/lib/auth/refreshToken';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email(),
@@ -17,7 +17,7 @@ const forgotPasswordSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const rateLimited = rateLimit(request, 5);
+  const rateLimited = await rateLimit(request, 5);
   if (rateLimited) return rateLimited;
 
   try {
@@ -52,10 +52,18 @@ export async function POST(request: NextRequest) {
     }
 
     const rawToken = crypto.randomUUID();
-    const hashedToken = await bcrypt.hash(rawToken, 10);
+    // SHA-256 (not bcrypt): reset tokens are high-entropy random UUIDs, so there is
+    // nothing to brute-force, and a deterministic digest keeps the lookup a single
+    // indexed query instead of a full-table scan. See /api/auth/reset-password.
+const hashedToken = hashToken(rawToken);
 
-    const domain = process.env.NEXT_PUBLIC_APP_DOMAIN || 'localhost:3000';
-    const resetUrl = `http://${slug}.${domain}/auth/reset-password?token=${rawToken}`;
+    const domain = process.env.NEXT_PUBLIC_APP_DOMAIN;
+    if (!domain) {
+      // Fail closed rather than silently emailing a link to localhost.
+      logger.error('forgot-password', 'NEXT_PUBLIC_APP_DOMAIN is not configured');
+      return apiServerError();
+    }
+    const resetUrl = `https://${slug}.${domain}/auth/reset-password?token=${rawToken}`;
 
     await PasswordResetToken.create({
       email,

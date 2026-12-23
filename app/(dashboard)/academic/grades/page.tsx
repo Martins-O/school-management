@@ -270,7 +270,7 @@ export default function GradesPage() {
       <div className="pb-6 border-b border-border/80">
         <h1
           className="text-3xl font-extrabold text-text-primary tracking-tight"
-          style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+          style={{ fontFamily: 'var(--font-display)' }}
         >
           Continuous Assessment Grade Book
         </h1>
@@ -297,7 +297,7 @@ export default function GradesPage() {
       )}
 
       {/* Filter Deck Card */}
-      <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+      <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
         <div className="flex flex-wrap gap-4 items-end">
           <div className="w-full sm:w-48">
             <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">Class</label>
@@ -377,7 +377,7 @@ export default function GradesPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-border/80 rounded-2xl p-6 shadow-xs">
+        <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs">
           <LoadingSkeleton lines={6} />
         </div>
       ) : !showGrid ? (
@@ -394,7 +394,7 @@ export default function GradesPage() {
         />
       ) : (
         /* Ledger sheet card */
-        <div className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
               <thead className="bg-background">
@@ -461,7 +461,7 @@ export default function GradesPage() {
                       </td>
                       <td className="px-6 py-3.5 text-center">
                         {pct !== null ? (
-                          <span className={`text-sm font-black ${getGradeColor(pct)} font-mono`}>
+                          <span className={`text-sm font-black ${getGradeColor(pct, gradingConfig?.boundaries)} font-mono`}>
                             {displayGrade}
                           </span>
                         ) : (

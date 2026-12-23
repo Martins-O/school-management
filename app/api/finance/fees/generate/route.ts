@@ -1,6 +1,4 @@
 import { NextRequest } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import FeeStructure from '@/lib/models/FeeStructure';
@@ -20,11 +18,10 @@ import { rateLimit } from '@/lib/api/rateLimit';
 import { withIdempotency } from '@/lib/middleware/withIdempotency';
 
 export async function POST(request: NextRequest) {
-  return withIdempotency(request, async () => {
+  return withIdempotency(request, async (session) => {
     try {
-      const rateLimited = rateLimit(request);
+      const rateLimited = await rateLimit(request);
       if (rateLimited) return rateLimited;
-      const session = await getServerSession(authOptions);
       if (!session) return apiUnauthorized();
       if (session.user.role !== 'ADMIN') return apiForbidden();
 

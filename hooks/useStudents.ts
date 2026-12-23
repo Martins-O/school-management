@@ -26,6 +26,7 @@ export interface StudentCounts {
   active: number;
   primary: number;
   secondary: number;
+  total: number;
 }
 
 interface StudentsResponse {

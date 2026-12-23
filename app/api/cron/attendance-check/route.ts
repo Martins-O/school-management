@@ -11,19 +11,17 @@ import { notify } from '@/lib/notification';
 import { queueEmail } from '@/lib/email/sendEmail';
 import { buildAttendanceAlertHtml } from '@/lib/email/templates/attendanceAlert';
 import {
-  apiForbidden,
   apiServerError,
   apiSuccess,
 } from '@/lib/api/response';
+import { verifyCronRequest } from '@/lib/api/cronAuth';
 
 const LOW_ATTENDANCE_THRESHOLD = 0.75;
 const LOOKBACK_DAYS = 7;
 
-export async function POST(request: NextRequest) {
-  const token = request.headers.get('x-internal-token');
-  if (token !== process.env.INTERNAL_API_TOKEN) {
-    return apiForbidden('Unauthorized');
-  }
+async function runAttendanceCheck(request: NextRequest) {
+  const denied = verifyCronRequest(request);
+  if (denied) return denied;
 
   try {
     await connectDB();
@@ -70,7 +68,7 @@ export async function POST(request: NextRequest) {
         const rate = stats.present / stats.total;
         if (rate >= LOW_ATTENDANCE_THRESHOLD) continue;
 
-        const studentDoc = await Student.findById(studentId)
+        const studentDoc = await Student.findOne({ _id: studentId, schoolId })
           .select('classId firstName lastName guardians')
           .lean();
         if (!studentDoc) continue;
@@ -99,12 +97,12 @@ export async function POST(request: NextRequest) {
       }));
 
       for (const alert of lowAttendanceStudents) {
-        const clsDoc = await Class.findById(alert.classId).select('name').lean();
+        const clsDoc = await Class.findOne({ _id: alert.classId, schoolId }).select('name').lean();
         const className = clsDoc
           ? ((clsDoc as unknown as Record<string, unknown>).name as string)
           : 'Unknown';
 
-        const studentDoc = await Student.findById(alert.studentId)
+        const studentDoc = await Student.findOne({ _id: alert.studentId, schoolId })
           .select('firstName lastName guardians')
           .lean();
         if (!studentDoc) continue;
@@ -161,4 +159,18 @@ export async function POST(request: NextRequest) {
     Sentry.captureException(error);
     return apiServerError();
   }
+}
+
+/**
+ * Vercel Cron invokes scheduled paths with GET and authenticates using
+ * `Authorization: Bearer $CRON_SECRET`. This route previously exported only
+ * POST and checked a different header, so scheduled runs failed outright.
+ */
+export async function GET(request: NextRequest) {
+  return runAttendanceCheck(request);
+}
+
+/** Kept for manual invocation and for schedulers that can only POST. */
+export async function POST(request: NextRequest) {
+  return runAttendanceCheck(request);
 }

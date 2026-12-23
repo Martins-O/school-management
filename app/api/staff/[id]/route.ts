@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/models/User';
+import ClassModel from '@/lib/models/Class';
+import Subject from '@/lib/models/Subject';
 import { updateStaffSchema } from '@/lib/validation/staff';
 import {
   apiSuccess,
@@ -55,7 +57,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);
@@ -115,6 +117,30 @@ export async function PATCH(
       }
     }
 
+    // Re-assignments must reference resources owned by this school (DATA-03).
+    const updatedClassIds = updates.assignedClassIds as string[] | undefined;
+    const updatedSubjectIds = updates.assignedSubjectIds as string[] | undefined;
+
+    if (updatedClassIds && updatedClassIds.length > 0) {
+      const found = await ClassModel.countDocuments({
+        _id: { $in: updatedClassIds },
+        schoolId,
+      });
+      if (found !== updatedClassIds.length) {
+        return apiBadRequest('One or more assigned classes do not belong to your school');
+      }
+    }
+
+    if (updatedSubjectIds && updatedSubjectIds.length > 0) {
+      const found = await Subject.countDocuments({
+        _id: { $in: updatedSubjectIds },
+        schoolId,
+      });
+      if (found !== updatedSubjectIds.length) {
+        return apiBadRequest('One or more assigned subjects do not belong to your school');
+      }
+    }
+
     const user = await User.findOneAndUpdate(
       { _id: id, schoolId },
       { $set: updates },
@@ -137,7 +163,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const { id } = await params;
     const session = await getServerSession(authOptions);

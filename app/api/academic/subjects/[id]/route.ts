@@ -5,6 +5,7 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Subject from '@/lib/models/Subject';
 import { updateSubjectSchema } from '@/lib/validation/subject';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiBadRequest,
@@ -21,7 +22,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
@@ -38,8 +39,14 @@ export async function PATCH(
       return apiBadRequest('Invalid JSON body');
     }
 
-    const parsed = updateSubjectSchema.safeParse(body);
-    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+    const parsed = updateSubjectSchema.safeParse(
+      typeof body === 'object' && body !== null && typeof (body as { code?: unknown }).code === 'string'
+        ? { ...(body as Record<string, unknown>), code: ((body as { code: string }).code).trim().toUpperCase() }
+        : body
+    );
+    if (!parsed.success) {
+      return apiBadRequest(`Could not update subject: ${formatZodError(parsed.error)}`);
+    }
 
     await connectDB();
 
@@ -63,7 +70,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();

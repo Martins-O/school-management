@@ -15,6 +15,7 @@ import {
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
 import { rateLimit } from '@/lib/api/rateLimit';
+import { revokeAllRefreshTokens } from '@/lib/auth/refreshToken';
 
 const updateProfileSchema = z.object({
   firstName: z.string().min(1, 'First name is required').max(100),
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized('Authentication required');
@@ -90,8 +91,8 @@ export async function PATCH(request: NextRequest) {
       return apiBadRequest('A user with this email already exists in your school');
     }
 
-    // Retrieve full user document, including password hash for verification
-    const user = await User.findOne({ _id: userId, schoolId });
+// Retrieve full user document, explicitly including the password hash for verification
+const user = await User.findOne({ _id: userId, schoolId }).select('+passwordHash');
     if (!user) return apiBadRequest('User not found');
 
     // Update basic fields
@@ -111,15 +112,19 @@ export async function PATCH(request: NextRequest) {
       }
 
       user.passwordHash = newPassword;
+      await user.save();
+
+      // Changing the password must invalidate every outstanding refresh token,
+      // otherwise a token stolen beforehand remains valid for up to 30 days.
+      await revokeAllRefreshTokens(userId, schoolId);
+
+      // `toJSON()` applies the schema transform, which strips passwordHash.
+      return apiSuccess({ user: user.toJSON() });
     }
 
     await user.save();
 
-    // Convert to object and omit passwordHash using destructuring
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { passwordHash, ...updatedUser } = user.toObject();
-
-    return apiSuccess({ user: updatedUser });
+    return apiSuccess({ user: user.toJSON() });
   } catch (error) {
     logger.error('profile', 'PATCH /api/profile failed', error);
     return apiServerError();

@@ -5,6 +5,7 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Subject from '@/lib/models/Subject';
 import { createSubjectSchema, subjectQuerySchema } from '@/lib/validation/subject';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiCreated,
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
       level: searchParams.get('level') || undefined,
     });
 
-    if (!parsed.success) return apiBadRequest('Invalid query parameters');
+    if (!parsed.success) return apiBadRequest(`Invalid query parameters: ${formatZodError(parsed.error)}`);
 
     const { page, limit, level } = parsed.data;
 
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const rateLimited = rateLimit(request);
+    const rateLimited = await rateLimit(request);
     if (rateLimited) return rateLimited;
     const session = await getServerSession(authOptions);
     if (!session) return apiUnauthorized();
@@ -75,15 +76,26 @@ export async function POST(request: NextRequest) {
       return apiBadRequest('Invalid JSON body');
     }
 
-    const parsed = createSubjectSchema.safeParse(body);
-    if (!parsed.success) return apiBadRequest(parsed.error.issues[0].message);
+    const parsed = createSubjectSchema.safeParse({
+      ...(typeof body === 'object' && body !== null ? body : {}),
+      ...(typeof body === 'object' && body !== null && typeof (body as { code?: unknown }).code === 'string'
+        ? { code: ((body as { code: string }).code).trim().toUpperCase() }
+        : {}),
+    });
+    if (!parsed.success) {
+      return apiBadRequest(`Could not create subject: ${formatZodError(parsed.error)}`);
+    }
 
     await connectDB();
 
     const existing = await Subject.findOne({ schoolId, code: parsed.data.code })
-      .select('_id')
+      .select('name')
       .lean();
-    if (existing) return apiBadRequest('A subject with this code already exists');
+    if (existing) {
+      return apiBadRequest(
+        `Catalog code "${parsed.data.code}" is already used by "${(existing as { name?: string }).name ?? 'another subject'}". Pick a different code, or edit the existing subject.`
+      );
+    }
 
     const subject = await Subject.create({ schoolId, ...parsed.data });
 
