@@ -11,6 +11,7 @@ import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 
 interface OutstandingSummary {
   studentId: string;
+  feeId: string;
   firstName: string;
   lastName: string;
   level: string;

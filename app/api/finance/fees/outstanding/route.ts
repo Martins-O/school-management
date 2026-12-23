@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
       classId: searchParams.get('classId') || undefined,
       term: searchParams.get('term') || undefined,
       academicYear: searchParams.get('academicYear') || undefined,
+      search: searchParams.get('search') || undefined,
       sortBy: searchParams.get('sortBy') || undefined,
       sortDir: searchParams.get('sortDir') || undefined,
       page: searchParams.get('page') || undefined,
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
 
     if (!parsed.success) return apiBadRequest('Invalid query parameters');
 
-    const { classId, term, academicYear, sortBy, sortDir, page, limit } = parsed.data;
+    const { classId, term, academicYear, search, sortBy, sortDir, page, limit } = parsed.data;
 
     await connectDB();
 
@@ -65,9 +66,14 @@ export async function GET(request: NextRequest) {
         },
       },
       { $unwind: { path: '$student', preserveNullAndEmptyArrays: true } },
+      ...(search
+        ? [{ $match: { $or: [{ 'student.firstName': { $regex: search, $options: 'i' } }, { 'student.lastName': { $regex: search, $options: 'i' } }] } }]
+        : []),
+      { $sort: { dueDate: 1 } },
       {
         $group: {
           _id: '$studentId',
+          firstFeeId: { $first: '$_id' },
           studentFirstName: { $first: '$student.firstName' },
           studentLastName: { $first: '$student.lastName' },
           studentLevel: { $first: '$student.level' },
@@ -117,6 +123,7 @@ export async function GET(request: NextRequest) {
 
     const summaries = results.map((r: Record<string, unknown>) => ({
       studentId: r._id,
+      feeId: r.firstFeeId,
       firstName: r.studentFirstName,
       lastName: r.studentLastName,
       level: r.studentLevel,

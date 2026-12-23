@@ -30,6 +30,7 @@ export const outstandingQuerySchema = z.object({
   classId: z.string().regex(objectIdRegex).optional(),
   term: z.string().optional(),
   academicYear: z.string().optional(),
+  search: z.string().optional(),
   sortBy: z.enum(['amount', 'name']).optional().default('amount'),
   sortDir: z.enum(['asc', 'desc']).optional().default('desc'),
   page: z.coerce.number().int().positive().optional().default(1),
