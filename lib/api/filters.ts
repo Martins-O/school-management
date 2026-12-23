@@ -184,7 +184,12 @@ export function subjectFilter(schoolId: string, params: {
 }) {
   const filter: Record<string, unknown> = { schoolId, isActive: true };
 
-  if (params.level) filter.level = params.level;
+  if (params.level) {
+    // A subject marked BOTH applies to primary and secondary streams, so a
+    // PRIMARY filter must also return BOTH subjects. Filtering by BOTH returns
+    // only the shared subjects.
+    filter.level = params.level === 'BOTH' ? 'BOTH' : { $in: [params.level, 'BOTH'] };
+  }
 
   return filter;
 }

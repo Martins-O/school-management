@@ -10,6 +10,7 @@ interface Option {
 interface SelectProps {
   label?: string;
   error?: string;
+  helperText?: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   options: Option[];
@@ -22,6 +23,7 @@ interface SelectProps {
 export function Select({
   label,
   error,
+  helperText,
   value,
   onChange,
   options,
@@ -60,6 +62,9 @@ export function Select({
           </option>
         ))}
       </select>
+      {helperText && !error && (
+        <p className="mt-1.5 text-xs text-text-muted">{helperText}</p>
+      )}
       {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
     </div>
   );

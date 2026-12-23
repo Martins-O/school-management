@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { Table } from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { Avatar } from '@/components/ui/Avatar';
 import { useStudents } from '@/hooks/useStudents';
 import { useClasses } from '@/hooks/useClasses';
@@ -374,10 +375,11 @@ export default function StudentListPage() {
 
       {/* Error Alert */}
       {error && (
-        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger flex items-start gap-2.5 shadow-inner">
-          <Users className="h-5 w-5 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
+        <ErrorAlert
+          title="Students could not load"
+          message={error}
+          hint="Adjust the filters or reload the page. If the problem stays, sign in again."
+        />
       )}
 
       {/* Main Ledger Table Card */}

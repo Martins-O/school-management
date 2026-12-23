@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { Camera, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
 
 interface ClassOption {
   _id: string;
@@ -193,7 +194,11 @@ export default function EditStudentPage() {
 
   if (error && !firstName) {
     return (
-      <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
+      <ErrorAlert
+        title="Student could not load"
+        message={error}
+        hint="Go back to the student list and try again. The student may have been deleted, or you may not have access."
+      />
     );
   }
 
@@ -203,7 +208,12 @@ export default function EditStudentPage() {
 
       <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
         {error && (
-          <div className="rounded-md bg-danger-light p-3 text-sm text-danger">{error}</div>
+          <ErrorAlert
+            title="Changes were not saved"
+            message={error}
+            hint="Check the highlighted details and try again. If the problem stays, reload the page."
+            onDismiss={() => setError('')}
+          />
         )}
 
         <div className="flex gap-4">
@@ -398,7 +408,7 @@ export default function EditStudentPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Email</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1">Email (optional)</label>
                   <input
                     type="email"
                     value={guardian.email}

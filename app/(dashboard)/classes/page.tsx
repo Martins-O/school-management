@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { useClasses } from '@/hooks/useClasses';
 import { useApi } from '@/hooks/useApi';
 
@@ -149,9 +150,11 @@ export default function ClassListPage() {
 
       {/* Error Alert */}
       {error && (
-        <div className="rounded-2xl bg-danger/5 border border-danger/25 p-4 text-sm font-medium text-danger">
-          {error}
-        </div>
+        <ErrorAlert
+          title="Classes could not load"
+          message={error}
+          hint="Reload the page to try again. If the problem stays, sign in again."
+        />
       )}
 
       {loading ? (

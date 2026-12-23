@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { useSchoolConfig } from '@/hooks/useSchoolConfig';
+import { getAcademicYearOptions } from '@/utils/academicYear';
 import { ArrowLeft, BookOpen, Layers, Calendar, Edit3, ShieldAlert, CheckCircle2, UserPlus } from 'lucide-react';
 
 export default function EditClassPage() {
@@ -20,6 +23,13 @@ export default function EditClassPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [errorHint, setErrorHint] = useState('');
+  const { academicYear: currentYear } = useSchoolConfig();
+
+  const yearOptions = useMemo(
+    () => getAcademicYearOptions(currentYear, academicYear ? [academicYear] : []),
+    [currentYear, academicYear]
+  );
 
   const isAdmin = session?.user?.role === 'ADMIN';
 
@@ -78,8 +88,15 @@ export default function EditClassPage() {
 
       const json = await res.json();
 
-      if (!json.success) {
-        setError(json.error || 'Failed to update class');
+      if (!res.ok || !json.success) {
+        setError(json.error || `Could not update the class (HTTP ${res.status}).`);
+        setErrorHint(
+          res.status === 401
+            ? 'Your session expired. Sign in again and resubmit.'
+            : res.status === 403
+              ? 'Only school admins can update classes.'
+              : 'Check the class name and academic year, then try again.'
+        );
         return;
       }
 
@@ -87,8 +104,11 @@ export default function EditClassPage() {
       setTimeout(() => {
         router.push(`/classes/${params.id}`);
       }, 1000);
-    } catch {
-      setError('An unexpected error occurred');
+    } catch (err) {
+      setError(
+        `Could not reach the server. The class was not updated. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
+      );
+      setErrorHint('Check your internet connection, then try again.');
     } finally {
       setSaving(false);
     }
@@ -114,9 +134,12 @@ export default function EditClassPage() {
 
   if (error && !name) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-danger/10 p-6 text-danger border border-danger/20 backdrop-blur-sm max-w-2xl mx-auto mt-8">
-        <ShieldAlert className="w-5 h-5" />
-        <span className="font-medium">{error}</span>
+      <div className="mx-auto mt-8 max-w-2xl">
+        <ErrorAlert
+          title="Class could not load"
+          message={error}
+          hint="Go back to the class list and try again. The class may have been deleted."
+        />
       </div>
     );
   }
@@ -156,10 +179,15 @@ export default function EditClassPage() {
         
         <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
           {error && (
-            <div className="flex items-center gap-3 rounded-xl bg-danger/10 p-4 text-sm text-danger border border-danger/20 animate-in fade-in slide-in-from-top-2">
-              <ShieldAlert className="w-4 h-4 shrink-0" />
-              <span className="font-medium">{error}</span>
-            </div>
+            <ErrorAlert
+              title="Class was not updated"
+              message={error}
+              hint={errorHint}
+              onDismiss={() => {
+                setError('');
+                setErrorHint('');
+              }}
+            />
           )}
 
           {success && (
@@ -216,14 +244,21 @@ export default function EditClassPage() {
                 Academic Year
               </label>
               <div className="relative">
-                <input
-                  type="text"
-                  required
+                <select
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
-                  placeholder="e.g. 2025/2026"
-                  className="block w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-text-primary placeholder:text-text-muted transition-all duration-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 hover:border-primary/40 font-medium"
-                />
+                  className="block w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-text-primary transition-all duration-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 hover:border-primary/40 font-medium appearance-none cursor-pointer"
+                >
+                  <option value="">Select an academic year...</option>
+                  {yearOptions.map((year) => (
+                    <option key={year} value={year}>
+                      {year === currentYear ? `${year} (current year)` : year}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-text-muted">
+                  <svg className="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
               </div>
             </div>
 

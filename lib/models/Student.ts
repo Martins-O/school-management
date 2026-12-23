@@ -47,7 +47,8 @@ const StudentSchema = new Schema(
         name: { type: String, required: true },
         relationship: { type: String, required: true },
         phone: { type: String, required: true },
-        email: { type: String, required: true },
+        // Optional: a guardian may have no email address on file.
+        email: { type: String, required: false, default: '' },
       },
     ],
   },

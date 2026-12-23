@@ -2,22 +2,25 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import React from 'react';
-import { 
-  ArrowLeft, 
-  CheckSquare, 
-  Calendar, 
-  Users, 
-  History, 
+import {
+  ArrowLeft,
+  CheckSquare,
+  Calendar,
+  Users,
+  History,
   FileText,
   UserCheck,
   UserX,
   Clock,
   HelpCircle,
   Save,
-  Printer
+  Printer,
+  CheckCircle2,
+  CircleAlert,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { ErrorAlert } from '@/components/ui/ErrorAlert';
 
 type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
 
@@ -41,11 +44,17 @@ interface ClassInfo {
   level: string;
 }
 
-const ATTENDANCE_TYPES: { status: AttendanceStatus; label: string; sub: string; icon: React.ComponentType<{ className?: string }>; color: string; bg: string }[] = [
-  { status: 'PRESENT', label: 'Present', sub: 'On time', icon: UserCheck, color: 'text-success', bg: 'bg-success/10' },
-  { status: 'ABSENT', label: 'Absent', sub: 'Unexcused', icon: UserX, color: 'text-danger', bg: 'bg-danger/10' },
-  { status: 'LATE', label: 'Late', sub: 'Tardy arrival', icon: Clock, color: 'text-warning', bg: 'bg-warning/10' },
-  { status: 'EXCUSED', label: 'Excused', sub: 'Authorized', icon: HelpCircle, color: 'text-info', bg: 'bg-info/10' },
+const ATTENDANCE_TYPES: {
+  status: AttendanceStatus;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  activeClass: string;
+  iconClass: string;
+}[] = [
+  { status: 'PRESENT', label: 'Present', icon: UserCheck, activeClass: 'border-success bg-success/10 text-success', iconClass: 'text-success' },
+  { status: 'ABSENT', label: 'Absent', icon: UserX, activeClass: 'border-danger bg-danger/10 text-danger', iconClass: 'text-danger' },
+  { status: 'LATE', label: 'Late', icon: Clock, activeClass: 'border-warning bg-warning/10 text-warning', iconClass: 'text-warning' },
+  { status: 'EXCUSED', label: 'Excused', icon: HelpCircle, activeClass: 'border-info bg-info/10 text-info', iconClass: 'text-info' },
 ];
 
 export default function DailyAttendanceSheetPage() {
@@ -62,26 +71,39 @@ export default function DailyAttendanceSheetPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [submitHint, setSubmitHint] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setLoadError('');
+    setSubmitError('');
     try {
       const [classRes, studentsRes] = await Promise.all([
-        fetch(`/api/classes?limit=200`),
+        fetch('/api/classes?limit=200'),
         fetch(`/api/classes/${classId}/students`),
       ]);
 
-      const classJson = await classRes.json();
-      const studentsJson = await studentsRes.json();
+      const classJson = await classRes.json().catch(() => null);
+      const studentsJson = await studentsRes.json().catch(() => null);
 
-      if (!studentsJson.success) {
-        setError(studentsJson.error || 'Failed to load students');
+      if (!studentsJson) {
+        setLoadError(
+          `Could not read the class list from the server (HTTP ${studentsRes.status}). The class sheet was not loaded.`
+        );
         return;
       }
 
-      if (classJson.success) {
+      if (!studentsRes.ok || !studentsJson.success) {
+        setLoadError(
+          studentsJson.error ||
+            `Could not load the students for this class (HTTP ${studentsRes.status}).`
+        );
+        return;
+      }
+
+      if (classJson?.success) {
         const found = (classJson.data.classes as ClassInfo[]).find((c) => c._id === classId);
         if (found) setClassInfo(found);
       }
@@ -89,8 +111,17 @@ export default function DailyAttendanceSheetPage() {
       const studentList: StudentItem[] = studentsJson.data.students || [];
       setStudents(studentList);
 
-      const attRes = await fetch(`/api/attendance?classId=${classId}&dateFrom=${date}&dateTo=${date}&limit=200`);
-      const attJson = await attRes.json();
+      const attRes = await fetch(
+        `/api/attendance?classId=${classId}&dateFrom=${date}&dateTo=${date}&limit=200`
+      );
+      const attJson = await attRes.json().catch(() => null);
+
+      if (!attJson) {
+        setLoadError(
+          `Could not check saved attendance for ${date} (HTTP ${attRes.status}). Reload the page to try again.`
+        );
+        return;
+      }
 
       if (attJson.success && attJson.data.attendance.length > 0) {
         const existing: Record<string, AttendanceStatus> = {};
@@ -99,22 +130,18 @@ export default function DailyAttendanceSheetPage() {
           existing[rec.studentId] = rec.status;
           existingNotes[rec.studentId] = rec.note || '';
         }
-        setRecords(existing);
-        setNotes(existingNotes);
+        setRecords({ ...defaultsFor(studentList), ...existing });
+        setNotes({ ...defaultNotes(studentList), ...existingNotes });
         setSubmitted(true);
       } else {
-        const defaults: Record<string, AttendanceStatus> = {};
-        const defaultNotes: Record<string, string> = {};
-        studentList.forEach((s) => {
-          defaults[s._id] = 'PRESENT';
-          defaultNotes[s._id] = '';
-        });
-        setRecords(defaults);
-        setNotes(defaultNotes);
+        setRecords(defaultsFor(studentList));
+        setNotes(defaultNotes(studentList));
         setSubmitted(false);
       }
-    } catch {
-      setError('Failed to load data');
+    } catch (err) {
+      setLoadError(
+        `Could not load the attendance sheet. ${err instanceof Error && err.message ? `Details: ${err.message}` : 'Check your internet connection and reload the page.'}`
+      );
     } finally {
       setLoading(false);
     }
@@ -146,38 +173,60 @@ export default function DailyAttendanceSheetPage() {
 
   function markAllPresent() {
     if (submitted) return;
-    const allPresent: Record<string, AttendanceStatus> = {};
-    students.forEach((s) => { allPresent[s._id] = 'PRESENT'; });
-    setRecords((prev) => ({ ...prev, ...allPresent }));
+    setRecords((prev) => ({ ...prev, ...defaultsFor(students) }));
   }
 
   async function handleSubmit() {
-    setError('');
+    if (submitted) return;
+    setSubmitError('');
+    setSubmitHint('');
+
+    const recordsArray = students
+      .filter((s) => records[s._id])
+      .map((s) => ({
+        studentId: s._id,
+        status: records[s._id],
+        note: (notes[s._id] || '').slice(0, 500),
+      }));
+
+    if (recordsArray.length === 0) {
+      setSubmitError('No attendance marks were recorded. Open a class that has active students, mark at least one student, then save.');
+      setSubmitHint('If the class has no students, add students to the class first.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const recordsArray = students
-        .filter((s) => records[s._id])
-        .map((s) => ({
-          studentId: s._id,
-          status: records[s._id],
-          note: notes[s._id] || '',
-        }));
-
       const res = await fetch('/api/attendance/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ classId, date, records: recordsArray }),
       });
 
-      const json = await res.json();
-      if (!json.success) {
-        setError(json.error || 'Failed to submit attendance');
+      const json = await res.json().catch(() => null);
+      if (!json) {
+        setSubmitError(
+          `The server returned an unreadable response (HTTP ${res.status}). Attendance was not saved.`
+        );
+        setSubmitHint('Reload the page and check whether the attendance was saved before you submit again.');
+        return;
+      }
+
+      if (!res.ok || !json.success) {
+        setSubmitError(json.error || `Attendance was not saved (HTTP ${res.status}).`);
+        if (res.status === 401) setSubmitHint('Your session expired. Sign in again, then mark attendance again.');
+        else if (res.status === 403) setSubmitHint('You do not have permission to record attendance for this class, or attendance is already recorded for this date.');
+        else if (res.status === 429) setSubmitHint('Too many requests. Wait one minute, then try again.');
+        else setSubmitHint('Review the marks and note text (maximum 500 characters per note), then try again.');
         return;
       }
 
       setSubmitted(true);
-    } catch {
-      setError('An unexpected error occurred');
+    } catch (err) {
+      setSubmitError(
+        `Could not reach the server. Attendance was not saved. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
+      );
+      setSubmitHint('Check your internet connection, then click "Save attendance" again.');
     } finally {
       setSubmitting(false);
     }
@@ -185,224 +234,265 @@ export default function DailyAttendanceSheetPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="h-10 w-48 bg-border animate-pulse rounded-lg" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="h-32 bg-background animate-pulse rounded-2xl md:col-span-2" />
-          <div className="h-32 bg-background animate-pulse rounded-2xl" />
+      <div className="mx-auto max-w-6xl space-y-6 pb-10">
+        <div className="h-10 w-52 animate-pulse rounded-lg bg-border" />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface" />
+          ))}
         </div>
-        <div className="h-[500px] bg-background animate-pulse rounded-3xl" />
+        <div className="h-[420px] animate-pulse rounded-3xl bg-surface" />
       </div>
     );
   }
 
-  const formattedDate = new Date(date).toLocaleDateString('en-US', {
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-5 py-10">
+        <button
+          onClick={() => router.push('/attendance')}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Attendance
+        </button>
+        <ErrorAlert
+          title="Attendance sheet could not load"
+          message={loadError}
+          hint="Check that the class still exists and that you are assigned to it. Then reload the page."
+        />
+        <div className="flex gap-3">
+          <Button onClick={loadData}>Try again</Button>
+          <Button variant="secondary" onClick={() => router.push('/attendance')}>
+            Back to Attendance
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
     weekday: 'long',
-    year: 'numeric',
-    month: 'long',
     day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 
-  const presentCount = Object.values(records).filter(s => s === 'PRESENT').length;
-  const absentCount = Object.values(records).filter(s => s === 'ABSENT').length;
-  const lateCount = Object.values(records).filter(s => s === 'LATE').length;
-  const excusedCount = Object.values(records).filter(s => s === 'EXCUSED').length;
+  const presentCount = Object.values(records).filter((s) => s === 'PRESENT').length;
+  const absentCount = Object.values(records).filter((s) => s === 'ABSENT').length;
+  const lateCount = Object.values(records).filter((s) => s === 'LATE').length;
+  const excusedCount = Object.values(records).filter((s) => s === 'EXCUSED').length;
+
+  const summaryCards = [
+    { label: 'Present', count: presentCount, cls: 'text-success bg-success/10 border-success/20', icon: UserCheck },
+    { label: 'Absent', count: absentCount, cls: 'text-danger bg-danger/10 border-danger/20', icon: UserX },
+    { label: 'Late', count: lateCount, cls: 'text-warning bg-warning/10 border-warning/20', icon: Clock },
+    { label: 'Excused', count: excusedCount, cls: 'text-info bg-info/10 border-info/20', icon: HelpCircle },
+  ];
 
   return (
-    <div className="max-w-[1200px] mx-auto space-y-8 pb-20">
-      
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <button 
+    <div className="mx-auto max-w-6xl space-y-6 pb-24">
+      {/* Header */}
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <button
             onClick={() => router.push('/attendance')}
-            className="flex items-center gap-1.5 text-xs font-bold text-text-muted hover:text-primary transition-colors uppercase tracking-wider mb-2"
+            className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary transition-colors hover:text-primary print:hidden"
           >
-            <ArrowLeft className="h-3 w-3" /> Back to Classes
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Attendance
           </button>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
-              <FileText className="h-6 w-6" />
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary print:hidden">
+              <FileText className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">
+                Attendance Sheet
+              </h1>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-text-primary">
+                  {classInfo?.name ?? 'Class sheet'}
+                </span>
+                {classInfo && (
+                  <Badge variant={classInfo.level === 'PRIMARY' ? 'success' : 'info'}>
+                    {classInfo.level === 'PRIMARY' ? 'Primary' : 'Secondary'}
+                  </Badge>
+                )}
+                <span className="text-xs text-text-secondary">&middot; {formattedDate}</span>
+              </div>
             </div>
-            <h1 className="text-3xl font-black text-text-primary tracking-tight">
-              Daily Attendance <span className="text-primary">Sheet</span>
-            </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 print:hidden">
           <div className="relative">
-             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted pointer-events-none" />
-             <input
+            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+            <input
               type="date"
               value={date}
               max={today}
+              aria-label="Attendance date"
               onChange={(e) => {
                 setDate(e.target.value);
                 setSubmitted(false);
               }}
-              className="bg-surface border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-text-primary focus:ring-4 focus:ring-primary/5 focus:border-primary outline-none transition-all cursor-pointer shadow-sm"
+              className="h-10 cursor-pointer rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-sm font-semibold text-text-primary shadow-xs outline-none transition-colors focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
-          <Button variant="ghost" size="md" className="rounded-xl border-border bg-surface shadow-sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4 mr-2" /> Print
+          <Button variant="secondary" onClick={() => window.print()} iconLeft={Printer}>
+            Print
           </Button>
         </div>
       </div>
 
-      {/* Sheet Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-widest text-text-muted">Class Name</span>
-            <Users className="h-4 w-4 text-primary" />
-          </div>
-          <div>
-            <div className="text-xl font-black text-text-primary">{classInfo?.name}</div>
-            <div className="text-[11px] font-bold text-success uppercase mt-0.5 tracking-tight">{classInfo?.level} Category</div>
-          </div>
-        </div>
+      {submitError && (
+        <ErrorAlert
+          title="Attendance was not saved"
+          message={submitError}
+          hint={submitHint}
+          onDismiss={() => {
+            setSubmitError('');
+            setSubmitHint('');
+          }}
+        />
+      )}
 
-        <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-widest text-text-muted">Current Date</span>
-            <History className="h-4 w-4 text-info" />
-          </div>
-          <div>
-            <div className="text-xl font-black text-text-primary">{new Date(date).getDate()} {new Date(date).toLocaleString('default', { month: 'short' })}</div>
-            <div className="text-[11px] font-bold text-text-muted uppercase mt-0.5 tracking-tight">{new Date(date).toLocaleString('default', { weekday: 'long' })}</div>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm md:col-span-2 flex items-center justify-around divide-x divide-border">
-          <div className="px-4 text-center">
-            <div className="text-2xl font-black text-success">{presentCount}</div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">Present</div>
-          </div>
-          <div className="px-4 text-center">
-            <div className="text-2xl font-black text-danger">{absentCount}</div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">Absent</div>
-          </div>
-          <div className="px-4 text-center">
-            <div className="text-2xl font-black text-warning">{lateCount}</div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">Late</div>
-          </div>
-          <div className="px-4 text-center">
-            <div className="text-2xl font-black text-info">{excusedCount}</div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">Excused</div>
-          </div>
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="flex items-center justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs"
+            >
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+                  {card.label}
+                </p>
+                <p className="mt-1 font-mono text-2xl font-bold text-text-primary">{card.count}</p>
+              </div>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl border ${card.cls}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+            </div>
+          );
+        })}
       </div>
 
-      {/* The Attendance Sheet */}
-      <div className="bg-surface border border-border rounded-[32px] overflow-hidden shadow-sm relative">
-        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-info to-success" />
-        
-        <div className="p-8 border-b border-border bg-background/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-black text-text-primary uppercase tracking-tight">Academic Attendance Ledger</h2>
-            <p className="text-xs font-medium text-text-muted flex items-center gap-1.5 mt-0.5">
-               Official record for {formattedDate}
-            </p>
+      {/* Sheet */}
+      <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
+        <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
+              Student register
+            </h2>
+            <span className="rounded-full border border-border bg-background px-2 py-0.5 text-xs font-semibold text-text-secondary">
+              {students.length} student{students.length === 1 ? '' : 's'}
+            </span>
           </div>
+
           {!submitted && students.length > 0 && (
-            <button 
-              onClick={markAllPresent}
-              className="px-4 py-2 rounded-xl border border-primary/20 bg-primary/5 text-primary text-xs font-black uppercase tracking-widest hover:bg-primary hover:text-on-primary transition-all flex items-center gap-2"
-            >
-              <CheckSquare className="h-3.5 w-3.5" /> Mark All as Present
-            </button>
+            <Button variant="secondary" size="sm" onClick={markAllPresent} iconLeft={CheckSquare} className="print:hidden">
+              Mark all present
+            </Button>
+          )}
+          {submitted && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-success print:hidden">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Saved
+            </span>
           )}
         </div>
 
         {students.length === 0 ? (
-          <div className="py-24 flex flex-col items-center justify-center space-y-4">
-            <div className="p-4 rounded-full bg-background">
-               <Users className="h-10 w-10 text-text-muted" />
-            </div>
-            <p className="text-sm font-bold text-text-secondary">No students enrolled in this class roster.</p>
+          <div className="px-6 py-16 text-center">
+            <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-background text-text-muted">
+              <Users className="h-6 w-6" />
+            </span>
+            <p className="text-sm font-bold text-text-secondary">No active students in this class</p>
+            <p className="mx-auto mt-1 max-w-sm text-xs text-text-muted">
+              Add students to this class first, then come back to take attendance.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-background border-b border-border">
-                  <th className="px-6 py-4 text-left text-[10px] font-black text-text-muted uppercase tracking-[0.2em] border-r border-border w-16">No.</th>
-                  <th className="px-6 py-4 text-left text-[10px] font-black text-text-muted uppercase tracking-[0.2em] border-r border-border">Student Identity</th>
-                  <th className="px-6 py-4 text-center text-[10px] font-black text-text-muted uppercase tracking-[0.2em] border-r border-border min-w-[320px]">Attendance Status Selection</th>
-                  <th className="px-6 py-4 text-left text-[10px] font-black text-text-muted uppercase tracking-[0.2em]">Administrative Note</th>
+                <tr className="border-b border-border bg-background/70">
+                  <th className="w-14 px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    No.
+                  </th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    Student
+                  </th>
+                  <th className="min-w-[340px] px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    Note (optional)
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {students.map((student, index) => {
                   const currentStatus = records[student._id];
                   return (
-                    <tr key={student._id} className="group hover:bg-background/70 transition-colors">
-                      <td className="px-6 py-5 text-sm font-black text-text-muted border-r border-border/60">
+                    <tr key={student._id} className="transition-colors hover:bg-background/50">
+                      <td className="px-4 py-4 font-mono text-xs font-bold text-text-muted">
                         {String(index + 1).padStart(2, '0')}
                       </td>
-                      <td className="px-6 py-5 border-r border-border/60">
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 rounded-full bg-background flex items-center justify-center text-[11px] font-bold text-text-secondary border border-border group-hover:bg-surface transition-colors">
-                            {student.firstName.charAt(0)}{student.lastName.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="text-sm font-black text-text-primary tracking-tight">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-[11px] font-bold text-text-secondary">
+                            {student.firstName.charAt(0)}
+                            {student.lastName.charAt(0)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-text-primary">
                               {student.firstName} {student.lastName}
-                            </div>
-                            {/* Use the real student number from the system of
-                                record. This previously fabricated an ID from the
-                                Mongo _id, so the legally-required attendance
-                                register showed an identifier that does not exist. */}
-                            <div className="text-[10px] font-bold text-text-muted uppercase tracking-tighter">
+                            </p>
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
                               ID: {student.studentNumber || 'Not assigned'}
-                            </div>
+                            </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-5 border-r border-border/60">
-                         <div className="flex items-center justify-center gap-1.5">
-                            {ATTENDANCE_TYPES.map((type) => {
-                              const isActive = currentStatus === type.status;
-                              const Icon = type.icon;
-                              return (
-                                <button
-                                  key={type.status}
-                                  type="button"
-                                  disabled={submitted}
-                                  onClick={() => setStatus(student._id, type.status)}
-                                  className={`relative flex flex-col items-center justify-center w-16 h-14 rounded-2xl border-2 transition-all ${
-                                    isActive 
-                                      ? `border-primary bg-primary/5 shadow-md shadow-primary/5 z-10` 
-                                      : `border-transparent hover:border-border hover:bg-surface`
-                                  } disabled:cursor-default`}
-                                >
-                                  <Icon className={`h-4 w-4 ${isActive ? 'text-primary' : 'text-text-muted opacity-40'}`} />
-                                  <span className={`text-[9px] font-black uppercase tracking-tighter mt-1 ${isActive ? 'text-primary' : 'text-text-muted opacity-40'}`}>
-                                    {type.label}
-                                  </span>
-                                  {isActive && (
-                                    <div className="absolute -top-1.5 -right-1.5 h-5 w-5 bg-primary text-on-primary rounded-full flex items-center justify-center scale-90 border-2 border-white">
-                                      <CheckSquare className="h-2.5 w-2.5" />
-                                    </div>
-                                  )}
-                                </button>
-                              );
-                            })}
-                         </div>
-                      </td>
-                      <td className="px-6 py-5">
-                        <div className="relative group/note">
-                          <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted opacity-40 group-focus-within/note:text-primary transition-colors" />
-                          <input
-                            type="text"
-                            placeholder="Add remark..."
-                            value={notes[student._id] || ''}
-                            onChange={(e) => setNote(student._id, e.target.value)}
-                            disabled={submitted}
-                            className="w-full bg-background border border-border/60 focus:border-primary focus:bg-surface focus:outline-none rounded-xl pl-9 pr-4 py-2.5 text-xs font-bold text-text-primary placeholder:text-text-muted placeholder:opacity-50 transition-all disabled:opacity-60"
-                          />
+                      <td className="px-4 py-4">
+                        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Attendance for ${student.firstName} ${student.lastName}`}>
+                          {ATTENDANCE_TYPES.map((type) => {
+                            const isActive = currentStatus === type.status;
+                            const Icon = type.icon;
+                            return (
+                              <button
+                                key={type.status}
+                                type="button"
+                                disabled={submitted}
+                                aria-pressed={isActive}
+                                onClick={() => setStatus(student._id, type.status)}
+                                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors ${
+                                  isActive
+                                    ? type.activeClass
+                                    : 'border-border bg-surface text-text-secondary hover:border-border-strong hover:bg-background'
+                                } ${submitted ? 'cursor-default' : 'cursor-pointer'}`}
+                              >
+                                <Icon className={`h-3.5 w-3.5 ${isActive ? '' : 'text-text-muted'}`} />
+                                {type.label}
+                              </button>
+                            );
+                          })}
                         </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <input
+                          type="text"
+                          maxLength={500}
+                          placeholder={submitted ? 'No note' : 'Add note...'}
+                          value={notes[student._id] || ''}
+                          onChange={(e) => setNote(student._id, e.target.value)}
+                          disabled={submitted}
+                          aria-label={`Note for ${student.firstName} ${student.lastName}`}
+                          className="h-10 w-full min-w-[160px] rounded-xl border border-border-strong/80 bg-surface px-3 text-xs font-medium text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
+                        />
                       </td>
                     </tr>
                   );
@@ -412,39 +502,53 @@ export default function DailyAttendanceSheetPage() {
           </div>
         )}
 
-        {/* Action Footer */}
-        <div className="p-8 bg-background/60 border-t border-border flex items-center justify-between">
-           <div className="text-[11px] font-bold text-text-muted italic flex items-center gap-2">
-              <History className="h-4 w-4" />
-              {submitted 
-                ? "This ledger has been finalized and committed to the database."
-                : "Record unsaved. Please review entries before final submission."}
-           </div>
-           
-           {!submitted && students.length > 0 ? (
-             <Button 
-                onClick={handleSubmit} 
-                loading={submitting}
-                className="rounded-2xl h-12 px-10 font-black uppercase tracking-widest shadow-xl shadow-primary/20"
-              >
-                <Save className="h-4 w-4 mr-2" /> Commit Records
-             </Button>
-           ) : submitted && (
-              <div className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-success/10 text-success text-sm font-black uppercase tracking-widest border border-success/20">
-                <CheckSquare className="h-4 w-4" /> Attendance Finalized
-              </div>
-           )}
-        </div>
+        {/* Save bar */}
+        {students.length > 0 && (
+          <div className="flex flex-col gap-3 border-t border-border bg-background/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2 text-xs text-text-secondary">
+              {submitted ? (
+                <>
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                  <span>
+                    Attendance for {formattedDate} is saved. Saved records are locked on this screen.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                  <span>
+                    {students.length} unsaved mark{students.length === 1 ? '' : 's'}. Review the list, then save to
+                    record attendance for this date.
+                  </span>
+                </>
+              )}
+            </div>
+
+            {!submitted && (
+              <Button onClick={handleSubmit} loading={submitting} iconLeft={Save} className="shrink-0 print:hidden">
+                {submitting ? 'Saving attendance...' : 'Save attendance'}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
-      {error && (
-        <div className="bg-danger/10 border border-danger/20 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-          <div className="p-2 rounded-full bg-surface">
-            <UserX className="h-5 w-5 text-danger" />
-          </div>
-          <span className="text-sm font-bold text-danger">{error}</span>
-        </div>
-      )}
+      <p className="flex items-center gap-2 text-xs text-text-muted print:hidden">
+        <History className="h-3.5 w-3.5" />
+        One record per student, class and date. Saving again on the same date updates the existing record.
+      </p>
     </div>
   );
+}
+
+function defaultsFor(students: StudentItem[]): Record<string, AttendanceStatus> {
+  const map: Record<string, AttendanceStatus> = {};
+  for (const student of students) map[student._id] = 'PRESENT';
+  return map;
+}
+
+function defaultNotes(students: StudentItem[]): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const student of students) map[student._id] = '';
+  return map;
 }

@@ -7,6 +7,7 @@ import Attendance, { type AttendanceDocument } from '@/lib/models/Attendance';
 import User from '@/lib/models/User';
 import Student from '@/lib/models/Student';
 import { bulkAttendanceSchema } from '@/lib/validation/attendance';
+import { formatZodError } from '@/lib/validation';
 import type { AnyBulkWriteOperation } from 'mongoose';
 import {
   apiCreated,
@@ -37,8 +38,7 @@ export async function POST(request: NextRequest) {
 
     const parsed = bulkAttendanceSchema.safeParse(body);
     if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
+      return apiBadRequest(`Could not save attendance: ${formatZodError(parsed.error)}`);
     }
 
     const { classId, date, records } = parsed.data;

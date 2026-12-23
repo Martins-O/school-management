@@ -3,34 +3,47 @@ import { dateString } from './index';
 
 const objectIdRegex = /^[a-f0-9]{24}$/i;
 
+// Guardian email is optional. An empty string is accepted; any other value
+// must be a valid email address.
+const guardianEmailSchema = z
+  .string()
+  .trim()
+  .max(200, 'Guardian email must be 200 characters or fewer')
+  .refine(
+    (value) => value === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+    'Enter a valid guardian email address, or leave the field empty'
+  )
+  .optional()
+  .default('');
+
 const guardianSchema = z.object({
-  name: z.string().min(1, 'Guardian name is required').max(200),
-  relationship: z.string().min(1, 'Relationship is required').max(100),
-  phone: z.string().min(1, 'Phone is required').max(50),
-  email: z.string().email('Invalid email').max(200),
+  name: z.string().trim().min(1, 'Guardian name is required').max(200, 'Guardian name must be 200 characters or fewer'),
+  relationship: z.string().trim().min(1, 'Relationship is required').max(100, 'Relationship must be 100 characters or fewer'),
+  phone: z.string().trim().min(1, 'Phone is required').max(50, 'Phone must be 50 characters or fewer'),
+  email: guardianEmailSchema,
 });
 
 export const createStudentSchema = z.object({
-  firstName: z.string().min(1, 'First name is required').max(100),
-  lastName: z.string().min(1, 'Last name is required').max(100),
+  firstName: z.string().trim().min(1, 'First name is required').max(100, 'First name must be 100 characters or fewer'),
+  lastName: z.string().trim().min(1, 'Last name is required').max(100, 'Last name must be 100 characters or fewer'),
   dateOfBirth: dateString,
-  gender: z.enum(['MALE', 'FEMALE', 'OTHER']),
-  level: z.enum(['PRIMARY', 'SECONDARY']),
-  classId: z.string().regex(objectIdRegex, 'Invalid class ID'),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER'], { message: 'Gender must be MALE, FEMALE or OTHER' }),
+  level: z.enum(['PRIMARY', 'SECONDARY'], { message: 'Level must be PRIMARY or SECONDARY' }),
+  classId: z.string().regex(objectIdRegex, 'Select a class'),
   enrollmentDate: dateString,
-  guardians: z.array(guardianSchema).optional().default([]),
+  guardians: z.array(guardianSchema).max(2, 'Add no more than 2 guardians').optional().default([]),
 });
 
 export const updateStudentSchema = z.object({
-  firstName: z.string().min(1).max(100).optional(),
-  lastName: z.string().min(1).max(100).optional(),
+  firstName: z.string().trim().min(1, 'First name is required').max(100).optional(),
+  lastName: z.string().trim().min(1, 'Last name is required').max(100).optional(),
   dateOfBirth: dateString.optional(),
-  gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
-  level: z.enum(['PRIMARY', 'SECONDARY']).optional(),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER'], { message: 'Gender must be MALE, FEMALE or OTHER' }).optional(),
+  level: z.enum(['PRIMARY', 'SECONDARY'], { message: 'Level must be PRIMARY or SECONDARY' }).optional(),
   classId: z.string().regex(objectIdRegex, 'Invalid class ID').optional(),
   enrollmentDate: dateString.optional(),
-  guardians: z.array(guardianSchema).optional(),
-  status: z.enum(['ACTIVE', 'WITHDRAWN', 'GRADUATED']).optional(),
+  guardians: z.array(guardianSchema).max(2, 'Add no more than 2 guardians').optional(),
+  status: z.enum(['ACTIVE', 'WITHDRAWN', 'GRADUATED'], { message: 'Status must be ACTIVE, WITHDRAWN or GRADUATED' }).optional(),
 });
 
 export const studentQuerySchema = z.object({

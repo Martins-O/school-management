@@ -9,6 +9,7 @@ import User from '@/lib/models/User';
 import School from '@/lib/models/School';
 import Counter from '@/lib/models/Counter';
 import { createStudentSchema, studentQuerySchema } from '@/lib/validation/student';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiCreated,
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!parsed.success) {
-      return apiBadRequest('Invalid query parameters');
+      return apiBadRequest(`Invalid query parameters: ${formatZodError(parsed.error)}`);
     }
 
     const { page, limit, search, classId, level, status } = parsed.data;
@@ -129,8 +130,7 @@ export async function POST(request: NextRequest) {
 
       const parsed = createStudentSchema.safeParse(body);
       if (!parsed.success) {
-        const firstError = parsed.error.issues[0];
-        return apiBadRequest(firstError.message);
+        return apiBadRequest(`Could not enrol student: ${formatZodError(parsed.error)}`);
       }
 
       const { firstName, lastName, dateOfBirth, gender, level, classId, enrollmentDate, guardians } =
@@ -139,8 +139,16 @@ export async function POST(request: NextRequest) {
       await connectDB();
 
       const cls = await Class.findOne({ _id: classId, schoolId }).select('name level').lean();
-      if (!cls) return apiBadRequest('Class not found');
-      if (cls.level !== level) return apiBadRequest(`Student level "${level}" does not match class level "${cls.level}"`);
+      if (!cls) {
+        return apiBadRequest(
+          'Class not found: it may have been deleted or belongs to another school. Select a class from the list and try again.'
+        );
+      }
+      if (cls.level !== level) {
+        return apiBadRequest(
+          `Student level "${level}" does not match class level "${cls.level}". Change the level, or select a class in the ${level} stream.`
+        );
+      }
       const className = (cls as unknown as Record<string, unknown>).name as string;
 
       const school = await School.findOne({ _id: schoolId }).select('studentIdPrefix').lean();
@@ -203,7 +211,7 @@ export async function POST(request: NextRequest) {
       });
     } catch (error) {
       logger.error('students', 'POST /api/students failed', error);
-      return apiServerError();
+      return apiServerError('Could not enrol the student because of a server error. Check that all fields are correct, then try again.');
     }
   });
 }

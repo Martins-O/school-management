@@ -9,6 +9,7 @@ import User from '@/lib/models/User';
 import Attendance from '@/lib/models/Attendance';
 import School from '@/lib/models/School';
 import { updateStudentSchema } from '@/lib/validation/student';
+import { formatZodError } from '@/lib/validation';
 import {
   apiSuccess,
   apiBadRequest,
@@ -136,8 +137,7 @@ export async function PATCH(
 
     const parsed = updateStudentSchema.safeParse(body);
     if (!parsed.success) {
-      const firstError = parsed.error.issues[0];
-      return apiBadRequest(firstError.message);
+      return apiBadRequest(`Could not update student: ${formatZodError(parsed.error)}`);
     }
 
     const updates: Record<string, unknown> = {};
@@ -177,11 +177,17 @@ export async function PATCH(
       const currentStudent = levelToCheck ? null : await Student.findOne({ _id: id, schoolId }).select('level').lean();
 
       const newClass = await Class.findOne({ _id: updates.classId, schoolId }).select('level').lean();
-      if (!newClass) return apiBadRequest('Class not found');
+      if (!newClass) {
+        return apiBadRequest(
+          'Class not found: it may have been deleted or belongs to another school. Select a class from the list and try again.'
+        );
+      }
 
       const effectiveLevel = levelToCheck || (currentStudent?.level as string);
       if (newClass.level !== effectiveLevel) {
-        return apiBadRequest(`Student level "${effectiveLevel}" does not match class level "${newClass.level}"`);
+        return apiBadRequest(
+          `Student level "${effectiveLevel}" does not match class level "${newClass.level}". Change the level, or select a class in the ${effectiveLevel} stream.`
+        );
       }
     }
 
