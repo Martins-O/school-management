@@ -18,7 +18,7 @@ interface ButtonProps {
 
 const variantStyles: Record<string, string> = {
   primary:
-    'bg-primary text-on-primary shadow-sm hover:bg-primary-dark active:bg-primary-dark',
+    'bg-gradient-to-r from-primary to-accent text-on-primary shadow-md hover:shadow-lg hover:from-primary-dark hover:to-accent-dark active:from-primary-dark active:to-accent-dark',
   secondary:
     'bg-surface text-text-primary border border-border-strong/80 hover:border-primary/40 hover:bg-primary-light/50',
   danger:
@@ -28,7 +28,7 @@ const variantStyles: Record<string, string> = {
   outline:
     'bg-transparent text-text-primary border border-border-strong hover:border-primary/40 hover:bg-primary-light/40',
   accent:
-    'bg-accent text-white shadow-sm hover:bg-accent-dark active:bg-accent-dark',
+    'bg-gradient-to-r from-accent to-warning text-white shadow-md hover:shadow-lg hover:from-accent-dark hover:to-warning active:from-accent-dark active:to-warning',
 };
 
 const sizeStyles: Record<string, string> = {

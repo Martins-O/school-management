@@ -290,14 +290,14 @@ export default function OnboardingPage() {
           </span>
           <div>
             <h1 className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">
-              Edu<span className="text-[#8FD9C2]">Core</span>
+              Edu<span className="text-[#A78BFA]">Core</span>
             </h1>
             <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">School setup</span>
           </div>
         </div>
 
         <div className="relative z-10 my-auto max-w-md space-y-6 py-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-[#8FD9C2]">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-[#A78BFA]">
             {step === 0 && <Building2 className="h-6 w-6" />}
             {step === 1 && <Globe className="h-6 w-6" />}
             {step === 2 && <Coins className="h-6 w-6" />}
@@ -314,7 +314,7 @@ export default function OnboardingPage() {
             <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">Good to know</span>
             {currentStepInfo.tips.map((tip, index) => (
               <div key={index} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-sm">
-                <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-[#8FD9C2]">{index + 1}</div>
+                <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-[#A78BFA]">{index + 1}</div>
                 <div>
                   <span className="block text-xs font-semibold text-white">{tip.title}</span>
                   <span className="mt-1 block text-xs leading-relaxed text-white/65">{tip.text}</span>
@@ -330,10 +330,10 @@ export default function OnboardingPage() {
             <span className="font-semibold text-white/80">{Math.round(((step + 1) / STEPS.length) * 100)}% complete</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-[#8FD9C2] transition-all duration-500 ease-out" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-[#A78BFA] transition-all duration-500 ease-out" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
           <div className="flex items-center gap-2 pt-1 text-[11px] text-white/55">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#8FD9C2]" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#A78BFA]" />
             <span>Each school gets its own isolated workspace</span>
           </div>
         </div>

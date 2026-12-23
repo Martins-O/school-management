@@ -67,16 +67,16 @@ export function buildReportCardHtml(
       padding: 0;
     }
     .report-card { max-width: 210mm; margin: 0 auto; padding: 20px; }
-    .header { text-align: center; border-bottom: 3px solid #1a56db; padding-bottom: 16px; margin-bottom: 24px; }
+    .header { text-align: center; border-bottom: 3px solid #7C3AED; padding-bottom: 16px; margin-bottom: 24px; }
     .header img { max-height: 80px; margin-bottom: 8px; }
-    .header h1 { font-size: 22px; margin: 4px 0; color: #1a56db; }
+    .header h1 { font-size: 22px; margin: 4px 0; color: #7C3AED; }
     .header h2 { font-size: 16px; margin: 4px 0; font-weight: normal; color: #555; }
     .school-info { text-align: center; font-size: 11px; color: #666; margin-bottom: 16px; }
     .student-info { display: flex; justify-content: space-between; margin-bottom: 24px; padding: 12px; background: #f9fafb; border-radius: 4px; }
     .student-info div { font-size: 12px; }
     .student-info .label { font-weight: 600; color: #555; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th { background: #1a56db; color: #fff; padding: 10px 8px; text-align: center; font-size: 12px; }
+    th { background: #7C3AED; color: #fff; padding: 10px 8px; text-align: center; font-size: 12px; }
     .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; font-size: 10px; color: #888; text-align: center; }
   </style>
 </head>

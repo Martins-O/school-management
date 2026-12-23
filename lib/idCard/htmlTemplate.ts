@@ -38,7 +38,7 @@ export function buildIdCardHtml(student: IdCardData): string {
     position: relative;
   }
   .header {
-    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
     color: #ffffff;
     padding: 2.2mm 3mm 1.8mm;
     text-align: center;
@@ -79,8 +79,8 @@ export function buildIdCardHtml(student: IdCardData): string {
   }
   .photo-placeholder {
     width: 17mm; height: 21mm;
-    background: linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%);
-    color: #1e3a8a;
+    background: linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 100%);
+    color: #7C3AED;
     border-radius: 2mm;
     border: 0.4mm solid #cbd5e1;
     display: flex; align-items: center; justify-content: center;
@@ -107,7 +107,7 @@ export function buildIdCardHtml(student: IdCardData): string {
   }
   .id-block { display: flex; flex-direction: column; gap: 0.2mm; }
   .id-label { font-size: 4pt; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4pt; }
-  .id-number { font-size: 8pt; font-weight: 700; color: #1e3a8a; font-family: "Courier New", monospace; letter-spacing: 0.6pt; }
+  .id-number { font-size: 8pt; font-weight: 700; color: #7C3AED; font-family: "Courier New", monospace; letter-spacing: 0.6pt; }
   .barcode {
     flex: 1; height: 6mm;
     background: repeating-linear-gradient(

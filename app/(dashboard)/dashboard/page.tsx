@@ -135,7 +135,7 @@ export default function DashboardPage() {
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-white/75">
-              <Sparkles className="h-3.5 w-3.5 text-[#8FD9C2]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" />
               {isTeacher ? 'Teacher workspace' : 'School overview'}
             </span>
             <h1 className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.1] tracking-tight text-white sm:text-[42px]">

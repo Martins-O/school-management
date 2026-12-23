@@ -5,64 +5,64 @@
 :root {
   color-scheme: light;
 
-  --color-primary: #0E5E4E;
-  --color-primary-rgb: 14 94 78;
-  --color-primary-dark: #0A473C;
-  --color-primary-dark-rgb: 10 71 60;
-  --color-primary-light: #E6F1ED;
-  --color-primary-light-rgb: 230 241 237;
+  --color-primary: #7C3AED;
+  --color-primary-rgb: 124 58 237;
+  --color-primary-dark: #6D28D9;
+  --color-primary-dark-rgb: 109 40 217;
+  --color-primary-light: #EDE9FE;
+  --color-primary-light-rgb: 237 233 254;
   --color-on-primary: #FFFFFF;
   --color-on-primary-rgb: 255 255 255;
 
-  --color-accent: #C2663D;
-  --color-accent-rgb: 194 102 61;
-  --color-accent-dark: #A4512B;
-  --color-accent-dark-rgb: 164 81 43;
-  --color-accent-light: #FBEDE4;
-  --color-accent-light-rgb: 251 237 228;
+  --color-accent: #F43F5E;
+  --color-accent-rgb: 244 63 94;
+  --color-accent-dark: #E11D48;
+  --color-accent-dark-rgb: 225 29 72;
+  --color-accent-light: #FFE4E6;
+  --color-accent-light-rgb: 255 228 230;
 
   --color-surface: #FFFFFF;
   --color-surface-rgb: 255 255 255;
-  --color-background: #F5F2EB;
-  --color-background-rgb: 245 242 235;
-  --color-border: #E7E1D6;
-  --color-border-rgb: 231 225 214;
-  --color-border-strong: #D3CABB;
-  --color-border-strong-rgb: 211 202 187;
+  --color-background: #F7F5FF;
+  --color-background-rgb: 247 245 255;
+  --color-border: #E9E5F5;
+  --color-border-rgb: 233 229 245;
+  --color-border-strong: #D6D0E8;
+  --color-border-strong-rgb: 214 208 232;
 
-  --color-text-primary: #17211E;
-  --color-text-primary-rgb: 23 33 30;
-  --color-text-secondary: #4C5A55;
-  --color-text-secondary-rgb: 76 90 85;
-  --color-text-muted: #8A938E;
-  --color-text-muted-rgb: 138 147 142;
+  --color-text-primary: #1E1B4B;
+  --color-text-primary-rgb: 30 27 75;
+  --color-text-secondary: #4C4673;
+  --color-text-secondary-rgb: 76 70 115;
+  --color-text-muted: #8B85A8;
+  --color-text-muted-rgb: 139 133 168;
 
-  --color-success: #1E8A5A;
-  --color-success-rgb: 30 138 90;
-  --color-success-light: #E2F3EA;
-  --color-success-light-rgb: 226 243 234;
-  --color-success-dark: #176E48;
-  --color-success-dark-rgb: 23 110 72;
+  --color-success: #10B981;
+  --color-success-rgb: 16 185 129;
+  --color-success-light: #D1FAE5;
+  --color-success-light-rgb: 209 250 229;
+  --color-success-dark: #059669;
+  --color-success-dark-rgb: 5 150 105;
 
-  --color-warning: #B7791F;
-  --color-warning-rgb: 183 121 31;
-  --color-warning-light: #FBF0D9;
-  --color-warning-light-rgb: 251 240 217;
+  --color-warning: #F59E0B;
+  --color-warning-rgb: 245 158 11;
+  --color-warning-light: #FEF3C7;
+  --color-warning-light-rgb: 254 243 199;
 
-  --color-danger: #C0392B;
-  --color-danger-rgb: 192 57 43;
-  --color-danger-light: #FCE8E5;
-  --color-danger-light-rgb: 252 232 229;
+  --color-danger: #EF4444;
+  --color-danger-rgb: 239 68 68;
+  --color-danger-light: #FEE2E2;
+  --color-danger-light-rgb: 254 226 226;
 
-  --color-info: #2C6E9B;
-  --color-info-rgb: 44 110 155;
-  --color-info-light: #E4F0F7;
-  --color-info-light-rgb: 228 240 247;
+  --color-info: #06B6D4;
+  --color-info-rgb: 6 182 212;
+  --color-info-light: #CFFAFE;
+  --color-info-light-rgb: 207 250 254;
 
-  --color-ink: #10231E;
-  --color-ink-rgb: 16 35 30;
-  --color-cream: #F5F2EB;
-  --color-cream-rgb: 245 242 235;
+  --color-ink: #1E1B4B;
+  --color-ink-rgb: 30 27 75;
+  --color-cream: #F7F5FF;
+  --color-cream-rgb: 247 245 255;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -81,74 +81,74 @@
   --radius-xl: 18px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 3px rgba(23, 33, 30, 0.06), 0 1px 2px rgba(23, 33, 30, 0.04);
-  --shadow-md: 0 8px 24px -12px rgba(23, 33, 30, 0.16), 0 2px 6px rgba(23, 33, 30, 0.04);
-  --shadow-lg: 0 20px 45px -20px rgba(23, 33, 30, 0.24), 0 4px 12px rgba(23, 33, 30, 0.05);
+  --shadow-sm: 0 1px 3px rgba(30, 27, 75, 0.06), 0 1px 2px rgba(30, 27, 75, 0.04);
+  --shadow-md: 0 8px 24px -12px rgba(124, 58, 237, 0.18), 0 2px 6px rgba(30, 27, 75, 0.04);
+  --shadow-lg: 0 20px 45px -20px rgba(124, 58, 237, 0.28), 0 4px 12px rgba(30, 27, 75, 0.05);
 }
 
 .dark {
   color-scheme: dark;
 
-  --color-primary: #5CC8A8;
-  --color-primary-rgb: 92 200 168;
-  --color-primary-dark: #45AE90;
-  --color-primary-dark-rgb: 69 174 144;
-  --color-primary-light: #15332C;
-  --color-primary-light-rgb: 21 51 44;
-  --color-on-primary: #081B16;
-  --color-on-primary-rgb: 8 27 22;
+  --color-primary: #A78BFA;
+  --color-primary-rgb: 167 139 250;
+  --color-primary-dark: #8B5CF6;
+  --color-primary-dark-rgb: 139 92 246;
+  --color-primary-light: #2E1A5E;
+  --color-primary-light-rgb: 46 26 94;
+  --color-on-primary: #1E1B4B;
+  --color-on-primary-rgb: 30 27 75;
 
-  --color-accent: #E39A72;
-  --color-accent-rgb: 227 154 114;
-  --color-accent-dark: #D58458;
-  --color-accent-dark-rgb: 213 132 88;
-  --color-accent-light: #3A261D;
-  --color-accent-light-rgb: 58 38 29;
+  --color-accent: #FB7185;
+  --color-accent-rgb: 251 113 133;
+  --color-accent-dark: #F43F5E;
+  --color-accent-dark-rgb: 244 63 94;
+  --color-accent-light: #4C1D2A;
+  --color-accent-light-rgb: 76 29 42;
 
-  --color-surface: #18201D;
-  --color-surface-rgb: 24 32 29;
-  --color-background: #0F1513;
-  --color-background-rgb: 15 21 19;
-  --color-border: #2A3531;
-  --color-border-rgb: 42 53 49;
-  --color-border-strong: #3B4843;
-  --color-border-strong-rgb: 59 72 67;
+  --color-surface: #1A1333;
+  --color-surface-rgb: 26 19 51;
+  --color-background: #0F0B1F;
+  --color-background-rgb: 15 11 31;
+  --color-border: #2D2450;
+  --color-border-rgb: 45 36 80;
+  --color-border-strong: #3F3466;
+  --color-border-strong-rgb: 63 52 102;
 
-  --color-text-primary: #EEF2EF;
-  --color-text-primary-rgb: 238 242 239;
-  --color-text-secondary: #A9B8B2;
-  --color-text-secondary-rgb: 169 184 178;
-  --color-text-muted: #76857F;
-  --color-text-muted-rgb: 118 133 127;
+  --color-text-primary: #F5F3FF;
+  --color-text-primary-rgb: 245 243 255;
+  --color-text-secondary: #C4B5FD;
+  --color-text-secondary-rgb: 196 181 253;
+  --color-text-muted: #A79BC9;
+  --color-text-muted-rgb: 167 155 201;
 
-  --color-success: #4CC38A;
-  --color-success-rgb: 76 195 138;
-  --color-success-light: #123126;
-  --color-success-light-rgb: 18 49 38;
-  --color-success-dark: #3BA875;
-  --color-success-dark-rgb: 59 168 117;
+  --color-success: #34D399;
+  --color-success-rgb: 52 211 153;
+  --color-success-light: #0F2F24;
+  --color-success-light-rgb: 15 47 36;
+  --color-success-dark: #10B981;
+  --color-success-dark-rgb: 16 185 129;
 
-  --color-warning: #E0A84A;
-  --color-warning-rgb: 224 168 74;
-  --color-warning-light: #33260F;
-  --color-warning-light-rgb: 51 38 15;
+  --color-warning: #FBBF24;
+  --color-warning-rgb: 251 191 36;
+  --color-warning-light: #3A2A0A;
+  --color-warning-light-rgb: 58 42 10;
 
-  --color-danger: #E56B5D;
-  --color-danger-rgb: 229 107 93;
-  --color-danger-light: #351714;
-  --color-danger-light-rgb: 53 23 20;
+  --color-danger: #F87171;
+  --color-danger-rgb: 248 113 113;
+  --color-danger-light: #3A1216;
+  --color-danger-light-rgb: 58 18 22;
 
-  --color-info: #68B3E0;
-  --color-info-rgb: 104 179 224;
-  --color-info-light: #122A39;
-  --color-info-light-rgb: 18 42 57;
+  --color-info: #22D3EE;
+  --color-info-rgb: 34 211 238;
+  --color-info-light: #0A2A30;
+  --color-info-light-rgb: 10 42 48;
 
-  --color-ink: #0B1613;
-  --color-ink-rgb: 11 22 19;
-  --color-cream: #F5F2EB;
-  --color-cream-rgb: 245 242 235;
+  --color-ink: #0B0716;
+  --color-ink-rgb: 11 7 22;
+  --color-cream: #F7F5FF;
+  --color-cream-rgb: 247 245 255;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
   --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 20px 45px -20px rgba(0, 0, 0, 0.6);
 }
@@ -172,12 +172,12 @@ body {
 }
 
 ::selection {
-  background: rgba(var(--color-primary-rgb), 0.18);
+  background: rgba(var(--color-primary-rgb), 0.22);
   color: var(--color-text-primary);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(var(--color-primary-rgb), 0.55);
+  outline: 2px solid rgba(var(--color-primary-rgb), 0.6);
   outline-offset: 2px;
 }
 
@@ -298,7 +298,6 @@ textarea::placeholder {
     text-wrap: balance;
   }
 
-  /* Lightweight replacements for tailwindcss-animate utilities used across the app. */
   .animate-in,
   .fade-in {
     animation: enter-default 260ms cubic-bezier(0.22, 1, 0.36, 1) both;

@@ -143,7 +143,7 @@ export function IdCardPreviewModal({ studentId, studentNumber, studentName, onCl
                   {/* Header */}
                   <div
                     className="relative text-center text-white px-3 py-2"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
+                    style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%)' }}
                   >
                     <div className="absolute top-1.5 right-2.5 text-[8px] font-bold uppercase tracking-wider text-white/85">
                       Student ID
@@ -171,8 +171,8 @@ export function IdCardPreviewModal({ studentId, studentNumber, studentName, onCl
                       />
                     ) : (
                       <div
-                        className="flex items-center justify-center rounded-[6px] border border-slate-300 text-[14px] font-bold text-[#1e3a8a]"
-                        style={{ width: 56, height: 70, background: 'linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%)' }}
+                        className="flex items-center justify-center rounded-[6px] border border-slate-300 text-[14px] font-bold text-[#7C3AED]"
+                        style={{ width: 56, height: 70, background: 'linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 100%)' }}
                       >
                         {initials}
                       </div>
@@ -201,7 +201,7 @@ export function IdCardPreviewModal({ studentId, studentNumber, studentName, onCl
                   <div className="absolute left-0 right-0 bottom-0 flex items-center gap-2 px-3 py-1.5 bg-slate-50 border-t border-slate-200">
                     <div className="flex flex-col gap-0.5">
                       <span className="text-[6px] font-bold uppercase tracking-wider text-slate-500">ID Number</span>
-                      <span className="text-[10px] font-bold text-[#1e3a8a] font-mono tracking-wider">
+                      <span className="text-[10px] font-bold text-[#7C3AED] font-mono tracking-wider">
                         {card.studentNumber}
                       </span>
                     </div>
