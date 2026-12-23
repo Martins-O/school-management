@@ -41,15 +41,6 @@ export default function RateLimitsPage() {
 
   const isSuperAdmin = session?.user?.role === 'SUPER_ADMIN';
 
-  useEffect(() => {
-    if (!session) return;
-    if (!isSuperAdmin) {
-      router.push('/dashboard');
-      return;
-    }
-    fetchSchools();
-  }, [session, router, isSuperAdmin]);
-
   const fetchSchools = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/rate-limits');
@@ -66,6 +57,15 @@ export default function RateLimitsPage() {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    if (!isSuperAdmin) {
+      router.push('/dashboard');
+      return;
+    }
+    fetchSchools();
+  }, [session, router, isSuperAdmin, fetchSchools]);
 
   async function handleUpdate() {
     if (!editSchool) return;

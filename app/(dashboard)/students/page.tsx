@@ -203,6 +203,7 @@ export default function StudentListPage() {
                 if (classFilter) params.set('classId', classFilter);
                 if (levelFilter) params.set('level', levelFilter);
                 if (statusFilter) params.set('status', statusFilter);
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- triggers a CSV file download, not client-side routing
                 window.location.href = `/api/students/export?${params}`;
               }}
               className="shadow-sm hover:shadow-md transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2"

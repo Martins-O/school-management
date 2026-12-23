@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/nextjs';
 import { validateEnv } from './lib/env';
 
 export function register() {

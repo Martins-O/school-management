@@ -282,7 +282,10 @@ export default function StaffListPage() {
           <div className="flex items-center gap-2 shrink-0">
             <Button
               variant="outline"
-              onClick={() => { window.location.href = '/api/staff/export'; }}
+              onClick={() => {
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- triggers a CSV file download
+              window.location.href = '/api/staff/export';
+            }}
               className="shadow-sm hover:shadow-md transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2"
             >
               <Download className="h-4 w-4" />

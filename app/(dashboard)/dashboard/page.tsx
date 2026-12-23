@@ -14,12 +14,10 @@ import {
   ArrowRight,
   CalendarDays,
   Sparkles,
-  Search,
   Plus,
   Minus,
   CreditCard,
   Wallet,
-  MoreHorizontal,
   Target,
 } from 'lucide-react';
 import {

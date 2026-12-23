@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { Check, GraduationCap, BookOpen, Building2, Globe, Coins, Calendar, Award, ArrowRight, ArrowLeft, ChevronRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { StepSchoolDetails } from '@/components/modules/onboarding/StepSchoolDetails';
@@ -70,6 +71,7 @@ function loadSaved(): FormData {
 const APP_DOMAIN = typeof window !== 'undefined' ? process.env.NEXT_PUBLIC_APP_DOMAIN || 'localhost:3000' : 'localhost:3000';
 
 export default function OnboardingPage() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormData>(loadSaved);
   const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
@@ -266,7 +268,7 @@ export default function OnboardingPage() {
               <span>Go to sign in</span><ArrowRight className="h-4 w-4" />
             </Button>
             <button
-              onClick={() => { window.location.href = '/portal'; }}
+              onClick={() => { router.push('/portal'); }}
               className="w-full rounded-xl px-4 py-2.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-background hover:text-primary"
             >
               Open the portal finder instead

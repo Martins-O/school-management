@@ -58,14 +58,6 @@ export default function FeatureFlagsPage() {
   const [editAllowList, setEditAllowList] = useState('');
   const [editDenyList, setEditDenyList] = useState('');
 
-  useEffect(() => {
-    if (session?.user?.role !== 'SUPER_ADMIN') {
-      router.push('/dashboard');
-      return;
-    }
-    fetchFlags();
-  }, [session, router]);
-
   const fetchFlags = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/feature-flags');
@@ -78,6 +70,14 @@ export default function FeatureFlagsPage() {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (session?.user?.role !== 'SUPER_ADMIN') {
+      router.push('/dashboard');
+      return;
+    }
+    fetchFlags();
+  }, [session, router, fetchFlags]);
 
   async function handleCreate() {
     if (!newKey || !newName) return;
