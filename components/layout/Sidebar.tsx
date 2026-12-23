@@ -104,8 +104,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
   const getRoleClasses = () => {
     if (isSuperAdmin) return 'bg-info/15 text-info';
-    if (isAdmin) return 'bg-[#A78BFA]/15 text-[#A78BFA]';
-    if (isTeacher) return 'bg-[#FB7185]/20 text-[#FB7185]';
+    if (isAdmin) return 'bg-primary/15 text-primary';
+    if (isTeacher) return 'bg-accent/20 text-accent';
     return 'bg-white/10 text-white/70';
   };
 
@@ -124,7 +124,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         }`}
       >
         <div className="flex h-[72px] shrink-0 items-center gap-3 border-b border-white/[0.07] px-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-sm font-semibold text-[#A78BFA] ring-1 ring-inset ring-white/10">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-sm font-semibold text-primary ring-1 ring-inset ring-white/10">
             {getInitials(schoolName)}
           </div>
           <div className="min-w-0 flex-1">
@@ -162,9 +162,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       }`}
                     >
                       {active && (
-                        <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#A78BFA]" />
+                        <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />
                       )}
-                      <span className={active ? 'text-[#A78BFA]' : 'text-white/50 group-hover:text-white/80'}>
+                      <span className={active ? 'text-primary' : 'text-white/50 group-hover:text-white/80'}>
                         {item.icon}
                       </span>
                       <span>{item.label}</span>
@@ -178,7 +178,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
         <div className="shrink-0 border-t border-white/[0.07] p-3">
           <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.04] p-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#A78BFA]/15 text-xs font-semibold text-[#A78BFA]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
               {session?.user?.firstName?.[0] ?? '?'}{session?.user?.lastName?.[0] ?? ''}
             </div>
             <div className="min-w-0 flex-1">
