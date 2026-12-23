@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     if (academicYear) matchFilter.academicYear = academicYear;
 
     const sortStage: Record<string, 1 | -1> =
-      sortBy === 'name' ? { 'student.firstName': sortDir === 'desc' ? -1 : 1 } : { totalOwed: sortDir === 'desc' ? -1 : 1 };
+      sortBy === 'name' ? { studentFirstName: sortDir === 'desc' ? -1 : 1 } : { totalOwed: sortDir === 'desc' ? -1 : 1 };
 
     const pipeline: PipelineStage[] = [
       { $match: matchFilter as Record<string, unknown> },
