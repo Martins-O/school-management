@@ -70,10 +70,10 @@ export default defineConfig({
         // functions 16.4%, branches 17.5%, statements 22.5%. These sit just
         // below those so the gate fails if coverage ever drops. Raise them
         // deliberately as work lands.
-        lines: 23,
-        functions: 16,
-        branches: 17,
-        statements: 22,
+        lines: 24,
+        functions: 17,
+        branches: 18,
+        statements: 23,
       },
     },
   },
