@@ -50,6 +50,35 @@ export default function StudentLedgerPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState<string | null>(null);
+
+  async function downloadReceipt(feeId: string, paymentIndex?: number) {
+    setReceiptLoading(feeId + (paymentIndex !== undefined ? `-${paymentIndex}` : '-final'));
+    try {
+      const res = await fetch(`/api/finance/fees/${feeId}/receipt`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(paymentIndex !== undefined ? { paymentIndex } : {}),
+      });
+      if (!res.ok) {
+        setError('Failed to generate receipt');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = paymentIndex !== undefined ? `receipt-${feeId}-${paymentIndex + 1}.pdf` : `final-receipt-${feeId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      setError('Failed to generate receipt');
+    } finally {
+      setReceiptLoading(null);
+    }
+  }
 
   const [payModal, setPayModal] = useState<{
     feeId: string;
@@ -215,7 +244,17 @@ export default function StudentLedgerPage() {
                         {fee.currency} {balance.toFixed(2)}
                       </td>
                       <td className="px-4 py-3 text-center">{statusBadge(fee.status)}</td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right space-x-2">
+                        {fee.payments.length > 0 && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => downloadReceipt(fee._id)}
+                            disabled={receiptLoading === `${fee._id}-final`}
+                          >
+                            {receiptLoading === `${fee._id}-final` ? 'Generating...' : 'Final Receipt'}
+                          </Button>
+                        )}
                         {fee.status !== 'PAID' && (
                           <Button
                             variant="primary"
@@ -248,12 +287,22 @@ export default function StudentLedgerPage() {
           <h4 className="text-sm font-semibold text-text-secondary mb-3">Payment History</h4>
           {fees
             .find((f) => f._id === expandedId)
-            ?.payments.map((p) => (
+            ?.payments.map((p, idx) => (
               <div key={p._id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                 <span className="text-sm text-text-secondary">{new Date(p.paidAt).toLocaleDateString()}</span>
-                <span className="text-sm font-medium text-text-primary">
-                  {fees.find((f) => f._id === expandedId)?.currency} {p.amount.toFixed(2)}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-medium text-text-primary">
+                    {fees.find((f) => f._id === expandedId)?.currency} {p.amount.toFixed(2)}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => downloadReceipt(expandedId!, idx)}
+                    disabled={receiptLoading === `${expandedId}-${idx}`}
+                  >
+                    {receiptLoading === `${expandedId}-${idx}` ? 'Generating...' : 'Receipt'}
+                  </Button>
+                </div>
               </div>
             ))}
         </Card>
