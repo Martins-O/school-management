@@ -10,6 +10,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { useClasses } from '@/hooks/useClasses';
 import { useApi } from '@/hooks/useApi';
+import { useState } from 'react';
 
 interface StaffMember {
   _id: string;
@@ -37,6 +38,40 @@ export default function ClassListPage() {
   const isAdmin = session?.user?.role === 'ADMIN';
   const { classes, loading: classesLoading, error: classesError } = useClasses();
   const { data: staffData, loading: staffLoading } = useApi<StaffResponse>('/api/staff?limit=200');
+
+  const [promoteOpen, setPromoteOpen] = useState(false);
+  const [fromClassId, setFromClassId] = useState('');
+  const [toClassId, setToClassId] = useState('');
+  const [promoting, setPromoting] = useState(false);
+  const [promoteError, setPromoteError] = useState('');
+  const [promoteSuccess, setPromoteSuccess] = useState('');
+
+  async function handlePromote() {
+    setPromoteError('');
+    setPromoteSuccess('');
+    if (!fromClassId || !toClassId || fromClassId === toClassId) {
+      setPromoteError('Select two different classes.');
+      return;
+    }
+    setPromoting(true);
+    try {
+      const res = await fetch('/api/students/promote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fromClassId, toClassId }),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        setPromoteError(json.error || 'Promotion failed');
+        return;
+      }
+      setPromoteSuccess(`Promoted ${json.data.promoted} student(s).`);
+    } catch {
+      setPromoteError('Promotion failed');
+    } finally {
+      setPromoting(false);
+    }
+  }
 
   const staff = staffData?.staff ?? [];
   const loading = classesLoading || staffLoading;
@@ -138,13 +173,22 @@ export default function ClassListPage() {
           </p>
         </div>
         {isAdmin && (
-          <Button 
-            onClick={() => router.push('/classes/create')}
-            className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group shrink-0"
-          >
-            <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-            <span>Create New Class</span>
-          </Button>
+          <div className="flex gap-2 shrink-0">
+            <Button
+              variant="secondary"
+              onClick={() => setPromoteOpen(true)}
+              className="rounded-xl h-11 px-5"
+            >
+              Promote Class
+            </Button>
+            <Button
+              onClick={() => router.push('/classes/create')}
+              className="shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 font-medium rounded-xl h-11 px-5 flex items-center gap-2 group shrink-0"
+            >
+              <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
+              <span>Create New Class</span>
+            </Button>
+          </div>
         )}
       </div>
 
@@ -165,6 +209,46 @@ export default function ClassListPage() {
         <div className="space-y-10">
           {renderClassGroup('Primary', primaryClasses, 'primary')}
           {renderClassGroup('Secondary', secondaryClasses, 'info')}
+        </div>
+      )}
+
+      {promoteOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs">
+          <div className="w-full max-w-md mx-4 rounded-2xl bg-surface border border-border shadow-xl p-6 space-y-4">
+            <h3 className="text-lg font-bold text-text-primary">Promote Class</h3>
+            {promoteError && <p className="text-sm text-danger">{promoteError}</p>}
+            {promoteSuccess && <p className="text-sm text-success">{promoteSuccess}</p>}
+            <div>
+              <label className="text-xs font-medium text-text-secondary mb-1 block">From class</label>
+              <select
+                value={fromClassId}
+                onChange={(e) => setFromClassId(e.target.value)}
+                className="w-full rounded-md border border-border px-3 py-2 text-sm"
+              >
+                <option value="">Select</option>
+                {classes.map((c) => (
+                  <option key={c._id} value={c._id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-medium text-text-secondary mb-1 block">To class</label>
+              <select
+                value={toClassId}
+                onChange={(e) => setToClassId(e.target.value)}
+                className="w-full rounded-md border border-border px-3 py-2 text-sm"
+              >
+                <option value="">Select</option>
+                {classes.map((c) => (
+                  <option key={c._id} value={c._id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setPromoteOpen(false)}>Cancel</Button>
+              <Button onClick={handlePromote} loading={promoting}>Promote</Button>
+            </div>
+          </div>
         </div>
       )}
     </div>
