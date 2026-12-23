@@ -16,7 +16,7 @@ COPY server/pdf-converter.ts ./server/pdf-converter.ts
 COPY lib/reportCard/generatePdf.ts ./lib/reportCard/generatePdf.ts
 COPY package.json ./
 
-RUN npm install --omit=dev express puppeteer-core @sparticuz/chromium tsx
+RUN npm install --legacy-peer-deps --omit=dev express puppeteer-core @sparticuz/chromium tsx
 
 EXPOSE 3001
 
