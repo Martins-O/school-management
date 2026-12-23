@@ -142,7 +142,7 @@ export default function TimetablePage() {
 
   useEffect(() => {
     fetchEntries();
-  }, [fetchEntries, selectedClass]);
+  }, [fetchEntries]);
 
   const timeSlots = useMemo(() => {
     const seen = new Set<string>();

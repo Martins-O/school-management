@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { Download, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
@@ -41,7 +40,6 @@ interface OutstandingTableProps {
 }
 
 export function OutstandingTable({ onRecordPayment }: OutstandingTableProps) {
-  const router = useRouter();
   const { academicYear: configYear, terms } = useSchoolConfig();
 
   const [classes, setClasses] = useState<ClassOption[]>([]);

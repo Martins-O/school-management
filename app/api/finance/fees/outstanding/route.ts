@@ -15,6 +15,7 @@ import {
   apiServerError,
 } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
+import { escapeRegex } from '@/lib/utils/escapeRegex';
 
 export async function GET(request: NextRequest) {
   try {
@@ -67,7 +68,10 @@ export async function GET(request: NextRequest) {
       },
       { $unwind: { path: '$student', preserveNullAndEmptyArrays: true } },
       ...(search
-        ? [{ $match: { $or: [{ 'student.firstName': { $regex: search, $options: 'i' } }, { 'student.lastName': { $regex: search, $options: 'i' } }] } }]
+        ? (() => {
+            const escaped = escapeRegex(search);
+            return [{ $match: { $or: [{ 'student.firstName': { $regex: escaped, $options: 'i' } }, { 'student.lastName': { $regex: escaped, $options: 'i' } }] } }];
+          })()
         : []),
       { $sort: { dueDate: 1 } },
       {
@@ -79,16 +83,8 @@ export async function GET(request: NextRequest) {
           studentLevel: { $first: '$student.level' },
           studentClassId: { $first: '$student.classId' },
           totalInvoiced: { $sum: '$amount' },
-          totalPaid: {
-            $sum: {
-              $reduce: {
-                input: '$payments',
-                initialValue: 0,
-                in: { $add: ['$$value', '$$this.amount'] },
-              },
-            },
-          },
-          totalOwed: { $sum: { $subtract: ['$amount', { $reduce: { input: '$payments', initialValue: 0, in: { $add: ['$$value', '$$this.amount'] } } }] } },
+          totalPaid: { $sum: { $sum: '$payments.amount' } },
+          totalOwed: { $sum: { $subtract: ['$amount', { $sum: '$payments.amount' }] } },
           feeCount: { $sum: 1 },
           unpaidCount: { $sum: { $cond: [{ $ne: ['$status', 'PAID'] }, 1, 0] } },
         },

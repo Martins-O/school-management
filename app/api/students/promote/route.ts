@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
+import mongoose from 'mongoose';
 import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
@@ -49,10 +50,28 @@ export async function POST(request: NextRequest) {
 
     if (ids.length === 0) return apiSuccess({ promoted: 0 });
 
-    await Student.updateMany({ _id: { $in: ids }, schoolId }, { $set: { classId: toClassId } });
-
-    await Class.updateOne({ _id: fromClassId, schoolId }, { $pull: { studentIds: { $in: ids } } });
-    await Class.updateOne({ _id: toClassId, schoolId }, { $addToSet: { studentIds: { $each: ids } } });
+    const dbSession = await mongoose.startSession();
+    try {
+      await dbSession.withTransaction(async () => {
+        await Student.updateMany(
+          { _id: { $in: ids }, schoolId },
+          { $set: { classId: toClassId } },
+          { session: dbSession }
+        );
+        await Class.updateOne(
+          { _id: fromClassId, schoolId },
+          { $pull: { studentIds: { $in: ids } } },
+          { session: dbSession }
+        );
+        await Class.updateOne(
+          { _id: toClassId, schoolId },
+          { $addToSet: { studentIds: { $each: ids } } },
+          { session: dbSession }
+        );
+      });
+    } finally {
+      await dbSession.endSession();
+    }
 
     return apiSuccess({ promoted: ids.length });
   } catch (error) {

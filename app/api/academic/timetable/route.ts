@@ -5,14 +5,11 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
 import User from '@/lib/models/User';
-// Imported and referenced so populate() has the referenced schemas registered
-// in this module's graph; otherwise Mongoose throws MissingSchemaError.
+// Imported so populate() has the referenced schemas registered.
 import Class from '@/lib/models/Class';
 import Subject from '@/lib/models/Subject';
-
-function referencedModels() {
-  return [Class, Subject];
-}
+void Class;
+void Subject;
 import { createTimetableSchema, timetableQuerySchema } from '@/lib/validation/timetable';
 import {
   apiSuccess,
@@ -46,7 +43,6 @@ export async function GET(request: NextRequest) {
     const { classId, teacherId, dayOfWeek } = parsed.data;
 
     await connectDB();
-    referencedModels();
 
     const filter = timetableFilter(schoolId, {
       classId,
