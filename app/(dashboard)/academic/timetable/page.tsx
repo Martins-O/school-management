@@ -496,9 +496,23 @@ export default function TimetablePage() {
       ) : visibleEntries.length === 0 ? (
         <div className="bg-surface border border-border/80 rounded-2xl p-12 text-center shadow-xs">
           <Clock className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40 animate-pulse" />
-          <p className="text-sm font-bold text-text-secondary">No timetable records configured.</p>
+          <p className="text-sm font-bold text-text-secondary">
+            {!isAdmin
+              ? (entries.length === 0 ? 'No timetable records configured.' : 'No slots for this term.')
+              : !selectedClass
+              ? 'No class selected.'
+              : entries.length === 0
+              ? 'No timetable records configured.'
+              : 'No slots for this term.'}
+          </p>
           <p className="text-xs text-text-muted mt-0.5">
-            {isAdmin && selectedClass ? 'Add weekly entries using the button below.' : 'Select a class above to populate the weekly schedule.'}
+            {!isAdmin
+              ? (entries.length === 0 ? 'No scheduled lessons for your classes.' : "Try 'All terms' or pick another term.")
+              : !selectedClass
+              ? 'Select a class above to populate the weekly schedule.'
+              : entries.length === 0
+              ? 'Add weekly entries using the button below.'
+              : "Try 'All terms' or pick another term."}
           </p>
         </div>
       ) : view === 'week' ? (
