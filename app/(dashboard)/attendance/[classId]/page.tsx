@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 
 type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
 
@@ -197,36 +198,29 @@ export default function DailyAttendanceSheetPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/attendance/bulk', {
+      await requestJson('/api/attendance/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ classId, date, records: recordsArray }),
+      }, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}). Attendance was not saved.`,
+        fallbackMessage: (status) => `Attendance was not saved (HTTP ${status}).`,
+        hints: {
+          401: 'Your session expired. Sign in again, then mark attendance again.',
+          403: 'You do not have permission to record attendance for this class, or attendance is already recorded for this date.',
+          429: 'Too many requests. Wait one minute, then try again.',
+          default: 'Review the marks and note text (maximum 500 characters per note), then try again.',
+        },
+        unreadableHint: 'Reload the page and check whether the attendance was saved before you submit again.',
+        networkMessage: (err) => `Could not reach the server. Attendance was not saved. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then click "Save attendance" again.',
       });
-
-      const json = await res.json().catch(() => null);
-      if (!json) {
-        setSubmitError(
-          `The server returned an unreadable response (HTTP ${res.status}). Attendance was not saved.`
-        );
-        setSubmitHint('Reload the page and check whether the attendance was saved before you submit again.');
-        return;
-      }
-
-      if (!res.ok || !json.success) {
-        setSubmitError(json.error || `Attendance was not saved (HTTP ${res.status}).`);
-        if (res.status === 401) setSubmitHint('Your session expired. Sign in again, then mark attendance again.');
-        else if (res.status === 403) setSubmitHint('You do not have permission to record attendance for this class, or attendance is already recorded for this date.');
-        else if (res.status === 429) setSubmitHint('Too many requests. Wait one minute, then try again.');
-        else setSubmitHint('Review the marks and note text (maximum 500 characters per note), then try again.');
-        return;
-      }
-
       setSubmitted(true);
     } catch (err) {
-      setSubmitError(
-        `Could not reach the server. Attendance was not saved. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
-      );
-      setSubmitHint('Check your internet connection, then click "Save attendance" again.');
+      if (err instanceof ApiError) {
+        setSubmitError(err.message);
+        setSubmitHint(err.hint ?? '');
+      }
     } finally {
       setSubmitting(false);
     }

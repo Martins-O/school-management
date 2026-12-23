@@ -21,6 +21,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { catalogForLevel, suggestSubjectCode } from '@/lib/academic/subjectCatalog';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 import type { SubjectLevel } from '@/types/subject';
 
 interface Subject {
@@ -81,31 +82,26 @@ export default function SubjectsPage() {
     setPageError(null);
     try {
       const params = levelFilter ? `?level=${levelFilter}&limit=200` : '?limit=200';
-      const res = await fetch(`/api/academic/subjects${params}`);
-      const json = await res.json().catch(() => null);
-      if (!json) {
-        setPageError({
-          title: 'Subjects could not load',
-          message: `The server returned an unreadable response (HTTP ${res.status}).`,
-          hint: 'Reload the page. If the problem stays, sign in again.',
-        });
-        return;
-      }
-      if (!json.success) {
-        setPageError({
-          title: 'Subjects could not load',
-          message: json.error || `Failed to load subjects (HTTP ${res.status}).`,
-          hint: res.status === 401 ? 'Your session expired. Sign in again.' : 'Reload the page to try again.',
-        });
-        return;
-      }
-      setSubjects(json.data.subjects);
-    } catch (err) {
-      setPageError({
-        title: 'Subjects could not load',
-        message: `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
-        hint: 'Check your internet connection, then reload the page.',
+      const json = await requestJson<{ subjects: Subject[] }>(`/api/academic/subjects${params}`, undefined, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}).`,
+        fallbackMessage: (status) => `Failed to load subjects (HTTP ${status}).`,
+        hints: {
+          401: 'Your session expired. Sign in again.',
+          default: 'Reload the page to try again.',
+        },
+        unreadableHint: 'Reload the page. If the problem stays, sign in again.',
+        networkMessage: (err) => `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then reload the page.',
       });
+      setSubjects(json.subjects);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setPageError({
+          title: 'Subjects could not load',
+          message: err.message,
+          hint: err.hint,
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -189,7 +185,7 @@ export default function SubjectsPage() {
     setCreateError(null);
     setCreating(true);
     try {
-      const res = await fetch('/api/academic/subjects', {
+      await requestJson('/api/academic/subjects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -197,39 +193,29 @@ export default function SubjectsPage() {
           code: newCode.trim().toUpperCase(),
           level: newLevel,
         }),
+      }, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}).`,
+        fallbackMessage: (status) => `Failed to create the subject (HTTP ${status}).`,
+        hints: {
+          401: 'Your session expired. Sign in again.',
+          403: 'Only school admins can add subjects.',
+          429: 'Too many requests. Wait one minute, then try again.',
+          default: 'Pick a different catalog code, or edit the existing subject with the same code.',
+        },
+        unreadableHint: 'Check your connection, then try again.',
+        networkMessage: (err) => `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try again.',
       });
-      const json = await res.json().catch(() => null);
-      if (!json) {
-        setCreateError({
-          title: 'Subject was not added',
-          message: `The server returned an unreadable response (HTTP ${res.status}).`,
-          hint: 'Check your connection, then try again.',
-        });
-        return;
-      }
-      if (!res.ok || !json.success) {
-        setCreateError({
-          title: 'Subject was not added',
-          message: json.error || `Failed to create the subject (HTTP ${res.status}).`,
-          hint:
-            res.status === 401
-              ? 'Your session expired. Sign in again.'
-              : res.status === 403
-                ? 'Only school admins can add subjects.'
-                : res.status === 429
-                  ? 'Too many requests. Wait one minute, then try again.'
-                  : 'Pick a different catalog code, or edit the existing subject with the same code.',
-        });
-        return;
-      }
       resetCreateForm();
       fetchSubjects();
     } catch (err) {
-      setCreateError({
-        title: 'Subject was not added',
-        message: `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
-        hint: 'Check your internet connection, then try again.',
-      });
+      if (err instanceof ApiError) {
+        setCreateError({
+          title: 'Subject was not added',
+          message: err.message,
+          hint: err.hint,
+        });
+      }
     } finally {
       setCreating(false);
     }
@@ -264,7 +250,7 @@ export default function SubjectsPage() {
     setPageError(null);
     setSaving(true);
     try {
-      const res = await fetch(`/api/academic/subjects/${id}`, {
+      await requestJson(`/api/academic/subjects/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -272,24 +258,24 @@ export default function SubjectsPage() {
           code: editCode.trim().toUpperCase(),
           level: editLevel,
         }),
+      }, {
+        unreadableMessage: (status) => `Failed to update the subject (HTTP ${status}).`,
+        fallbackMessage: (status) => `Failed to update the subject (HTTP ${status}).`,
+        hints: { default: 'Check the name, code and stream, then try again.' },
+        unreadableHint: 'Check the name, code and stream, then try again.',
+        networkMessage: (err) => `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try again.',
       });
-      const json = await res.json().catch(() => null);
-      if (!json || !res.ok || !json.success) {
-        setPageError({
-          title: 'Subject was not updated',
-          message: json?.error || `Failed to update the subject (HTTP ${res.status}).`,
-          hint: 'Check the name, code and stream, then try again.',
-        });
-        return;
-      }
       setEditingId(null);
       fetchSubjects();
     } catch (err) {
-      setPageError({
-        title: 'Subject was not updated',
-        message: `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
-        hint: 'Check your internet connection, then try again.',
-      });
+      if (err instanceof ApiError) {
+        setPageError({
+          title: 'Subject was not updated',
+          message: err.message,
+          hint: err.hint,
+        });
+      }
     } finally {
       setSaving(false);
     }
@@ -298,29 +284,30 @@ export default function SubjectsPage() {
   async function handleToggleActive(id: string, currentActive: boolean) {
     setPageError(null);
     setDeactivating(true);
+    const toggleTitle = currentActive ? 'Subject was not deactivated' : 'Subject was not reactivated';
     try {
-      const res = await fetch(`/api/academic/subjects/${id}`, {
+      await requestJson(`/api/academic/subjects/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive: !currentActive }),
+      }, {
+        unreadableMessage: (status) => `Failed to update the subject (HTTP ${status}).`,
+        fallbackMessage: (status) => `Failed to update the subject (HTTP ${status}).`,
+        hints: { default: 'Try again in a moment.' },
+        unreadableHint: 'Try again in a moment.',
+        networkMessage: (err) => `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try again.',
       });
-      const json = await res.json().catch(() => null);
-      if (!json || !res.ok || !json.success) {
-        setPageError({
-          title: currentActive ? 'Subject was not deactivated' : 'Subject was not reactivated',
-          message: json?.error || `Failed to update the subject (HTTP ${res.status}).`,
-          hint: 'Try again in a moment.',
-        });
-        return;
-      }
       setConfirmDeactivate(null);
       fetchSubjects();
     } catch (err) {
-      setPageError({
-        title: currentActive ? 'Subject was not deactivated' : 'Subject was not reactivated',
-        message: `Could not reach the server. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
-        hint: 'Check your internet connection, then try again.',
-      });
+      if (err instanceof ApiError) {
+        setPageError({
+          title: toggleTitle,
+          message: err.message,
+          hint: err.hint,
+        });
+      }
     } finally {
       setDeactivating(false);
     }

@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/Select';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 import { getAcademicYearOptions } from '@/utils/academicYear';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 
 export default function CreateClassPage() {
   const router = useRouter();
@@ -52,35 +53,29 @@ export default function CreateClassPage() {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/classes', {
+      await requestJson('/api/classes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), level, academicYear }),
+      }, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}). The class was not created.`,
+        fallbackMessage: (status) => `Could not create the class (HTTP ${status}).`,
+        hints: {
+          401: 'Your session expired. Sign in again and resubmit.',
+          403: 'Only school admins can create classes.',
+          429: 'Too many requests. Wait one minute, then try again.',
+          default: 'Check the class name and academic year, then try again.',
+        },
+        unreadableHint: 'Check your connection, then try again.',
+        networkMessage: (err) => `Could not reach the server. The class was not created. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try again.',
       });
-
-      const json = await res.json().catch(() => null);
-
-      if (!json) {
-        setError(`The server returned an unreadable response (HTTP ${res.status}). The class was not created.`);
-        setErrorHint('Check your connection, then try again.');
-        return;
-      }
-
-      if (!res.ok || !json.success) {
-        setError(json.error || `Could not create the class (HTTP ${res.status}).`);
-        if (res.status === 401) setErrorHint('Your session expired. Sign in again and resubmit.');
-        else if (res.status === 403) setErrorHint('Only school admins can create classes.');
-        else if (res.status === 429) setErrorHint('Too many requests. Wait one minute, then try again.');
-        else setErrorHint('Check the class name and academic year, then try again.');
-        return;
-      }
-
       setSuccess(true);
     } catch (err) {
-      setError(
-        `Could not reach the server. The class was not created. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
-      );
-      setErrorHint('Check your internet connection, then try again.');
+      if (err instanceof ApiError) {
+        setError(err.message);
+        setErrorHint(err.hint ?? '');
+      }
     } finally {
       setLoading(false);
     }

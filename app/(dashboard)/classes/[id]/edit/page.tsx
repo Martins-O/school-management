@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 import { useSchoolConfig } from '@/hooks/useSchoolConfig';
 import { getAcademicYearOptions } from '@/utils/academicYear';
 import { ArrowLeft, BookOpen, Layers, Calendar, Edit3, ShieldAlert, CheckCircle2, UserPlus } from 'lucide-react';
@@ -80,35 +81,32 @@ export default function EditClassPage() {
       if (academicYear) body.academicYear = academicYear;
       body.teacherId = teacherId || null;
 
-      const res = await fetch(`/api/classes/${params.id}`, {
+      await requestJson(`/api/classes/${params.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+      }, {
+        unreadableMessage: 'Could not reach the server. The class was not updated.',
+        fallbackMessage: (status) => `Could not update the class (HTTP ${status}).`,
+        hints: {
+          401: 'Your session expired. Sign in again and resubmit.',
+          403: 'Only school admins can update classes.',
+          default: 'Check the class name and academic year, then try again.',
+        },
+        unreadableHint: 'Check your internet connection, then try again.',
+        networkMessage: (err) => `Could not reach the server. The class was not updated. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try again.',
       });
-
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        setError(json.error || `Could not update the class (HTTP ${res.status}).`);
-        setErrorHint(
-          res.status === 401
-            ? 'Your session expired. Sign in again and resubmit.'
-            : res.status === 403
-              ? 'Only school admins can update classes.'
-              : 'Check the class name and academic year, then try again.'
-        );
-        return;
-      }
 
       setSuccess(true);
       setTimeout(() => {
         router.push(`/classes/${params.id}`);
       }, 1000);
     } catch (err) {
-      setError(
-        `Could not reach the server. The class was not updated. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
-      );
-      setErrorHint('Check your internet connection, then try again.');
+      if (err instanceof ApiError) {
+        setError(err.message);
+        setErrorHint(err.hint ?? '');
+      }
     } finally {
       setSaving(false);
     }

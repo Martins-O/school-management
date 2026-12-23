@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 
 const objectIdRegex = /^[a-f0-9]{24}$/i;
 
@@ -234,37 +235,29 @@ export default function EnrolStudentPage() {
     setGeneralHint('');
 
     try {
-      const res = await fetch('/api/students', {
+      await requestJson('/api/students', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(result.data),
+      }, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}). The student was not enrolled.`,
+        fallbackMessage: (status) => `Enrolment failed with HTTP ${status}.`,
+        hints: {
+          401: 'Your session expired. Sign in again and resubmit.',
+          403: 'Only school admins can enrol students.',
+          429: 'Too many requests. Wait one minute, then try again.',
+          default: 'Check the details in each step, then submit again.',
+        },
+        unreadableHint: 'Check your connection, sign in again if needed, then submit the form again.',
+        networkMessage: (err) => `Could not reach the server. The student was not enrolled. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then submit the form again.',
       });
-
-      const json = await res.json().catch(() => null);
-
-      if (!json) {
-        setGeneralError(
-          `The server returned an unreadable response (HTTP ${res.status}). The student was not enrolled.`
-        );
-        setGeneralHint('Check your connection, sign in again if needed, then submit the form again.');
-        return;
-      }
-
-      if (!res.ok || !json.success) {
-        setGeneralError(json.error || `Enrolment failed with HTTP ${res.status}.`);
-        if (res.status === 401) setGeneralHint('Your session expired. Sign in again and resubmit.');
-        else if (res.status === 403) setGeneralHint('Only school admins can enrol students.');
-        else if (res.status === 429) setGeneralHint('Too many requests. Wait one minute, then try again.');
-        else setGeneralHint('Check the details in each step, then submit again.');
-        return;
-      }
-
       setSuccess(true);
     } catch (err) {
-      setGeneralError(
-        `Could not reach the server. The student was not enrolled. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
-      );
-      setGeneralHint('Check your internet connection, then submit the form again.');
+      if (err instanceof ApiError) {
+        setGeneralError(err.message);
+        setGeneralHint(err.hint ?? '');
+      }
     } finally {
       setLoading(false);
     }

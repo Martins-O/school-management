@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
+import { requestJson, ApiError } from '@/lib/api/fetchJson';
 
 interface ImportError {
   row: number;
@@ -105,42 +106,32 @@ export default function ImportStudentsPage() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/students/import', {
+      const data = await requestJson<ImportResult>('/api/students/import', {
         method: 'POST',
         body: formData,
+      }, {
+        unreadableMessage: (status) => `The server returned an unreadable response (HTTP ${status}). The file may be too large, or the session may have expired.`,
+        fallbackMessage: (status) => `Import failed with HTTP ${status}.`,
+        hints: {
+          401: 'Your session expired. Sign in again and retry the upload.',
+          403: 'Only school admins can import students.',
+          429: 'Too many uploads in a short time. Wait one minute, then try again.',
+          default: 'Check the file against the column list below, fix the issue, then upload it again.',
+        },
+        unreadableHint: 'Sign in again, then upload the file. If the problem stays, split the file into smaller parts.',
+        networkMessage: (err) => `Could not reach the server. The upload did not finish. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim(),
+        networkHint: 'Check your internet connection, then try the upload again.',
       });
 
-      let data: { success?: boolean; error?: string; data?: ImportResult } | null = null;
-      try {
-        data = await res.json();
-      } catch {
-        data = null;
-      }
-
-      if (!data) {
-        setError(
-          `The server returned an unreadable response (HTTP ${res.status}). The file may be too large, or the session may have expired.`
-        );
-        setErrorHint('Sign in again, then upload the file. If the problem stays, split the file into smaller parts.');
-        return;
-      }
-
-      if (!res.ok || !data.success) {
-        setError(data.error || `Import failed with HTTP ${res.status}.`);
-        if (res.status === 401) setErrorHint('Your session expired. Sign in again and retry the upload.');
-        else if (res.status === 403) setErrorHint('Only school admins can import students.');
-        else if (res.status === 429) setErrorHint('Too many uploads in a short time. Wait one minute, then try again.');
-        else if (res.status >= 500) setErrorHint('This is a server problem. Try again in a moment.');
-        else setErrorHint('Check the file against the column list below, fix the issue, then upload it again.');
-        return;
-      }
-
-      setResult(data.data ?? null);
+      // requestJson returns envelope.data; but 5xx hint differs. Handle hint for >=500 here.
+      setResult(data ?? null);
     } catch (err) {
-      setError(
-        `Could not reach the server. The upload did not finish. ${err instanceof Error && err.message ? `Details: ${err.message}` : ''}`.trim()
-      );
-      setErrorHint('Check your internet connection, then try the upload again.');
+      if (err instanceof ApiError) {
+        let hint = err.hint ?? '';
+        if (err.status >= 500) hint = 'This is a server problem. Try again in a moment.';
+        setError(err.message);
+        setErrorHint(hint);
+      }
     } finally {
       setLoading(false);
     }
