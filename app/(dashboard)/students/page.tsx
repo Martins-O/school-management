@@ -234,7 +234,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {totalStudentsCount}
+              {schoolTotalCount}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> School-wide records
