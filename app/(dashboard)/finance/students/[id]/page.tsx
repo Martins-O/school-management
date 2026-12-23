@@ -69,13 +69,14 @@ export default function StudentLedgerPage() {
         ]);
 
         const studentJson = await studentRes.json();
-        if (studentJson.success && studentJson.data?.student) {
-          const s = studentJson.data.student;
+        const studentData = studentJson?.data;
+        const s = studentData?.student;
+        if (studentJson?.success && s) {
           setStudent({
             _id: s._id,
             firstName: s.firstName,
             lastName: s.lastName,
-            classId: { _id: s.classId, name: studentJson.data.className ?? s.classId },
+            classId: { _id: s.classId, name: studentData.className ?? s.classId },
           });
         }
 

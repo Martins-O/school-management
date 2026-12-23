@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate({ path: 'studentId', select: 'firstName lastName level', match: { schoolId } })
+        .populate({ path: 'studentId', select: 'firstName lastName', match: { schoolId } })
         .populate({ path: 'feeStructureId', select: 'name', match: { schoolId } })
         .lean(),
       Fee.countDocuments(filter),
