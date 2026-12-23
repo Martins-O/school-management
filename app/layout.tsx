@@ -26,11 +26,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "EduCore | School Management",
-    template: "%s | EduCore",
+    default: "EDUControl | School Management System",
+    template: "%s | EDUControl",
   },
   description:
-    "EduCore is a focused school management workspace for attendance, academics, report cards, and school fees.",
+    "EDUControl is a focused school management system for attendance, academics, report cards, and school fees.",
 };
 
 export default async function RootLayout({

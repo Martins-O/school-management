@@ -17,7 +17,7 @@ const serverEnvSchema = z.object({
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  EMAIL_FROM_NAME: z.string().default('School Management'),
+  EMAIL_FROM_NAME: z.string().default('EDUControl'),
   EMAIL_FROM_ADDRESS: z.string().default('noreply@schoolmanagement.com'),
 
   TWILIO_ACCOUNT_SID: z.string().optional(),

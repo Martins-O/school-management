@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
-  title: School Management System API
+  title: EDUControl API
   description: |
     Multi-tenant SaaS API for managing schools, students, staff, academics, and finance.
     All endpoints require authentication via NextAuth session cookies.
     Tenant scoping is enforced via the `schoolId` in the signed-in session.
   version: 1.0.0
   contact:
-    name: EduCore Support
+    name: EDUControl Support
 
 servers:
   - url: /api

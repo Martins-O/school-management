@@ -240,7 +240,7 @@ export default function OnboardingPage() {
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="font-display text-[24px] font-semibold tracking-tight text-text-primary">
-            Edu<span className="text-primary">Core</span>
+            EDU<span className="text-primary">Control</span>
           </span>
         </div>
 
@@ -290,7 +290,7 @@ export default function OnboardingPage() {
           </span>
           <div>
             <h1 className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">
-              Edu<span className="text-primary">Core</span>
+              EDU<span className="text-primary">Control</span>
             </h1>
             <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">School setup</span>
           </div>
@@ -347,7 +347,7 @@ export default function OnboardingPage() {
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
-            Edu<span className="text-primary">Core</span>
+            EDU<span className="text-primary">Control</span>
           </span>
         </div>
 

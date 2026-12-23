@@ -1,4 +1,4 @@
-# School Management SaaS
+# EDUControl — School Management System
 
 A multi-tenant, SaaS-based School Management System targeting primary and secondary
 schools. Built with **Next.js 14 (App Router)**, **MongoDB (Mongoose)**, **TypeScript (strict)**, and **Tailwind CSS**.

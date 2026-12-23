@@ -146,7 +146,7 @@ export function buildIdCardHtml(student: IdCardData): string {
       <div class="id-number">${student.studentNumber}</div>
     </div>
     <div class="barcode"></div>
-    <div class="validity">Valid for current<br/>academic year</div>
+    <div class="validity">EDUControl<br/>Valid for current academic year</div>
   </div>
 </div>
 </body>

@@ -194,7 +194,7 @@ export default function ApiDocsPage() {
     <div className="animate-in fade-in space-y-6">
       <PageHeader
         title="API reference"
-        subtitle="Explore the endpoints that power EduCore. Select an endpoint to see its parameters, request body, and responses."
+        subtitle="Explore the endpoints that power EDUControl. Select an endpoint to see its parameters, request body, and responses."
         actions={
           spec?.info?.version ? (
             <Badge variant="primary" size="md">OpenAPI {spec.info.version}</Badge>

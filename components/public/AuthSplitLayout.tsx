@@ -22,7 +22,7 @@ export function AuthSplitLayout({ children, schoolName }: AuthSplitLayoutProps) 
             <GraduationCap className="h-5 w-5 text-white" />
           </span>
           <span className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">
-            Edu<span className="text-primary">Core</span>
+            EDU<span className="text-primary">Control</span>
           </span>
         </Link>
 
@@ -73,7 +73,7 @@ export function AuthSplitLayout({ children, schoolName }: AuthSplitLayoutProps) 
               <GraduationCap className="h-5 w-5" />
             </span>
             <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
-              Edu<span className="text-primary">Core</span>
+              EDU<span className="text-primary">Control</span>
             </span>
           </Link>
           <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-primary">

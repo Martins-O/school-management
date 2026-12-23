@@ -177,7 +177,7 @@ function LoginForm() {
         </div>
 
         <p className="text-center text-xs text-text-secondary">
-          New to EduCore?{' '}
+          New to EDUControl?{' '}
           <Link href="/onboarding" className="font-semibold text-primary hover:underline">Set up a school workspace</Link>
         </p>
       </div>

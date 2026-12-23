@@ -82,7 +82,7 @@ export default function PortalPage() {
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
-            Edu<span className="text-primary">Core</span>
+            EDU<span className="text-primary">Control</span>
           </span>
         </button>
         <button
@@ -227,7 +227,7 @@ export default function PortalPage() {
       </main>
 
       <footer className="relative z-10 mx-auto w-full max-w-6xl px-5 py-6 text-center text-[11px] text-text-muted sm:px-8">
-        EduCore · Secure school workspaces
+        EDUControl · School Management System
       </footer>
     </div>
   );

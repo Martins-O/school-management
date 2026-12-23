@@ -1,6 +1,6 @@
-# Contributing to EduCore
+# Contributing to EDUControl
 
-Thank you for your interest in contributing to EduCore! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to EDUControl! This document provides guidelines and instructions for contributing.
 
 ## Getting Started
 

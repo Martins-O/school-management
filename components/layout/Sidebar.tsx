@@ -129,7 +129,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{schoolName}</p>
-            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/40">EduCore workspace</p>
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/40">EDUControl workspace</p>
           </div>
           <button
             onClick={onClose}

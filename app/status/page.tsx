@@ -89,7 +89,7 @@ export default function StatusPage() {
 
       <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-6 sm:px-8">
         <span className="font-display text-[22px] font-semibold tracking-tight text-text-primary">
-          Edu<span className="text-primary">Core</span> <span className="font-sans text-xs font-medium text-text-muted">Status</span>
+          EDU<span className="text-primary">Control</span> <span className="font-sans text-xs font-medium text-text-muted">Status</span>
         </span>
         <Link
           href="/"
@@ -108,7 +108,7 @@ export default function StatusPage() {
             System status
           </h1>
           <p className="mt-3 text-base leading-relaxed text-text-secondary">
-            Current health of the EduCore application and database. This page refreshes automatically every 30 seconds.
+            Current health of the EDUControl application and database. This page refreshes automatically every 30 seconds.
           </p>
         </div>
 
@@ -173,7 +173,7 @@ export default function StatusPage() {
       </main>
 
       <footer className="relative z-10 mx-auto w-full max-w-5xl px-5 py-6 text-[11px] text-text-muted sm:px-8">
-        EduCore status monitor · Auto-refreshes every {CHECK_INTERVAL / 1000}s
+        EDUControl status monitor · Auto-refreshes every {CHECK_INTERVAL / 1000}s
       </footer>
     </div>
   );

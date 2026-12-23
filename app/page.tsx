@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     q: 'Are report cards ready to print?',
-    a: 'Yes. EduCore builds A4 report cards with student details, term grades, attendance, remarks, and the class teacher name. Download one student or export the whole class.',
+    a: 'Yes. EDUControl builds A4 report cards with student details, term grades, attendance, remarks, and the class teacher name. Download one student or export the whole class.',
   },
 ];
 
@@ -135,7 +135,7 @@ export default function Home() {
       icon: <BookOpen className="h-4 w-4" />,
       tagline: 'Grades, subjects and timetables',
       description:
-        'Set up subjects and weekly timetables, then enter scores on one clean sheet. EduCore turns raw marks into the grades your school defines.',
+        'Set up subjects and weekly timetables, then enter scores on one clean sheet. EDUControl turns raw marks into the grades your school defines.',
       points: [
         'Flexible terms and academic year setup',
         'Letter or percentage grading with custom boundaries',
@@ -314,12 +314,12 @@ export default function Home() {
       {/* Navigation */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-3" aria-label="EduCore home">
+          <Link href="/" className="flex items-center gap-3" aria-label="EDUControl home">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
               <GraduationCap className="h-5 w-5" />
             </span>
             <span className="font-display text-[24px] font-semibold leading-none tracking-tight text-text-primary">
-              Edu<span className="text-primary">Core</span>
+              EDU<span className="text-primary">Control</span>
             </span>
           </Link>
 
@@ -425,7 +425,7 @@ export default function Home() {
               </h1>
 
               <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg lg:mx-0">
-                EduCore brings student records, attendance, grades, report cards, and fees into one
+                EDUControl brings student records, attendance, grades, report cards, and fees into one
                 secure workspace. Less paperwork for teachers. A clear view for school leaders.
               </p>
 
@@ -746,7 +746,7 @@ export default function Home() {
                     Every school&apos;s records stay its own.
                   </h2>
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
-                    Student files, grades, and fee records are sensitive. EduCore isolates each school at the database level and checks access on the server for every request.
+                    Student files, grades, and fee records are sensitive. EDUControl isolates each school at the database level and checks access on the server for every request.
                   </p>
                 </div>
 
@@ -875,12 +875,12 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-5">
-              <Link href="/" className="inline-flex items-center gap-2.5" aria-label="EduCore home">
+              <Link href="/" className="inline-flex items-center gap-2.5" aria-label="EDUControl home">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary">
                   <GraduationCap className="h-4.5 w-4.5" />
                 </span>
                 <span className="font-display text-xl font-semibold tracking-tight text-text-primary">
-                  Edu<span className="text-primary">Core</span>
+                  EDU<span className="text-primary">Control</span>
                 </span>
               </Link>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-secondary">
@@ -929,7 +929,7 @@ export default function Home() {
           </div>
 
           <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-text-muted sm:flex-row">
-            <p>&copy; {new Date().getFullYear()} EduCore. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} EDUControl. All rights reserved.</p>
             <p className="inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
               Built for primary and secondary schools
