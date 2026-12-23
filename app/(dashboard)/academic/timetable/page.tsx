@@ -60,48 +60,47 @@ function layoutDayEvents(events: TimetableEntry[]): Map<string, { col: number; n
     timeToMin(a.startTime) - timeToMin(b.startTime) ||
     timeToMin(b.endTime) - timeToMin(a.endTime)
   );
-  let clusterEvents: TimetableEntry[] = [];
-  let clusterCols: TimetableEntry[][] = [];
+  let cluster: TimetableEntry[] = [];
+  let lanes: TimetableEntry[][] = [];
   let clusterEnd: number | null = null;
+  const colOf = new Map<string, number>();
 
-  function finalizeCluster() {
-    if (clusterEvents.length === 0) return;
-    const numCols = clusterCols.length || 1;
-    for (const ev of clusterEvents) {
-      // find which col this event was placed in
-      let col = 0;
-      for (let c = 0; c < clusterCols.length; c++) {
-        if (clusterCols[c].includes(ev)) { col = c; break; }
-      }
-      layout.set(ev._id, { col, numCols });
+  function finalize() {
+    if (cluster.length === 0) return;
+    const numCols = Math.max(lanes.length, 1);
+    for (const ev of cluster) {
+      layout.set(ev._id, { col: colOf.get(ev._id) ?? 0, numCols });
     }
-    clusterEvents = [];
-    clusterCols = [];
+    cluster = [];
+    lanes = [];
     clusterEnd = null;
+    colOf.clear();
   }
 
   for (const ev of sorted) {
     const s = timeToMin(ev.startTime);
     const e = timeToMin(ev.endTime);
-    if (clusterEvents.length > 0 && clusterEnd !== null && s >= clusterEnd) {
-      finalizeCluster();
+    if (cluster.length > 0 && clusterEnd !== null && s >= clusterEnd) {
+      finalize();
     }
     let placed = false;
-    for (let c = 0; c < clusterCols.length; c++) {
-      const last = clusterCols[c][clusterCols[c].length - 1];
+    for (let c = 0; c < lanes.length; c++) {
+      const last = lanes[c][lanes[c].length - 1];
       if (timeToMin(last.endTime) <= s) {
-        clusterCols[c].push(ev);
+        lanes[c].push(ev);
+        colOf.set(ev._id, c);
         placed = true;
         break;
       }
     }
     if (!placed) {
-      clusterCols.push([ev]);
+      lanes.push([ev]);
+      colOf.set(ev._id, lanes.length - 1);
     }
-    clusterEvents.push(ev);
+    cluster.push(ev);
     if (clusterEnd === null || e > clusterEnd) clusterEnd = e;
   }
-  finalizeCluster();
+  finalize();
   return layout;
 }
 
@@ -119,6 +118,15 @@ function addDays(d: Date, n: number): Date {
   const r = new Date(d);
   r.setDate(r.getDate() + n);
   return r;
+}
+
+function getMondayOf(date: Date): Date {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
 }
 
 function fmtDate(d: Date): string {
@@ -485,7 +493,7 @@ export default function TimetablePage() {
 
       {loading ? (
         <div className="bg-surface border border-border/80 rounded-2xl p-6 shadow-xs"><LoadingSkeleton lines={8} /></div>
-      ) : entries.length === 0 ? (
+      ) : visibleEntries.length === 0 ? (
         <div className="bg-surface border border-border/80 rounded-2xl p-12 text-center shadow-xs">
           <Clock className="h-10 w-10 text-text-muted mx-auto mb-3 opacity-40 animate-pulse" />
           <p className="text-sm font-bold text-text-secondary">No timetable records configured.</p>
@@ -514,7 +522,7 @@ export default function TimetablePage() {
               <div className="w-16 shrink-0 border-r border-border/60 bg-background/30">
                 <div className="h-10 border-b border-border/60" />
                 {timeLabels.map((m) => (
-                  <div key={m} style={{ height: '30px' }} className="relative">
+                  <div key={m} style={{ height: `${30 * PX_PER_MIN}px` }} className="relative">
                     <span className="absolute -top-2 right-2 text-[10px] font-mono font-bold text-text-muted">
                       {String(Math.floor(m / 60)).padStart(2, '0')}:{String(m % 60).padStart(2, '0')}
                     </span>
@@ -620,7 +628,7 @@ export default function TimetablePage() {
               const isWeekend = dow > 5;
               const isToday = isSameDay(date, today);
               const isSelected = selectedMonthDay ? isSameDay(date, selectedMonthDay) : false;
-              const subjects = isWeekend ? [] : subjectsForDayOfWeek(dow > 5 ? 0 : dow);
+              const subjects = isWeekend ? [] : subjectsForDayOfWeek(dow);
               return (
                 <div
                   key={idx}
@@ -652,12 +660,7 @@ export default function TimetablePage() {
                   variant="secondary"
                   size="sm"
                   onClick={() => {
-                    const d = selectedMonthDay;
-                    const day = d.getDay();
-                    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-                    const targetMonday = new Date(d);
-                    targetMonday.setDate(diff);
-                    targetMonday.setHours(0, 0, 0, 0);
+                    const targetMonday = getMondayOf(selectedMonthDay);
                     const baseMonday = getMonday(0);
                     const offset = Math.round((targetMonday.getTime() - baseMonday.getTime()) / (7 * 24 * 60 * 60 * 1000));
                     setWeekOffset(offset);
