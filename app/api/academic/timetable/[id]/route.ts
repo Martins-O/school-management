@@ -4,6 +4,9 @@ import { authOptions } from '@/lib/auth/authOptions';
 import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Timetable from '@/lib/models/Timetable';
+import Class from '@/lib/models/Class';
+import Subject from '@/lib/models/Subject';
+import User from '@/lib/models/User';
 import { updateTimetableSchema } from '@/lib/validation/timetable';
 import {
   apiSuccess,
@@ -43,9 +46,24 @@ export async function PATCH(
 
     await connectDB();
 
+    const data = parsed.data;
+
+    if (data.classId) {
+      const cls = await Class.findOne({ _id: data.classId, schoolId }).select('_id').lean();
+      if (!cls) return apiBadRequest('Class not found');
+    }
+    if (data.subjectId) {
+      const subject = await Subject.findOne({ _id: data.subjectId, schoolId }).select('_id').lean();
+      if (!subject) return apiBadRequest('Subject not found');
+    }
+    if (data.teacherId) {
+      const teacher = await User.findOne({ _id: data.teacherId, schoolId, role: 'TEACHER', isActive: true }).select('_id').lean();
+      if (!teacher) return apiBadRequest('Teacher not found or not active');
+    }
+
     const entry = await Timetable.findOneAndUpdate(
       { _id: id, schoolId },
-      { $set: parsed.data },
+      { $set: data },
       { new: true, runValidators: true }
     ).lean();
 

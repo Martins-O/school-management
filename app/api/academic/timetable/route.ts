@@ -98,14 +98,13 @@ export async function POST(request: NextRequest) {
       return apiBadRequest('teacherId is required');
     }
 
-    const teacher = await User.findOne({
-      _id: data.teacherId,
-      schoolId,
-      role: 'TEACHER',
-      isActive: true,
-    })
-      .select('_id')
-      .lean();
+    const [cls, subject, teacher] = await Promise.all([
+      Class.findOne({ _id: data.classId, schoolId }).select('_id').lean(),
+      Subject.findOne({ _id: data.subjectId, schoolId }).select('_id').lean(),
+      User.findOne({ _id: data.teacherId, schoolId, role: 'TEACHER', isActive: true }).select('_id').lean(),
+    ]);
+    if (!cls) return apiBadRequest('Class not found');
+    if (!subject) return apiBadRequest('Subject not found');
     if (!teacher) return apiBadRequest('Teacher not found or not active');
 
     const entry = await Timetable.create({
