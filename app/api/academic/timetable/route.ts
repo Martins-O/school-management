@@ -107,6 +107,20 @@ export async function POST(request: NextRequest) {
     if (!subject) return apiBadRequest('Subject not found');
     if (!teacher) return apiBadRequest('Teacher not found or not active');
 
+    const conflict = await Timetable.findOne({
+      schoolId,
+      dayOfWeek: data.dayOfWeek,
+      term: data.term,
+      academicYear: data.academicYear,
+      $or: [
+        { classId: data.classId },
+        { teacherId: data.teacherId },
+      ],
+      startTime: { $lt: data.endTime },
+      endTime: { $gt: data.startTime },
+    }).lean();
+    if (conflict) return apiBadRequest('Timetable clash: class or teacher already booked at this time');
+
     const entry = await Timetable.create({
       schoolId,
       classId: data.classId,

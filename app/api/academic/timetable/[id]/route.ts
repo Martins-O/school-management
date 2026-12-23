@@ -61,6 +61,34 @@ export async function PATCH(
       if (!teacher) return apiBadRequest('Teacher not found or not active');
     }
 
+    const existing = await Timetable.findOne({ _id: id, schoolId }).lean();
+    if (!existing) return apiNotFound('Timetable entry not found');
+
+    const merged = {
+      classId: data.classId ?? existing.classId,
+      teacherId: data.teacherId ?? existing.teacherId,
+      dayOfWeek: data.dayOfWeek ?? existing.dayOfWeek,
+      startTime: data.startTime ?? existing.startTime,
+      endTime: data.endTime ?? existing.endTime,
+      term: data.term ?? existing.term,
+      academicYear: data.academicYear ?? existing.academicYear,
+    };
+
+    const conflict = await Timetable.findOne({
+      _id: { $ne: id },
+      schoolId,
+      dayOfWeek: merged.dayOfWeek,
+      term: merged.term,
+      academicYear: merged.academicYear,
+      $or: [
+        { classId: merged.classId },
+        { teacherId: merged.teacherId },
+      ],
+      startTime: { $lt: merged.endTime },
+      endTime: { $gt: merged.startTime },
+    }).lean();
+    if (conflict) return apiBadRequest('Timetable clash: class or teacher already booked at this time');
+
     const entry = await Timetable.findOneAndUpdate(
       { _id: id, schoolId },
       { $set: data },
