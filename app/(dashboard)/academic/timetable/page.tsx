@@ -280,7 +280,7 @@ export default function TimetablePage() {
           className="text-3xl font-extrabold text-text-primary tracking-tight"
           style={{ fontFamily: 'var(--font-dm-serif-display)' }}
         >
-          Class Scheduling Timetable
+          Timetable Calendar
         </h1>
         <p className="text-sm text-text-secondary mt-1">
           Plan, view, and coordinate weekly subject slots, teacher assignments, and time grids.
@@ -426,7 +426,8 @@ export default function TimetablePage() {
                               <button
                                 type="button"
                                 onClick={() => openCreateModal(day, slot.startTime, slot.endTime)}
-                                className="w-full h-full flex items-center justify-center rounded-xl border border-dashed border-border text-text-muted opacity-0 group-hover:opacity-100 hover:border-primary hover:text-primary transition-all hover:bg-primary/5"
+                                className="w-full h-full flex items-center justify-center rounded-xl border border-dashed border-border text-text-muted opacity-40 hover:opacity-100 hover:border-primary hover:text-primary transition-all hover:bg-primary/5"
+                                title="Add entry"
                               >
                                 <Plus className="h-4 w-4" />
                               </button>
