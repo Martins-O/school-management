@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
       {
         $group: {
           _id: '$studentId',
-          firstFeeId: { $first: '$_id' },
+          fees: { $push: { _id: '$_id', status: '$status', dueDate: '$dueDate' } },
           studentFirstName: { $first: '$student.firstName' },
           studentLastName: { $first: '$student.lastName' },
           studentLevel: { $first: '$student.level' },
@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
 
     const summaries = results.map((r: Record<string, unknown>) => ({
       studentId: r._id,
-      feeId: r.firstFeeId,
+      feeId: (r.fees as Array<{ _id: unknown; status: string }> | undefined)?.find((f) => f.status !== 'PAID')?._id,
       firstName: r.studentFirstName,
       lastName: r.studentLastName,
       level: r.studentLevel,
