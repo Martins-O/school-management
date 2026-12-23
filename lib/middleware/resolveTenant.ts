@@ -8,9 +8,31 @@ export const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin']);
 // e.g. project.vercel.app → main app, slug.project.vercel.app → tenant.
 const TWO_PART_PLATFORMS = ['vercel.app', 'onrender.com'];
 
+function isIpAddress(host: string): boolean {
+  const hostname = host.split(':')[0];
+  // IPv6
+  if (hostname.includes(':')) return true;
+  const parts = hostname.split('.');
+  if (parts.length !== 4) return false;
+  return parts.every((p) => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+}
+
+function isPrivateIp(ip: string): boolean {
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return false;
+  const [a, b] = ip.split('.').map(Number);
+  if (a === 10) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 127) return true;
+  return false;
+}
+
 export function parseSubdomain(host: string): string | null {
   if (!host) return null;
   const hostname = host.split(':')[0];
+  // IP addresses have no tenant subdomain; the slug must come from the query
+  // string (e.g. when developing against a LAN IP for mobile access).
+  if (isIpAddress(host)) return null;
   const parts = hostname.split('.');
 
   // Local dev: slug.localhost is a subdomain
@@ -50,6 +72,13 @@ export function isAllowedHost(hostname: string): boolean {
   // Loopback / local development.
   if (host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1') {
     return true;
+  }
+
+  // Development only: allow private LAN IPs so the dev server can be reached
+  // from mobile devices on the same network. Never allowed in production, to
+  // keep the SSRF guard intact.
+  if (process.env.NODE_ENV === 'development') {
+    if (isPrivateIp(host)) return true;
   }
 
   // The configured production platform domain and any of its subdomains.
