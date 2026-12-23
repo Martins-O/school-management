@@ -54,6 +54,10 @@ export async function GET(
       .select('academicYearConfig')
       .lean();
 
+    const cls = student.classId
+      ? await Class.findOne({ _id: student.classId, schoolId }).select('name').lean()
+      : null;
+
     let attendanceSummary = { present: 0, absent: 0, late: 0, excused: 0, total: 0 };
 
     if (school?.academicYearConfig?.terms?.length) {
@@ -106,7 +110,7 @@ export async function GET(
         )?.name || school.academicYearConfig.terms[0].name)
       : 'Current term';
 
-    return apiSuccess({ student, attendanceSummary, term: termName });
+    return apiSuccess({ student, className: (cls as { name?: string } | null)?.name ?? 'N/A', attendanceSummary, term: termName });
   } catch (error) {
     logger.error('students', 'GET /api/students/[id] failed', error);
     return apiServerError();

@@ -31,52 +31,45 @@ export function IdCardPreviewModal({ studentId, studentNumber, studentName, onCl
   const [error, setError] = useState('');
   const [card, setCard] = useState<CardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const [studRes, schoolRes, classesRes] = await Promise.all([
+        const [studRes, schoolRes] = await Promise.all([
           fetch(`/api/students/${studentId}`),
           fetch('/api/school'),
-          fetch('/api/classes?limit=200'),
         ]);
         const studJson = await studRes.json().catch(() => null);
         const schoolJson = await schoolRes.json().catch(() => null);
-        const classesJson = await classesRes.json().catch(() => null);
 
         const student = studJson?.data?.student ?? studJson?.student;
         const school = schoolJson?.data?.school ?? schoolJson?.school;
-        const classes = classesJson?.data?.classes ?? classesJson?.classes ?? [];
-        const cls = Array.isArray(classes) ? classes.find((c: { _id: string }) => c._id === student?.classId) : null;
 
-        if (!cancelled && student) {
+        if (!studRes.ok || !student) {
+          throw new Error(studJson?.error || 'Failed to load student');
+        }
+        if (!schoolRes.ok || !school) {
+          throw new Error(schoolJson?.error || 'Failed to load school');
+        }
+
+        if (!cancelled) {
           setCard({
             studentNumber,
             firstName: student.firstName,
             lastName: student.lastName,
-            className: cls?.name ?? 'N/A',
+            className: studJson?.data?.className ?? studJson?.className ?? 'N/A',
             level: student.level,
             enrollmentYear: new Date(student.enrollmentDate).getFullYear().toString(),
             photoData: student.photoData,
-            schoolName: school?.name ?? '',
-            schoolAddress: school?.address ?? '',
+            schoolName: school.name ?? '',
+            schoolAddress: school.address ?? '',
           });
         }
-      } catch {
-        // Preview falls back to the minimal data we already have.
+      } catch (err) {
         if (!cancelled) {
-          const [first, ...rest] = studentName.split(' ');
-          setCard({
-            studentNumber,
-            firstName: first,
-            lastName: rest.join(' '),
-            className: 'N/A',
-            level: '',
-            enrollmentYear: '',
-            schoolName: '',
-            schoolAddress: '',
-          });
+          setLoadError(err instanceof Error ? err.message : 'Failed to load card details');
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -133,9 +126,17 @@ export function IdCardPreviewModal({ studentId, studentNumber, studentName, onCl
               className="relative overflow-hidden rounded-[12px] border border-slate-300 shadow-md"
               style={{ width: 320, height: 202, background: '#ffffff' }}
             >
-              {loading || !card ? (
+              {loading ? (
                 <div className="flex h-full w-full items-center justify-center text-sm text-text-muted">
                   <Loader2 className="h-5 w-5 animate-spin" />
+                </div>
+              ) : loadError ? (
+                <div className="flex h-full w-full items-center justify-center px-4 text-center text-sm text-danger">
+                  {loadError}
+                </div>
+              ) : !card ? (
+                <div className="flex h-full w-full items-center justify-center text-sm text-text-muted">
+                  No card data
                 </div>
               ) : (
                 <>
