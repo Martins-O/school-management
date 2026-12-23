@@ -14,7 +14,23 @@ import {
   ArrowRight,
   CalendarDays,
   Sparkles,
+  Search,
+  Plus,
+  Minus,
+  CreditCard,
+  Wallet,
+  MoreHorizontal,
+  Target,
 } from 'lucide-react';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 
 interface DashboardStats {
   totalStudents: number;
@@ -24,6 +40,7 @@ interface DashboardStats {
   attendanceToday: number;
   attendanceTotal: number;
   outstandingFees: number;
+  collectedThisTerm?: number;
   currency: string;
   recentAttendance: { name: string; status: string; date: string }[];
   upcomingTimetable: { day: string; time: string; subject: string; class: string }[];
@@ -33,6 +50,30 @@ interface DashboardStats {
     attendance: number;
     fees: number;
   };
+}
+
+interface FeeRow {
+  _id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  description: string;
+  createdAt: string;
+  studentId?: { firstName: string; lastName: string } | null;
+  feeStructureId?: { name: string } | null;
+}
+
+interface FeeStructureRow {
+  _id: string;
+  name: string;
+  amount: number;
+  currency: string;
+  applicableTo: string;
+  isActive: boolean;
+}
+
+interface AnalyticsData {
+  attendanceTrend?: { month: string; present: number; absent: number }[];
 }
 
 function StatCardSkeleton() {
@@ -82,6 +123,10 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [fees, setFees] = useState<FeeRow[]>([]);
+  const [feeStructures, setFeeStructures] = useState<FeeStructureRow[]>([]);
+
   useEffect(() => {
     async function loadDashboard() {
       setLoading(true);
@@ -101,7 +146,32 @@ export default function DashboardPage() {
       }
     }
     loadDashboard();
-  }, []);
+
+    // Load analytics for the statistic chart
+    fetch('/api/analytics')
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success) setAnalytics(json.data);
+      })
+      .catch(() => {});
+
+    // Load recent transactions (admin only)
+    if (isAdmin) {
+      fetch('/api/finance/fees?limit=8')
+        .then((r) => r.json())
+        .then((json) => {
+          if (json.success) setFees(json.data.fees ?? []);
+        })
+        .catch(() => {});
+
+      fetch('/api/finance/fee-structures?limit=4')
+        .then((r) => r.json())
+        .then((json) => {
+          if (json.success) setFeeStructures(json.data.structures ?? []);
+        })
+        .catch(() => {});
+    }
+  }, [isAdmin]);
 
   const attendanceRate =
     stats && stats.attendanceTotal > 0
@@ -112,9 +182,11 @@ export default function DashboardPage() {
     if (value === 0) return null;
     const isPositive = value > 0;
     return (
-      <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-        isPositive ? 'bg-success-light text-success' : 'bg-danger-light text-danger'
-      }`}>
+      <span
+        className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+          isPositive ? 'bg-success-light text-success' : 'bg-danger-light text-danger'
+        }`}
+      >
         {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
         {Math.abs(value)}%
       </span>
@@ -123,6 +195,14 @@ export default function DashboardPage() {
 
   const userName = session?.user?.firstName || 'Principal';
   const currency = stats?.currency || '';
+
+  const chartData = (analytics?.attendanceTrend ?? []).slice(-8).map((d) => ({
+    name: d.month,
+    present: d.present,
+    absent: d.absent,
+  }));
+
+  const outstandingTotal = stats?.outstandingFees ?? 0;
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 duration-300">
@@ -143,8 +223,8 @@ export default function DashboardPage() {
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">
               {isTeacher
-                ? 'Here is today’s snapshot of your classes, attendance, and upcoming lessons.'
-                : 'Here is today’s snapshot of students, attendance, staff, and fee collections across your school.'}
+                ? "Here is today’s snapshot of your classes, attendance, and upcoming lessons."
+                : "Here is today’s snapshot of students, attendance, staff, and fee collections across your school."}
             </p>
           </div>
 
@@ -173,7 +253,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Stats grid */}
+      {/* Metric cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {loading ? (
           <>
@@ -269,7 +349,11 @@ export default function DashboardPage() {
                 </p>
                 <div className="mt-1.5 flex items-end justify-between gap-2">
                   <h2 className="truncate font-display text-[28px] font-semibold leading-none tracking-tight text-text-primary">
-                    {currency ? `${currency} ` : ''}{stats?.outstandingFees?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
+                    {currency ? `${currency} ` : ''}
+                    {stats?.outstandingFees?.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }) ?? '0.00'}
                   </h2>
                   <ArrowRight className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-dark" />
                 </div>
@@ -300,7 +384,272 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {/* Activity panels */}
+      {/* Statistic chart + card widget */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs lg:col-span-2">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold text-text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-light text-primary">
+                <TrendingUp className="h-4 w-4" />
+              </span>
+              Statistic
+            </h2>
+            <span className="text-xs font-medium text-text-muted">Attendance trend</span>
+          </div>
+          {chartData.length === 0 ? (
+            <div className="flex h-64 items-center justify-center text-sm text-text-muted">
+              No attendance data yet.
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="presentGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#437EF7" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#437EF7" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#EAECF0" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#878D97' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#878D97' }} axisLine={false} tickLine={false} width={32} />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: 12,
+                      border: '1px solid #EAECF0',
+                      fontSize: 12,
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="present"
+                    stroke="#437EF7"
+                    strokeWidth={2}
+                    fill="url(#presentGrad)"
+                    name="Present"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="absent"
+                    stroke="#F04438"
+                    strokeWidth={2}
+                    fill="transparent"
+                    name="Absent"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* Card widget */}
+        <div className="flex flex-col gap-4">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary-dark p-6 text-white shadow-lg">
+            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                  School wallet
+                </span>
+                <CreditCard className="h-5 w-5 text-white/70" />
+              </div>
+              <p className="mt-4 text-[11px] font-medium text-white/60">Outstanding balance</p>
+              <h3 className="mt-1 font-display text-[28px] font-semibold leading-none tracking-tight">
+                {currency ? `${currency} ` : ''}
+                {outstandingTotal.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </h3>
+              <div className="mt-6 flex gap-2.5">
+                <button
+                  onClick={() => router.push('/finance')}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
+                >
+                  <Plus className="h-4 w-4" /> Top up
+                </button>
+                <button
+                  onClick={() => router.push('/finance')}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/[0.08] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+                >
+                  <Minus className="h-4 w-4" /> Withdraw
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-light text-success">
+                <Wallet className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">
+                  Collected this term
+                </p>
+                <p className="mt-0.5 font-display text-[20px] font-semibold text-text-primary">
+                  {currency ? `${currency} ` : ''}
+                  {(stats?.collectedThisTerm ?? 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Transaction list + saving plans */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs lg:col-span-2">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold text-text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-info-light text-info">
+                <Banknote className="h-4 w-4" />
+              </span>
+              Transaction
+            </h2>
+            <button
+              onClick={() => router.push('/finance')}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              View all
+            </button>
+          </div>
+
+          {loading ? (
+            <TableSkeleton rows={6} />
+          ) : !isAdmin ? (
+            <div className="py-12 text-center">
+              <p className="text-sm font-semibold text-text-primary">Finance is admin-only</p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Ask your school admin for fee details.
+              </p>
+            </div>
+          ) : fees.length === 0 ? (
+            <div className="py-12 text-center">
+              <p className="text-sm font-semibold text-text-primary">No transactions yet</p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Invoices will appear here once generated.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {fees.map((fee) => {
+                const name = fee.studentId
+                  ? `${fee.studentId.firstName} ${fee.studentId.lastName}`
+                  : 'Student';
+                const initials = name
+                  .split(' ')
+                  .map((n) => n[0])
+                  .slice(0, 2)
+                  .join('');
+                const statusColor =
+                  fee.status === 'PAID'
+                    ? 'bg-success-light text-success'
+                    : fee.status === 'PARTIAL'
+                    ? 'bg-warning-light text-warning'
+                    : 'bg-danger-light text-danger';
+                return (
+                  <div
+                    key={fee._id}
+                    className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-light text-[11px] font-semibold text-primary">
+                        {initials}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-text-primary">{name}</p>
+                        <p className="truncate text-[11px] text-text-secondary">
+                          {fee.feeStructureId?.name ?? fee.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${statusColor}`}>
+                        {fee.status}
+                      </span>
+                      <span className="font-mono text-sm font-semibold text-text-primary">
+                        {fee.currency ? `${fee.currency} ` : ''}
+                        {fee.amount.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Saving plans */}
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold text-text-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-light text-accent-dark">
+                <Target className="h-4 w-4" />
+              </span>
+              Saving plans
+            </h2>
+            <button
+              onClick={() => router.push('/finance')}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Manage
+            </button>
+          </div>
+
+          {loading ? (
+            <TableSkeleton rows={4} />
+          ) : !isAdmin ? (
+            <div className="py-8 text-center">
+              <p className="text-xs text-text-secondary">Admin only.</p>
+            </div>
+          ) : feeStructures.length === 0 ? (
+            <div className="py-8 text-center">
+              <p className="text-sm font-semibold text-text-primary">No fee structures</p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Create fee structures in Finance.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {feeStructures.slice(0, 4).map((fs) => (
+                <div
+                  key={fs._id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-text-primary">{fs.name}</p>
+                    <p className="text-[11px] text-text-muted">{fs.applicableTo}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-mono text-sm font-semibold text-text-primary">
+                      {fs.currency ? `${fs.currency} ` : ''}
+                      {fs.amount.toLocaleString('en-US')}
+                    </p>
+                    <span
+                      className={`mt-0.5 inline-flex rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                        fs.isActive
+                          ? 'bg-success-light text-success'
+                          : 'bg-background text-text-muted'
+                      }`}
+                    >
+                      {fs.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Recent attendance + upcoming lessons */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
           <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
@@ -326,7 +675,9 @@ export default function DashboardPage() {
                 <ClipboardCheck className="h-5 w-5" />
               </div>
               <p className="text-sm font-semibold text-text-primary">No attendance recorded today</p>
-              <p className="mt-1 text-xs text-text-secondary">Records will appear here as teachers mark their registers.</p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Records will appear here as teachers mark their registers.
+              </p>
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -334,7 +685,11 @@ export default function DashboardPage() {
                 <div key={i} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-[11px] font-semibold text-primary">
-                      {item.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                      {item.name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .slice(0, 2)
+                        .join('')}
                     </span>
                     <span className="truncate text-sm font-semibold text-text-primary">{item.name}</span>
                   </div>
@@ -374,7 +729,9 @@ export default function DashboardPage() {
                 <CalendarDays className="h-5 w-5" />
               </div>
               <p className="text-sm font-semibold text-text-primary">No scheduled lessons</p>
-              <p className="mt-1 text-xs text-text-secondary">Timetable slots will appear here once lessons are added.</p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Timetable slots will appear here once lessons are added.
+              </p>
             </div>
           ) : (
             <div className="divide-y divide-border">

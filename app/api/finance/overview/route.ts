@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import connectDB from '@/lib/db/connect';
 import Fee from '@/lib/models/Fee';
 import School from '@/lib/models/School';
+import { getCollectedTotal } from '@/lib/finance/collectedTotal';
 
 import {
   apiSuccess,
@@ -44,15 +45,6 @@ export async function GET(request: NextRequest) {
         $group: {
           _id: null,
           totalInvoiced: { $sum: '$amount' },
-          totalPaidAmount: {
-            $sum: {
-              $reduce: {
-                input: '$payments',
-                initialValue: 0,
-                in: { $add: ['$$value', '$$this.amount'] },
-              },
-            },
-          },
           feeCount: { $sum: 1 },
           overdueCount: {
             $sum: {
@@ -72,9 +64,12 @@ export async function GET(request: NextRequest) {
       },
     ];
 
-    const overviewResult = await Fee.aggregate(overviewPipeline);
-    const stats = overviewResult[0] || { totalInvoiced: 0, totalPaidAmount: 0, feeCount: 0, overdueCount: 0 };
-    const outstandingAmount = stats.totalInvoiced - stats.totalPaidAmount;
+    const [overviewResult, totalCollected] = await Promise.all([
+      Fee.aggregate(overviewPipeline),
+      getCollectedTotal(schoolId, currentYear),
+    ]);
+    const stats = overviewResult[0] || { totalInvoiced: 0, feeCount: 0, overdueCount: 0 };
+    const outstandingAmount = stats.totalInvoiced - totalCollected;
 
     const recentOutstanding = await Fee.aggregate([
       { $match: { ...matchFilter, status: { $ne: 'PAID' } } },
@@ -128,7 +123,7 @@ export async function GET(request: NextRequest) {
 
     return apiSuccess({
       totalInvoiced: stats.totalInvoiced,
-      totalCollected: stats.totalPaidAmount,
+      totalCollected,
       outstandingAmount,
       overdueCount: stats.overdueCount,
       currency,

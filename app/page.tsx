@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useTheme } from 'next-themes';
 import {
   Users,
   BookOpen,
@@ -18,6 +19,8 @@ import {
   X,
   Sparkles,
   ChevronDown,
+  Sun,
+  Moon,
   CalendarDays,
   ScrollText,
   Layers,
@@ -66,6 +69,9 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState('students');
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const featuresTabs: FeatureTab[] = [
     {
@@ -332,6 +338,14 @@ export default function Home() {
           </nav>
 
           <div className="hidden items-center gap-1 md:flex">
+            <button
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary transition-colors hover:border-border-strong hover:bg-background hover:text-text-primary"
+              title={`Switch to ${mounted && theme === 'dark' ? 'light' : 'dark'} mode`}
+              aria-label="Toggle color theme"
+            >
+              {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <Link
               href="/portal"
               className="rounded-xl px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:bg-ink/5 hover:text-text-primary"
@@ -366,6 +380,16 @@ export default function Home() {
 
         {mobileMenuOpen && (
           <div id="mobile-menu" className="border-t border-border bg-background px-5 py-4 shadow-lg md:hidden">
+            <div className="mb-3 flex justify-end">
+              <button
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary transition-colors hover:border-border-strong hover:bg-background hover:text-text-primary"
+                title={`Switch to ${mounted && theme === 'dark' ? 'light' : 'dark'} mode`}
+                aria-label="Toggle color theme"
+              >
+                {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            </div>
             <nav aria-label="Mobile" className="flex flex-col gap-1 text-sm font-medium text-text-secondary">
               {navLinks.map((link) => (
                 <a

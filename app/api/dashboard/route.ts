@@ -14,6 +14,7 @@ import '@/lib/models/Subject';
 import '@/lib/models/Class';
 import { apiSuccess, apiUnauthorized, apiForbidden, apiServerError } from '@/lib/api/response';
 import { getSchoolId } from '@/lib/api/tenant';
+import { getCollectedTotal } from '@/lib/finance/collectedTotal';
 
 export async function GET(request: NextRequest) {
   try {
@@ -65,6 +66,10 @@ export async function GET(request: NextRequest) {
       yesterdayAttendanceFilter.classId = { $in: teacherClassIds };
     }
 
+    const schoolData = await School.findById(schoolId).select('currency name academicYearConfig').lean();
+    const currentYear = (schoolData as unknown as { academicYearConfig?: { currentYear: string } })?.academicYearConfig?.currentYear;
+    const currency = (schoolData as unknown as { currency?: string })?.currency;
+
     const [
       studentCount,
       previousStudentCount,
@@ -76,9 +81,9 @@ export async function GET(request: NextRequest) {
       attendanceYesterdayTotal,
       feeAggregation,
       previousFeeAggregation,
-      schoolData,
       recentAttendanceRaw,
       timetableEntries,
+      collectedAggregation,
     ] = await Promise.all([
       Student.countDocuments(studentFilter),
       Student.countDocuments({ ...studentFilter, createdAt: { $lte: thirtyDaysAgo } } as Record<string, unknown>),
@@ -106,7 +111,6 @@ export async function GET(request: NextRequest) {
         { $match: { schoolId: new mongoose.Types.ObjectId(schoolId), status: { $ne: 'PAID' }, createdAt: { $lte: thirtyDaysAgo } } },
         { $group: { _id: null, totalOwed: { $sum: '$amount' } } },
       ]) : [],
-      School.findById(schoolId).select('currency name').lean(),
       Attendance.find(attendanceFilter)
         .populate('studentId', 'firstName lastName')
         .sort({ createdAt: -1 })
@@ -121,11 +125,12 @@ export async function GET(request: NextRequest) {
         .sort({ dayOfWeek: 1, startTime: 1 })
         .limit(10)
         .lean(),
+      isAdmin ? getCollectedTotal(schoolId, currentYear) : Promise.resolve(0),
     ]);
 
     const outstandingFees = isAdmin && feeAggregation.length > 0 ? feeAggregation[0].totalOwed : 0;
     const previousOutstandingFees = isAdmin && previousFeeAggregation.length > 0 ? previousFeeAggregation[0].totalOwed : 0;
-    const currency = (schoolData as unknown as Record<string, unknown>)?.currency as string | undefined;
+    const collectedThisTerm = isAdmin ? (collectedAggregation as unknown as number) : 0;
 
     const computeTrend = (current: number, previous: number): number => {
       if (previous === 0) return current > 0 ? 100 : 0;
@@ -168,6 +173,7 @@ export async function GET(request: NextRequest) {
       attendanceToday: attendanceToday,
       attendanceTotal: attendanceTotal,
       outstandingFees,
+      collectedThisTerm,
       currency,
       recentAttendance,
       upcomingTimetable,

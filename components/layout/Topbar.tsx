@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { Menu, User, Settings, LogOut, Sun, Moon, ChevronDown } from 'lucide-react';
+import { Menu, User, Settings, LogOut, Sun, Moon, ChevronDown, Search } from 'lucide-react';
 import { NotificationBell } from '@/components/modules/notifications/NotificationBell';
 import { useEffect, useState, useRef } from 'react';
 import { useTheme } from 'next-themes';
@@ -142,6 +142,23 @@ export function Topbar({ onMenuClick }: TopbarProps) {
           {description && (
             <p className="hidden truncate text-[11px] font-medium text-text-muted sm:block">{description}</p>
           )}
+        </div>
+      </div>
+
+      <div className="hidden max-w-md flex-1 items-center md:flex">
+        <div className="relative w-full">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+          <input
+            type="search"
+            placeholder="Search students, staff, classes..."
+            className="w-full rounded-xl border border-border bg-background/60 py-2 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/10"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                const q = (e.target as HTMLInputElement).value.trim();
+                if (q) router.push(`/students?search=${encodeURIComponent(q)}`);
+              }
+            }}
+          />
         </div>
       </div>
 

@@ -1,7 +1,10 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 
 /** @type {import('next').NextConfig} */
+const isDev = process.env.NODE_ENV === 'development';
+
 const nextConfig = {
+  ...(isDev ? { allowedDevOrigins: ['192.168.100.40', 'localhost'] } : {}),
   // `next build` and `next dev` shared `.next/` and corrupted each other's
   // module registry whenever both ran (symptom: "__webpack_modules__[moduleId]
   // is not a function" in the browser, or a 500 from an API route that was fine
@@ -28,13 +31,10 @@ const nextConfig = {
             value: 'strict-origin-when-cross-origin',
           },
           {
-            key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload',
-          },
-          {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
           },
+          ...(isDev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' }]),
         ],
       },
     ];
