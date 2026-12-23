@@ -130,6 +130,21 @@ describe('Timetable — role and tenant isolation', () => {
     expect(await Timetable.countDocuments({})).toBe(0);
   });
 
+  it('rejects a clashing entry for the same teacher', async () => {
+    await POST(
+      createPostRequest('http://localhost/api/academic/timetable', entryBody(teacherA._id.toString()))
+    );
+
+    const res = await POST(
+      createPostRequest('http://localhost/api/academic/timetable', entryBody(teacherA._id.toString()))
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(body.error).toContain('clash');
+    expect(await Timetable.countDocuments({})).toBe(1);
+  });
+
   it('creates an entry for a teacher in the same school and scopes it to the tenant', async () => {
     const res = await POST(
       createPostRequest('http://localhost/api/academic/timetable', entryBody(teacherA._id.toString()))
