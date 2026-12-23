@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { canAuthenticate, SKIP_REASON } from './helpers/auth';
+import { canAuthenticate, signIn, SKIP_REASON } from './helpers/auth';
 
 test.describe('Sign-in form', () => {
   test('renders labelled email and password fields', async ({ page }) => {
@@ -74,10 +74,7 @@ test.describe('Signed-in session', () => {
   test.skip(!canAuthenticate(), SKIP_REASON);
 
   test('valid credentials establish a dashboard session', async ({ page }) => {
-    await page.goto(`/auth/login?slug=${process.env.TEST_SCHOOL_SLUG}`);
-    await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
-    await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
-    await page.click('button[type="submit"]');
+    await signIn(page, process.env.TEST_ADMIN_EMAIL!, process.env.TEST_ADMIN_PASSWORD!);
 
     // Web-first wait instead of a fixed sleep.
     await page.waitForURL(/\/(dashboard|students|classes)/, { timeout: 20_000 });

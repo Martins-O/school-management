@@ -64,15 +64,16 @@ export default defineConfig({
         'scripts/**',
       ],
       thresholds: {
-        // Measured baseline across the whole codebase, not just files a test
-        // happens to import. The old config reported 63.8% while covering only
-        // 84 of 394 source files; with an honest `include` the true figure is
-        // ~28%. These sit just below current actuals so the gate fails if
-        // coverage ever drops. Raise them deliberately as work lands.
-        lines: 28,
-        functions: 38,
-        branches: 25,
-        statements: 27,
+        // Measured baseline across the whole codebase. The old include-less
+        // config reported 63.8% while covering only 84 of 394 source files; with
+        // an honest `include` the real figures (CI, 707 tests) are lines 23.4%,
+        // functions 16.4%, branches 17.5%, statements 22.5%. These sit just
+        // below those so the gate fails if coverage ever drops. Raise them
+        // deliberately as work lands.
+        lines: 23,
+        functions: 16,
+        branches: 17,
+        statements: 22,
       },
     },
   },

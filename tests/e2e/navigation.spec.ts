@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { canAuthenticate, SKIP_REASON } from './helpers/auth';
+import { canAuthenticate, signIn, SKIP_REASON } from './helpers/auth';
 
 test.describe('Public pages', () => {
   test('landing page renders the hero and a primary call to action', async ({ page }) => {
@@ -56,10 +56,7 @@ test.describe('Signed-in navigation', () => {
   test.skip(!canAuthenticate(), SKIP_REASON);
 
   test('sidebar navigation is present after sign-in', async ({ page }) => {
-    await page.goto(`/auth/login?slug=${process.env.TEST_SCHOOL_SLUG}`);
-    await page.fill('input[name="email"]', process.env.TEST_ADMIN_EMAIL!);
-    await page.fill('input[name="password"]', process.env.TEST_ADMIN_PASSWORD!);
-    await page.click('button[type="submit"]');
+    await signIn(page, process.env.TEST_ADMIN_EMAIL!, process.env.TEST_ADMIN_PASSWORD!);
 
     await page.waitForURL(/\/(dashboard|students|classes)/, { timeout: 20_000 });
     await expect(page.locator('nav, aside').first()).toBeVisible();

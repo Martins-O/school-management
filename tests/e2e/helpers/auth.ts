@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 
 /**
  * Credentials for the seeded E2E tenant. Supplied via environment so no real
@@ -26,6 +26,33 @@ export function canAuthenticate(): boolean {
 
 export const SKIP_REASON =
   'Requires a seeded tenant: set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD and TEST_SCHOOL_SLUG.';
+
+/**
+ * Wait for React to hydrate the page.
+ *
+ * In CI, WebKit can finish loading the page before React attaches its
+ * listeners. `page.fill` then sets the DOM value without updating component
+ * state, so the form submits empty credentials and stays on /auth/login.
+ * React marks hydrated DOM nodes with `__react*` properties.
+ */
+export async function waitForHydration(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const form = document.querySelector('form');
+      return form !== null && Object.keys(form).some((key) => key.startsWith('__react'));
+    },
+    { timeout: 15_000 }
+  );
+}
+
+/**Open the login page for the seeded tenant, fill the form and submit it. */
+export async function signIn(page: Page, email: string, password: string): Promise<void> {
+  await page.goto(`/auth/login?slug=${E2E_SLUG}`);
+  await waitForHydration(page);
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
+  await page.click('button[type="submit"]');
+}
 
 /**
  * Sign in through NextAuth's credentials provider and return a request context
