@@ -45,7 +45,7 @@ export default function FinanceOverviewPage() {
         <div>
           <h1
             className="text-3xl font-extrabold text-text-primary tracking-tight"
-            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+            style={{ fontFamily: 'var(--font-display)' }}
           >
             Financial Overview Ledger
           </h1>

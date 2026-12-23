@@ -97,7 +97,7 @@ export default function AttendanceLandingPage() {
         <div>
           <h1
             className="text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight"
-            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+            style={{ fontFamily: 'var(--font-display)' }}
           >
             Attendance Register
             {isAdmin && (

@@ -55,10 +55,10 @@ const config: Config = {
         cream: "rgb(var(--color-cream-rgb) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-dm-serif-display)", "Georgia", "serif"],
-        heading: ["var(--font-dm-serif-display)", "Georgia", "serif"],
-        mono: ["var(--font-jetbrains-mono)", "Menlo", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        heading: ["var(--font-display)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "Menlo", "monospace"],
       },
       fontSize: {
         xs: ["11px", "16px"],
@@ -94,11 +94,11 @@ const config: Config = {
         full: "9999px",
       },
       boxShadow: {
-        xs: "0 1px 2px rgba(23, 33, 30, 0.05)",
-        sm: "0 1px 3px rgba(23, 33, 30, 0.06), 0 1px 2px rgba(23, 33, 30, 0.04)",
-        md: "0 8px 24px -12px rgba(23, 33, 30, 0.16), 0 2px 6px rgba(23, 33, 30, 0.04)",
-        lg: "0 20px 45px -20px rgba(23, 33, 30, 0.24), 0 4px 12px rgba(23, 33, 30, 0.05)",
-        xl: "0 32px 70px -30px rgba(12, 45, 38, 0.35), 0 8px 20px rgba(23, 33, 30, 0.08)",
+        xs: "var(--shadow-sm)",
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        xl: "var(--shadow-lg)",
       },
       backdropBlur: {
         xs: "2px",

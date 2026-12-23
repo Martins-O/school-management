@@ -299,7 +299,7 @@ export default function StudentProfilePage() {
           <div>
             <h1
               className="text-2xl font-semibold text-text-primary"
-              style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+              style={{ fontFamily: 'var(--font-display)' }}
             >
               {student.firstName} {student.lastName}
             </h1>

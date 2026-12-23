@@ -151,7 +151,7 @@ export default function ClassDetailPage() {
               <GraduationCap className="w-4 h-4" />
               {isPrimary ? 'Primary Education' : 'Secondary Education'}
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-dm-serif-display)' }}>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
               {cls.name}
             </h1>
             <div className="flex items-center gap-4 text-on-primary/80">

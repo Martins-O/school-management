@@ -267,7 +267,7 @@ export default function StaffListPage() {
         <div>
           <h1
             className="text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight"
-            style={{ fontFamily: 'var(--font-dm-serif-display)' }}
+            style={{ fontFamily: 'var(--font-display)' }}
           >
             School Staff
             <span className="text-sm font-semibold px-3 py-1 bg-primary/10 text-primary rounded-full border border-primary/20">

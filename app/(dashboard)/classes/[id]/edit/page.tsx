@@ -163,7 +163,7 @@ export default function EditClassPage() {
             <Edit3 className="w-7 h-7 text-on-primary" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-dm-serif-display)' }}>
+            <h1 className="text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
               Edit Class Settings
             </h1>
             <p className="text-on-primary/75 mt-1 font-medium">Update the academic details for this class.</p>

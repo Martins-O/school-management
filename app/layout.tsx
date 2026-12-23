@@ -6,21 +6,21 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const dmSans = Plus_Jakarta_Sans({
+const sansFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-sans",
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const dmSerifDisplay = Fraunces({
+const displayFont = Fraunces({
   subsets: ["latin"],
-  variable: "--font-dm-serif-display",
+  variable: "--font-display",
   weight: ["400", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-mono",
   weight: ["400", "500"],
 });
 
@@ -44,7 +44,7 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${dmSans.variable} ${dmSerifDisplay.variable} ${jetbrainsMono.variable}`}
+      className={`${sansFont.variable} ${displayFont.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased">
         <Providers nonce={nonce}>{children}</Providers>
