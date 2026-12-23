@@ -296,22 +296,31 @@ export default function TimetablePage() {
       {/* Class Selector card */}
       <div className="bg-surface border border-border/80 rounded-2xl p-5 shadow-xs flex items-center justify-between">
         {isAdmin ? (
-          <div className="w-72">
-            <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
-              Active Class Roster
-            </label>
-            <Select
-              value={selectedClass}
-              onChange={(e) => setSelectedClass(e.target.value)}
-              options={[
-                { value: '', label: 'Select class stream...' },
-                ...classes.map((c) => ({
-                  value: c._id,
-                  label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
-                })),
-              ]}
-              className="w-full"
-            />
+          <div className="flex items-center gap-4">
+            <div className="w-72">
+              <label className="text-xs uppercase font-extrabold tracking-wider text-text-secondary mb-1.5 block">
+                Active Class Roster
+              </label>
+              <Select
+                value={selectedClass}
+                onChange={(e) => setSelectedClass(e.target.value)}
+                options={[
+                  { value: '', label: 'Select class stream...' },
+                  ...classes.map((c) => ({
+                    value: c._id,
+                    label: `${c.name} (${c.level === 'PRIMARY' ? 'Primary' : 'Secondary'})`,
+                  })),
+                ]}
+                className="w-full"
+              />
+            </div>
+            <Button
+              variant="primary"
+              onClick={() => openCreateModal(1, '08:00', '09:00')}
+              disabled={!selectedClass}
+            >
+              <Plus className="h-4 w-4" /> Add Entry
+            </Button>
           </div>
         ) : (
           <div className="flex items-center gap-3 text-sm text-text-secondary">
@@ -341,9 +350,16 @@ export default function TimetablePage() {
           <p className="text-sm font-bold text-text-secondary">No timetable records configured.</p>
           <p className="text-xs text-text-muted mt-0.5">
             {isAdmin && selectedClass 
-              ? 'Add weekly entries by clicking the placeholder slots.' 
+              ? 'Add weekly entries using the button below.' 
               : 'Select a class above to populate the weekly schedule.'}
           </p>
+          {isAdmin && selectedClass && (
+            <div className="mt-4">
+              <Button variant="primary" onClick={() => openCreateModal(1, '08:00', '09:00')}>
+                <Plus className="h-4 w-4" /> Add Entry
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         /* Table timetable ledger card */
