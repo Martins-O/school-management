@@ -169,6 +169,7 @@ export default function StudentListPage() {
 
   // Compute visual stats based on the currently loaded school and student contexts
   const totalStudentsCount = pagination?.total ?? 0;
+  const schoolTotalCount = counts?.total ?? 0;
   const activeStudentsCount = counts?.active ?? 0;
   const primaryCount = counts?.primary ?? 0;
   const secondaryCount = counts?.secondary ?? 0;
@@ -290,7 +291,7 @@ export default function StudentListPage() {
           </div>
           <div className="mt-4">
             <h3 className="text-3xl font-black text-text-primary tracking-tight font-mono">
-              {totalStudentsCount ? `${Math.round((activeStudentsCount / totalStudentsCount) * 100)}%` : '0%'}
+              {schoolTotalCount ? `${Math.round((activeStudentsCount / schoolTotalCount) * 100)}%` : '0%'}
             </h3>
             <p className="text-[11px] text-text-secondary mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-warning" /> Fully active status

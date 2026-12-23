@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit;
 
-    const [students, total, activeCount, primaryCount, secondaryCount] = await Promise.all([
+    const [students, total, activeCount, primaryCount, secondaryCount, schoolTotal] = await Promise.all([
       Student.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -88,6 +88,7 @@ export async function GET(request: NextRequest) {
       Student.countDocuments({ schoolId, status: 'ACTIVE' }),
       Student.countDocuments({ schoolId, level: 'PRIMARY' }),
       Student.countDocuments({ schoolId, level: 'SECONDARY' }),
+      Student.countDocuments({ schoolId }),
     ]);
 
     return apiSuccess({
@@ -102,6 +103,7 @@ export async function GET(request: NextRequest) {
         active: activeCount,
         primary: primaryCount,
         secondary: secondaryCount,
+        total: schoolTotal,
       },
     });
   } catch (error) {
