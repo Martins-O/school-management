@@ -70,10 +70,10 @@ export default defineConfig({
         // previous floor to lock in the finance/timetable coverage gains.
         // Set a small buffer below the measured values so the gate fails if
         // coverage regresses, but does not flake on minor variance.
-        lines: 30,
-        functions: 18,
-        branches: 22,
-        statements: 29,
+        lines: 31,
+        functions: 19,
+        branches: 23,
+        statements: 30,
       },
     },
   },
