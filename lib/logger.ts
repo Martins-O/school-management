@@ -99,11 +99,32 @@ function log(level: LogLevel, module: string, message: string, ...args: unknown[
   // Sentry error reporting
   if (level === 'error' && process.env.SENTRY_DSN) {
     const errorArg = args.find((a) => a instanceof Error);
-    if (errorArg instanceof Error) {
-      Sentry.captureException(errorArg, { extra: entry.details });
-    } else {
-      Sentry.captureMessage(message, { level: 'error', extra: entry.details });
-    }
+    const capture = async () => {
+      let userId: string | undefined;
+      let schoolId: string | undefined;
+      if (process.env.NEXT_RUNTIME === 'nodejs') {
+        try {
+          const { getServerSession } = await import('next-auth');
+          const { authOptions } = await import('@/lib/auth/authOptions');
+          const session = await getServerSession(authOptions);
+          userId = session?.user?.id;
+          schoolId = session?.user?.schoolId;
+        } catch {
+          // No session available — skip attribution.
+        }
+      }
+      const opts = {
+        user: userId ? { id: userId } : undefined,
+        tags: schoolId ? { schoolId } : undefined,
+        extra: entry.details,
+      };
+      if (errorArg instanceof Error) {
+        Sentry.captureException(errorArg, opts);
+      } else {
+        Sentry.captureMessage(message, { level: 'error', ...opts });
+      }
+    };
+    void capture();
   }
 }
 

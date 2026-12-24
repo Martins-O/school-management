@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth/authOptions';
 import * as Sentry from '@sentry/nextjs';
 
 export interface ApiError {
@@ -69,6 +71,25 @@ export function handleApiError(error: unknown): { message: string; code: string;
   }
 
   console.error('Unhandled API error:', error);
-  Sentry.captureException(error);
+
+  // Attribute the event to the tenant/user from the session so triage in
+  // Sentry can be scoped per school.
+  const capture = async () => {
+    let userId: string | undefined;
+    let schoolId: string | undefined;
+    try {
+      const session = await getServerSession(authOptions);
+      userId = session?.user?.id;
+      schoolId = session?.user?.schoolId;
+    } catch {
+      // No session available (e.g. unauthenticated request) — skip attribution.
+    }
+    Sentry.captureException(error, {
+      user: userId ? { id: userId } : undefined,
+      tags: schoolId ? { schoolId } : undefined,
+    });
+  };
+  void capture();
+
   return { message: 'Internal server error', code: 'INTERNAL_ERROR', statusCode: 500 };
 }
