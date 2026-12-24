@@ -25,7 +25,8 @@ When reporting a vulnerability, please include:
 
 This application implements the following security measures:
 
-- Multi-tenant data isolation with `schoolId` scoping on all queries
+- Multi-tenant data isolation with `schoolId` scoping on all queries (enforced by `scripts/check-tenant-scope.ts`)
+- Sentry error tracking with tenant/user attribution (DSN-gated; disabled when unset)
 - Role-based access control (ADMIN, TEACHER, SUPER_ADMIN)
 - JWT authentication with short-lived sessions (15 minutes)
 - Rate limiting on all API endpoints

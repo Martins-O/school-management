@@ -4,7 +4,7 @@
 
 The School Management System is a multi-tenant SaaS application built with:
 
-- **Frontend**: React 18 + Next.js 14 (App Router)
+- **Frontend**: React 18 + Next.js 16 (App Router)
 - **Backend**: Next.js API Routes
 - **Database**: MongoDB (via Mongoose)
 - **Auth**: NextAuth.js (JWT strategy)

@@ -1,7 +1,7 @@
 # EDUControl — School Management System
 
 A multi-tenant, SaaS-based School Management System targeting primary and secondary
-schools. Built with **Next.js 14 (App Router)**, **MongoDB (Mongoose)**, **TypeScript (strict)**, and **Tailwind CSS**.
+schools. Built with **Next.js 16 (App Router)**, **MongoDB (Mongoose)**, **TypeScript (strict)**, and **Tailwind CSS**.
 
 ---
 
@@ -21,7 +21,7 @@ schools. Built with **Next.js 14 (App Router)**, **MongoDB (Mongoose)**, **TypeS
 
 ## Prerequisites
 
-- **Node.js 18+**
+- **Node.js 22+** (see `engines` in package.json)
 - **MongoDB** (local instance or [MongoDB Atlas](https://www.mongodb.com/atlas))
 - **npm**
 
@@ -93,6 +93,8 @@ On Windows, edit `C:\Windows\System32\drivers\etc\hosts` as Administrator.
 ```bash
 npm run dev
 ```
+
+> The dev server binds to `192.168.100.40:3002` (see `package.json`).
 
 ### 6. Seed the database (optional)
 
@@ -172,6 +174,11 @@ After submission, the school is provisioned, and you can log in at the chosen su
 | `EMAIL_FROM_ADDRESS`     | No       | `noreply@schoolmanagement.com` | Sender address for transactional emails                    |
 | `LOG_LEVEL`              | No       | `info`                  | Structured logger level: `trace`, `debug`, `info`, `warn`, `error` |
 | `SEED_TOKEN`             | No       | —                       | One-time token for provisioning super admin on production         |
+| `SENTRY_DSN`             | No       | —                       | Sentry DSN (server/edge). If unset, Sentry is disabled |
+| `NEXT_PUBLIC_SENTRY_DSN` | No       | —                       | Sentry DSN exposed to the browser client |
+| `SENTRY_ORG`             | No       | —                       | Sentry organization slug |
+| `SENTRY_PROJECT`         | No       | —                       | Sentry project slug |
+| `SENTRY_AUTH_TOKEN`      | No       | —                       | Sentry auth token for source map upload |
 
 All variables are documented in `.env.example`.
 
@@ -185,9 +192,12 @@ All variables are documented in `.env.example`.
 | `npm run build`                                                   | Create a production build               |
 | `npm start`                                                       | Start the production server             |
 | `npm run lint`                                                    | Run ESLint across the codebase          |
-| `npm test`                                                        | Run Vitest test suite                   |
+| `npm test`                                                        | Run Vitest test suite (unit + integration) |
 | `npm run seed`                                                    | Seed the database with two demo schools |
 | `npm run typecheck`                                               | Run TypeScript compiler check (`tsc --noEmit`) |
+| `npm run test:unit`                                               | Unit tests only (fast, no DB) |
+| `npm run test:integration`                                        | Integration tests only (in-memory MongoDB) |
+| `npm run test:coverage`                                           | All tests + coverage report |
 | `npx tsx --env-file .env.local scripts/drop-tenant.ts <schoolId>` | Delete all data for a specific tenant   |
 
 ---

@@ -584,9 +584,9 @@ making assumptions in code.
 
 ### Test Commands
 ```bash
-npm test                    # Unit + integration — 700 tests
-npm run test:unit           # Unit only — 633 tests (fast inner loop, no DB)
-npm run test:integration    # Integration only — 67 tests
+npm test                    # Unit + integration — 882 tests
+npm run test:unit           # Unit only — 696 tests (fast inner loop, no DB)
+npm run test:integration    # Integration only — 186 tests
 npm run test:coverage       # All tests + coverage report
 npm run test:e2e            # Playwright end-to-end
 npm run test:e2e:ui         # Playwright interactive UI
@@ -670,7 +670,7 @@ tests/
 
 ### Coverage Thresholds
 ```json
-{ "lines": 28, "functions": 38, "branches": 25, "statements": 27 }
+{ "lines": 31, "functions": 19, "branches": 23, "statements": 30 }
 ```
 Coverage is measured across `app/`, `lib/`, `utils/` and `hooks/` — not only
 files a test happens to import. The baseline is ~28% statements: **there is no

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js >= 20.0.0
+- Node.js >= 22.12.0
 - npm or yarn
 - MongoDB (local or Atlas)
 - Git
@@ -34,7 +34,8 @@ Required:
 - `NEXTAUTH_URL` - Application URL
 
 Optional:
-- `SENTRY_DSN` - Sentry error tracking
+- `SENTRY_DSN` - Sentry error tracking (server/edge)
+- `NEXT_PUBLIC_SENTRY_DSN` - Sentry DSN exposed to the browser client
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` - Email
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` - SMS (Twilio)
 - `AT_API_KEY`, `AT_USERNAME` - SMS (Africa's Talking)
@@ -47,9 +48,9 @@ npm run build        # Build for production
 npm start            # Start production server
 npm run lint         # Run ESLint
 npm run typecheck    # Run TypeScript compiler
-npm test             # Run all tests (408 tests)
-npm run test:unit    # Unit tests only (393 tests)
-npm run test:integration  # Integration tests only (15 tests)
+npm test             # Run all tests (882 tests)
+npm run test:unit    # Unit tests only (696 tests)
+npm run test:integration  # Integration tests only (186 tests)
 npm run test:coverage     # Tests with coverage report
 ```
 

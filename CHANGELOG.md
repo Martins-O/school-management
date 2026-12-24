@@ -7,6 +7,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Sentry client DSN exposure via `NEXT_PUBLIC_SENTRY_DSN`; client events verified end-to-end
+- Tenant/user attribution on Sentry events from `handleApiError` and `logger.error`
+- Centralized integration-test mocks in `tests/setup.ts` (removed hand-rolled next/server mock)
+- Unit tests for `utils/academicYear.ts` and `lib/validation/index.ts`
+- `scripts/export-tenant.ts` for per-tenant data export
 - Feature flags system with MongoDB-backed storage, percentage rollouts, and per-school allow/deny lists
 - Feature flag management UI (`/admin/feature-flags`)
 - Per-tenant (school-level) rate limiting with configurable requests-per-minute and burst limits
