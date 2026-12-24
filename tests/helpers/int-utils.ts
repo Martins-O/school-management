@@ -43,3 +43,11 @@ export function createDeleteRequest(url: string, headers?: Record<string, string
     headers: { 'Content-Type': 'application/json', ...headers },
   });
 }
+
+export function createPutRequest(url: string, body: unknown, headers?: Record<string, string>): NextRequest {
+  return new NextRequest(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  });
+}

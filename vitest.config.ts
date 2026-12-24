@@ -22,6 +22,7 @@ export default defineConfig({
   test: {
     globals: true,
     include: ['**/*.test.ts', '**/*.test.tsx'],
+    setupFiles: ['tests/setup.ts'],
     exclude: [
       '**/node_modules/**',
       '**/.next/**',
@@ -64,16 +65,15 @@ export default defineConfig({
         'scripts/**',
       ],
       thresholds: {
-        // Measured baseline across the whole codebase. The old include-less
-        // config reported 63.8% while covering only 84 of 394 source files; with
-        // an honest `include` the real figures (CI, 707 tests) are lines 23.4%,
-        // functions 16.4%, branches 17.5%, statements 22.5%. These sit just
-        // below those so the gate fails if coverage ever drops. Raise them
-        // deliberately as work lands.
-        lines: 24,
-        functions: 17,
-        branches: 18,
-        statements: 23,
+        // Measured baseline (npm run test:coverage): statements 31.63%,
+        // branches 24.19%, functions 19.94%, lines 32.8%. Raised above the
+        // previous floor to lock in the finance/timetable coverage gains.
+        // Set a small buffer below the measured values so the gate fails if
+        // coverage regresses, but does not flake on minor variance.
+        lines: 30,
+        functions: 18,
+        branches: 22,
+        statements: 29,
       },
     },
   },

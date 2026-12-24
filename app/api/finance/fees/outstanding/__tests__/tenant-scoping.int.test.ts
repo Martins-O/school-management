@@ -1,35 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
 
-vi.mock('next/server', () => ({
-  NextRequest: class MockNextRequest {
-    readonly nextUrl: URL;
-    readonly headers: Headers;
-    readonly url: string;
-    readonly method: string;
-    constructor(input: string | URL, init?: RequestInit & { headers?: HeadersInit }) {
-      this.url = typeof input === 'string' ? input : input.href;
-      this.nextUrl = new URL(this.url);
-      this.method = init?.method ?? 'GET';
-      this.headers = new Headers(init?.headers);
-    }
-    async json<T = unknown>(): Promise<T> {
-      return {} as T;
-    }
-    text(): string {
-      return '';
-    }
-  },
-  NextResponse: {
-    json: (data: unknown, init?: ResponseInit & { status?: number }) => ({
-      status: init?.status ?? 200,
-      json: async () => data,
-      headers: new Headers(init?.headers as HeadersInit),
-    }),
-  },
-}));
-
-vi.mock('next-auth', () => ({ getServerSession: vi.fn() }));
-
 import mongoose from 'mongoose';
 import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
