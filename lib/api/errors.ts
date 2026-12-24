@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import * as Sentry from '@sentry/nextjs';
 
 export interface ApiError {
   message: string;
@@ -68,5 +69,6 @@ export function handleApiError(error: unknown): { message: string; code: string;
   }
 
   console.error('Unhandled API error:', error);
+  Sentry.captureException(error);
   return { message: 'Internal server error', code: 'INTERNAL_ERROR', statusCode: 500 };
 }

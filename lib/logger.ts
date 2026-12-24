@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/nextjs';
+
 type LogLevel = 'info' | 'warn' | 'error';
 
 interface LogEntry {
@@ -93,6 +95,16 @@ function log(level: LogLevel, module: string, message: string, ...args: unknown[
 
   // Remote transport
   sendToWebhook(entry);
+
+  // Sentry error reporting
+  if (level === 'error' && process.env.SENTRY_DSN) {
+    const errorArg = args.find((a) => a instanceof Error);
+    if (errorArg instanceof Error) {
+      Sentry.captureException(errorArg, { extra: entry.details });
+    } else {
+      Sentry.captureMessage(message, { level: 'error', extra: entry.details });
+    }
+  }
 }
 
 export const logger = {
