@@ -156,6 +156,22 @@ for (const file of collectRouteFiles(API_ROOT)) {
     ts.forEachChild(node, visit);
   };
   visit(source);
+
+  // Strengthened aggregate guard: every $lookup sub-pipeline must also scope
+  // by schoolId, otherwise a tenant's join can leak rows from another tenant.
+  const lookupRegex = /\$lookup\s*:/g;
+  let m: RegExpExecArray | null;
+  while ((m = lookupRegex.exec(text)) !== null) {
+    const window = text.slice(m.index, m.index + 400);
+    if (!/\bschoolId\b/.test(window)) {
+      const line = text.slice(0, m.index).split('\n').length;
+      violations.push({
+        file: path.relative(process.cwd(), file),
+        line,
+        message: `$lookup has no schoolId filter (aggregate join may leak cross-tenant)`,
+      });
+    }
+  }
 }
 
 if (violations.length > 0) {

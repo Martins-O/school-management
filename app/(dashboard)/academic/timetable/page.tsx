@@ -93,12 +93,19 @@ export default function TimetablePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [selectedClass, setSelectedClass] = useState('');
-  const [selectedTerm, setSelectedTerm] = useState('');
-  const [view, setView] = useState<'week' | 'month'>('week');
-  const [weekOffset, setWeekOffset] = useState(0);
-  const [monthOffset, setMonthOffset] = useState(0);
+  const [selectedClass, setSelectedClass] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('timetable.selectedClass') || '' : ''));
+  const [selectedTerm, setSelectedTerm] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('timetable.selectedTerm') || '' : ''));
+  const [view, setView] = useState<'week' | 'month'>(() => (typeof window !== 'undefined' && localStorage.getItem('timetable.view') === 'month' ? 'month' : 'week'));
+  const [weekOffset, setWeekOffset] = useState(() => (typeof window !== 'undefined' ? Number(localStorage.getItem('timetable.weekOffset') || '0') : 0));
+  const [monthOffset, setMonthOffset] = useState(() => (typeof window !== 'undefined' ? Number(localStorage.getItem('timetable.monthOffset') || '0') : 0));
   const [selectedMonthDay, setSelectedMonthDay] = useState<Date | null>(null);
+
+  // Persist timetable view state to localStorage
+  useEffect(() => { if (typeof window !== 'undefined') localStorage.setItem('timetable.selectedClass', selectedClass); }, [selectedClass]);
+  useEffect(() => { if (typeof window !== 'undefined') localStorage.setItem('timetable.selectedTerm', selectedTerm); }, [selectedTerm]);
+  useEffect(() => { if (typeof window !== 'undefined') localStorage.setItem('timetable.view', view); }, [view]);
+  useEffect(() => { if (typeof window !== 'undefined') localStorage.setItem('timetable.weekOffset', String(weekOffset)); }, [weekOffset]);
+  useEffect(() => { if (typeof window !== 'undefined') localStorage.setItem('timetable.monthOffset', String(monthOffset)); }, [monthOffset]);
 
   // Modal state
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
@@ -365,6 +372,7 @@ export default function TimetablePage() {
         <div className="inline-flex rounded-xl border border-border bg-surface p-1 shadow-xs">
           <button
             type="button"
+            aria-label="Week view"
             onClick={() => setView('week')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${view === 'week' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}
           >
@@ -372,6 +380,7 @@ export default function TimetablePage() {
           </button>
           <button
             type="button"
+            aria-label="Month view"
             onClick={() => setView('month')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${view === 'month' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}
           >
@@ -473,13 +482,13 @@ export default function TimetablePage() {
         <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           {/* Week nav */}
           <div className="flex items-center justify-between px-5 py-3 border-b border-border/80 bg-background/40">
-            <button type="button" onClick={() => setWeekOffset((w) => w - 1)} className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
+            <button type="button" onClick={() => setWeekOffset((w) => w - 1)} aria-label="Previous week" className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-sm font-bold text-text-primary">
               {fmtDate(weekDays[0])} – {fmtDate(weekDays[4])}
             </span>
-            <button type="button" onClick={() => setWeekOffset((w) => w + 1)} className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
+            <button type="button" onClick={() => setWeekOffset((w) => w + 1)} aria-label="Next week" className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -575,11 +584,11 @@ export default function TimetablePage() {
         /* MONTH VIEW */
         <div className="bg-surface border border-border/80 rounded-2xl shadow-xs overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3 border-b border-border/80 bg-background/40">
-            <button type="button" onClick={() => setMonthOffset((m) => m - 1)} className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
+            <button type="button" onClick={() => setMonthOffset((m) => m - 1)} aria-label="Previous month" className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-sm font-bold text-text-primary">{monthName}</span>
-            <button type="button" onClick={() => setMonthOffset((m) => m + 1)} className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
+            <button type="button" onClick={() => setMonthOffset((m) => m + 1)} aria-label="Next month" className="p-1.5 rounded-lg hover:bg-surface text-text-secondary hover:text-text-primary">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>

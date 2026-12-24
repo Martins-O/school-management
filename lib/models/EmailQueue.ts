@@ -31,6 +31,7 @@ const EmailQueueSchema = new Schema(
   { timestamps: true }
 );
 
+EmailQueueSchema.index({ schoolId: 1, status: 1, scheduledAt: 1 });
 EmailQueueSchema.index({ status: 1, scheduledAt: 1 });
 EmailQueueSchema.index({ createdAt: 1 }, { expireAfterSeconds: 604800 });
 

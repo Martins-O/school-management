@@ -260,7 +260,7 @@ export default function FeeStructuresPage() {
           <div className="absolute right-0 top-0 h-full w-[480px] max-w-full bg-surface shadow-xl translate-x-0 transition-transform">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <h2 className="text-lg font-semibold text-text-primary">Create Fee Structure</h2>
-              <button onClick={() => setShowSlideIn(false)} className="text-text-muted hover:text-text-primary">
+              <button onClick={() => setShowSlideIn(false)} aria-label="Close" className="text-text-muted hover:text-text-primary">
                 <X className="h-5 w-5" />
               </button>
             </div>
