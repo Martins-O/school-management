@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
 import { seedSchool, seedAdmin, seedTeacher, insertDocuments } from '@/tests/helpers/seed';
 import { adminSession, teacherSession, createPostRequest } from '@/tests/helpers/int-utils';
-import User from '@/lib/models/User';
+import '@/lib/models/User';
 import { POST } from '../[id]/reset-password/route';
 
 describe('Staff reset-password — tenant and role isolation', () => {

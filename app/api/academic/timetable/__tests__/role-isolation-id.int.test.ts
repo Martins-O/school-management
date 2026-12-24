@@ -67,7 +67,6 @@ describe('Timetable [id] — role and tenant isolation', () => {
     const subjectA = seedSubject(schoolA._id, { name: 'Eng A', code: 'EA' });
     await insertDocuments('classes', [classA]);
     await insertDocuments('subjects', [subjectA]);
-    const entryA = new (await import('mongoose')).default.Types.ObjectId();
     await insertDocuments('timetables', [{ schoolId: schoolA._id, classId: classA._id, subjectId: subjectA._id, teacherId: null, dayOfWeek: 2, startTime: '09:00', endTime: '10:00', term: 'Term 1', academicYear: '2025/2026' }]);
     const storedA = await Timetable.findOne({ schoolId: schoolA._id.toString() }).lean();
     const id = (storedA as { _id: { toString(): string } })._id.toString();

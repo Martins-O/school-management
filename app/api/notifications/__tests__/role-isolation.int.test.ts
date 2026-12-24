@@ -6,7 +6,7 @@ import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from 
 import { seedSchool, seedAdmin, insertDocuments } from '@/tests/helpers/seed';
 import { adminSession, createGetRequest, createPatchRequest } from '@/tests/helpers/int-utils';
 import Notification from '@/lib/models/Notification';
-import { GET as listGet, PATCH as listPatch } from '../route';
+import { GET as listGet } from '../route';
 import { PATCH as byIdPatch } from '../[id]/route';
 import { GET as unreadGet } from '../unread-count/route';
 

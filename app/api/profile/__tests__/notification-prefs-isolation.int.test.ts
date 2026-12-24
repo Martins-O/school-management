@@ -4,12 +4,10 @@ import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
 import { seedSchool, seedAdmin, insertDocuments } from '@/tests/helpers/seed';
 import { adminSession, createGetRequest, createPatchRequest } from '@/tests/helpers/int-utils';
-import User from '@/lib/models/User';
-import Class from '@/lib/models/Class';
-import Subject from '@/lib/models/Subject';
+import '@/lib/models/User';
+import '@/lib/models/Class';
+import '@/lib/models/Subject';
 import { GET, PATCH } from '../notification-preferences/route';
-
-void Class; void Subject;
 
 describe('Notification preferences — tenant isolation', () => {
   let schoolA: ReturnType<typeof seedSchool>;

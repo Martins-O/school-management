@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
 import { seedSchool, seedAdmin, seedTeacher, insertDocuments } from '@/tests/helpers/seed';
 import { adminSession, teacherSession, createGetRequest, createPatchRequest } from '@/tests/helpers/int-utils';
-import School from '@/lib/models/School';
+import '@/lib/models/School';
 import { GET, PATCH } from '../route';
 
 describe('School — tenant and role isolation', () => {

@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
 import { seedSchool, seedAdmin, insertDocuments } from '@/tests/helpers/seed';
 import { adminSession, createGetRequest } from '@/tests/helpers/int-utils';
-import Subject from '@/lib/models/Subject';
+import '@/lib/models/Subject';
 import { GET } from '../route';
 
 describe('Subjects — tenant isolation', () => {

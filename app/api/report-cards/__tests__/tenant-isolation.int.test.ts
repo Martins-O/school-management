@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vites
 import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
 import { seedSchool, seedAdmin, seedTeacher, seedClass, seedStudent, insertDocuments } from '@/tests/helpers/seed';
-import { adminSession, teacherSession, createGetRequest, createPutRequest } from '@/tests/helpers/int-utils';
-import { GET as templateGet, PUT as templatePut } from '../template/route';
+import { adminSession, teacherSession, createGetRequest } from '@/tests/helpers/int-utils';
+import { GET as templateGet } from '../template/route';
 import { GET as studentGet } from '../[studentId]/route';
 
 describe('Report cards — tenant and role isolation', () => {

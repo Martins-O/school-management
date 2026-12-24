@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { startMemoryServer, stopMemoryServer, clearTestDb, connectTestDb } from '@/tests/helpers/db';
 import { seedSchool, seedAdmin, seedTeacher, seedClass, seedStudent, seedFeeStructure, seedFee, insertDocuments } from '@/tests/helpers/seed';
 import { adminSession, teacherSession, createPostRequest } from '@/tests/helpers/int-utils';
-import Fee from '@/lib/models/Fee';
+import '@/lib/models/Fee';
 import { POST } from '../[id]/receipt/route';
 
 describe('Fee receipt — tenant and role isolation', () => {
@@ -44,7 +44,6 @@ describe('Fee receipt — tenant and role isolation', () => {
   });
 
   it('forbids teacher', async () => {
-    const feeA = null;
     const teacherA = seedTeacher(schoolA._id, { email: 'teacher-a@test.edu' });
     await insertDocuments('users', [teacherA]);
     vi.mocked(getServerSession).mockResolvedValue(teacherSession(schoolA._id.toString(), teacherA._id.toString()));
