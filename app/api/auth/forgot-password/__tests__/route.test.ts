@@ -17,7 +17,7 @@ vi.mock('@/lib/models/User', () => ({ default: { findOne: mocks.mockUserFindOne 
 vi.mock('@/lib/models/PasswordResetToken', () => ({ default: { create: mocks.mockPasswordResetTokenCreate } }));
 vi.mock('@/lib/email/sendEmail', () => ({ queueEmail: mocks.mockQueueEmail }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: mocks.mockLoggerWarn, error: mocks.mockLoggerError, info: vi.fn() } }));
-vi.mock('@/lib/email/templates/resetLink', () => ({ buildResetLinkHtml: vi.fn(() => '<p>reset</p>') }));
+vi.mock('@/lib/email/templates/resetCode', () => ({ buildResetCodeHtml: vi.fn(() => '<p>reset</p>') }));
 vi.mock('@/lib/api/rateLimit', () => ({ rateLimit: vi.fn(() => null) }));
 vi.mock('@/lib/auth/refreshToken', () => ({
   hashToken: (token: string) => `sha256:${token}`,
@@ -110,9 +110,9 @@ describe('POST /api/auth/forgot-password', () => {
 
     await post(validBody);
 
-    const { buildResetLinkHtml } = await import('@/lib/email/templates/resetLink');
-    const call = vi.mocked(buildResetLinkHtml).mock.calls[0][0] as { resetToken?: string; token?: string };
-    expect(call.resetToken || call.token).toBeTruthy();
+    const { buildResetCodeHtml } = await import('@/lib/email/templates/resetCode');
+    const call = vi.mocked(buildResetCodeHtml).mock.calls[0][0] as { code: string };
+    expect(call.code).toBeTruthy();
   });
 
   it('logs warning and returns 200 when email queue fails', async () => {

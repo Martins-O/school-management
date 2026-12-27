@@ -6,7 +6,7 @@ import School from '@/lib/models/School';
 import User from '@/lib/models/User';
 import PasswordResetToken from '@/lib/models/PasswordResetToken';
 import { queueEmail } from '@/lib/email/sendEmail';
-import { buildResetLinkHtml } from '@/lib/email/templates/resetLink';
+import { buildResetCodeHtml } from '@/lib/email/templates/resetCode';
 import { apiSuccess, apiBadRequest, apiServerError } from '@/lib/api/response';
 import { rateLimit } from '@/lib/api/rateLimit';
 import { hashToken } from '@/lib/auth/refreshToken';
@@ -71,11 +71,10 @@ export async function POST(request: NextRequest) {
         to: [email],
         from: `"${schoolName}" <${systemAddress}>`,
         subject: `Reset your ${schoolName} password`,
-        html: buildResetLinkHtml({
+        html: buildResetCodeHtml({
           schoolName,
           userName: `${(user as unknown as Record<string, unknown>).firstName as string} ${(user as unknown as Record<string, unknown>).lastName as string}`,
-          resetToken: rawToken,
-          token: rawToken,
+          code: rawToken,
         }),
       });
     } catch (e) {
