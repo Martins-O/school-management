@@ -4,12 +4,13 @@ import { useState, FormEvent, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AuthSplitLayout } from '@/components/public/AuthSplitLayout';
 import { Button } from '@/components/ui/Button';
-import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, ArrowLeft, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token') || '';
+  const initialToken = searchParams.get('token') || '';
+  const [token, setToken] = useState(initialToken);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -20,8 +21,8 @@ function ResetPasswordForm() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
-    if (!token) {
-      setError('Missing reset token. Use the link from your email.');
+    if (!token.trim()) {
+      setError('Enter the reset code from your email.');
       return;
     }
 
@@ -42,7 +43,7 @@ function ResetPasswordForm() {
       const res = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
+        body: JSON.stringify({ token: token.trim(), password }),
       });
 
       const data = await res.json();
@@ -94,7 +95,7 @@ function ResetPasswordForm() {
             Choose a new password
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-            Use at least 8 characters. A mix of letters, numbers, and symbols is best.
+            Enter the reset code from your email, then choose a new password.
           </p>
         </div>
 
@@ -106,14 +107,27 @@ function ResetPasswordForm() {
             </div>
           )}
 
-          {!token && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-warning/20 bg-warning-light px-3.5 py-3 text-xs font-medium text-warning">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>No reset token found. Use the link from your reset email.</span>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="reset-token" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                Reset code
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <input
+                  id="reset-token"
+                  type="text"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder="Paste the code from your email"
+                  required
+                  disabled={loading}
+                  autoComplete="one-time-code"
+                  className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-4 text-sm text-text-primary shadow-xs transition-all placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
+                />
+              </div>
+            </div>
+
             <div>
               <label htmlFor="reset-password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 New password
@@ -127,7 +141,7 @@ function ResetPasswordForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 8 characters"
                   required
-                  disabled={loading || !token}
+                  disabled={loading}
                   autoComplete="new-password"
                   className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-11 text-sm text-text-primary shadow-xs transition-all placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
                 />
@@ -155,14 +169,14 @@ function ResetPasswordForm() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat new password"
                   required
-                  disabled={loading || !token}
+                  disabled={loading}
                   autoComplete="new-password"
                   className="block h-11 w-full rounded-xl border border-border-strong/80 bg-surface pl-10 pr-4 text-sm text-text-primary shadow-xs transition-all placeholder:text-text-muted hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:bg-background disabled:text-text-muted"
                 />
               </div>
             </div>
 
-            <Button type="submit" loading={loading} disabled={!token} className="h-11 w-full">
+            <Button type="submit" loading={loading} disabled={!token.trim()} className="h-11 w-full">
               {loading ? 'Resetting...' : 'Reset password'}
             </Button>
           </form>

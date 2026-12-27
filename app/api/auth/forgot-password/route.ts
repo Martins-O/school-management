@@ -55,15 +55,7 @@ export async function POST(request: NextRequest) {
     // SHA-256 (not bcrypt): reset tokens are high-entropy random UUIDs, so there is
     // nothing to brute-force, and a deterministic digest keeps the lookup a single
     // indexed query instead of a full-table scan. See /api/auth/reset-password.
-const hashedToken = hashToken(rawToken);
-
-    const domain = process.env.NEXT_PUBLIC_APP_DOMAIN;
-    if (!domain) {
-      // Fail closed rather than silently emailing a link to localhost.
-      logger.error('forgot-password', 'NEXT_PUBLIC_APP_DOMAIN is not configured');
-      return apiServerError();
-    }
-    const resetUrl = `https://${slug}.${domain}/auth/reset-password?token=${rawToken}`;
+    const hashedToken = hashToken(rawToken);
 
     await PasswordResetToken.create({
       email,
@@ -82,7 +74,8 @@ const hashedToken = hashToken(rawToken);
         html: buildResetLinkHtml({
           schoolName,
           userName: `${(user as unknown as Record<string, unknown>).firstName as string} ${(user as unknown as Record<string, unknown>).lastName as string}`,
-          resetUrl,
+          resetToken: rawToken,
+          token: rawToken,
         }),
       });
     } catch (e) {

@@ -102,7 +102,7 @@ describe('POST /api/auth/forgot-password', () => {
     );
   });
 
-  it('sends the reset link over https, never plaintext http', async () => {
+  it('sends the reset code in the email', async () => {
     process.env.NEXT_PUBLIC_APP_DOMAIN = 'school.com';
     mocks.mockSchoolFindOne.mockReturnValue(chainResult({ _id: 's1', name: 'Sunshine Academy' }));
     mocks.mockUserFindOne.mockReturnValue(chainResult({ _id: 'u1', firstName: 'Admin', lastName: 'User', email: 'admin@school.com' }));
@@ -111,22 +111,8 @@ describe('POST /api/auth/forgot-password', () => {
     await post(validBody);
 
     const { buildResetLinkHtml } = await import('@/lib/email/templates/resetLink');
-    const call = vi.mocked(buildResetLinkHtml).mock.calls[0][0] as { resetUrl: string };
-    expect(call.resetUrl.startsWith('https://')).toBe(true);
-  });
-
-  it('fails closed when NEXT_PUBLIC_APP_DOMAIN is unset', async () => {
-    const previous = process.env.NEXT_PUBLIC_APP_DOMAIN;
-    delete process.env.NEXT_PUBLIC_APP_DOMAIN;
-    mocks.mockSchoolFindOne.mockReturnValue(chainResult({ _id: 's1', name: 'Sunshine Academy' }));
-    mocks.mockUserFindOne.mockReturnValue(chainResult({ _id: 'u1', firstName: 'Admin', lastName: 'User', email: 'admin@school.com' }));
-
-    const res = await post(validBody);
-
-    expect(res.status).toBe(500);
-    // Must not have emailed a link pointing at localhost.
-    expect(mocks.mockQueueEmail).not.toHaveBeenCalled();
-    if (previous !== undefined) process.env.NEXT_PUBLIC_APP_DOMAIN = previous;
+    const call = vi.mocked(buildResetLinkHtml).mock.calls[0][0] as { resetToken?: string; token?: string };
+    expect(call.resetToken || call.token).toBeTruthy();
   });
 
   it('logs warning and returns 200 when email queue fails', async () => {

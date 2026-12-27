@@ -1,8 +1,11 @@
 export function buildResetLinkHtml(params: {
   schoolName: string;
   userName: string;
-  resetUrl: string;
+  resetUrl?: string;
+  resetToken?: string;
+  token?: string;
 }) {
+  const code = params.resetToken || params.token || params.resetUrl || '';
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>Reset Your Password</title></head>
@@ -14,12 +17,15 @@ export function buildResetLinkHtml(params: {
     <div style="padding: 28px;">
       <p style="font-size: 15px; color: #333;">Hi ${params.userName},</p>
       <p style="font-size: 14px; color: #555;">A password reset was requested for your ${params.schoolName} account.</p>
+      <p style="font-size: 14px; color: #555;">Use this code on the reset password page:</p>
       <div style="text-align: center; margin: 24px 0;">
-        <a href="${params.resetUrl}" style="display: inline-block; padding: 12px 32px; background: #7C3AED; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">Reset Password</a>
+        <code style="display: inline-block; padding: 12px 32px; background: #7C3AED; color: #fff; border-radius: 8px; font-weight: 600; font-size: 18px; letter-spacing: 2px;">${code}</code>
       </div>
-      <p style="font-size: 13px; color: #888;">This link expires in 1 hour. If you did not request this, you can safely ignore this email.</p>
+      <p style="font-size: 13px; color: #888;">This code expires in 1 hour. If you did not request this, you can safely ignore this email.</p>
     </div>
   </div>
 </body>
 </html>`;
 }
+
+export const buildResetCodeHtml = buildResetLinkHtml;
