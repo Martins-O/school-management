@@ -26,7 +26,7 @@ export default defineConfig({
   // `reuseExistingServer` is disabled in CI so a run cannot silently attach to
   // a stale local process.
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev:e2e',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

@@ -4,7 +4,7 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig = {
-  ...(isDev ? { allowedDevOrigins: ['192.168.100.40', 'localhost'] } : {}),
+  ...(isDev ? { allowedDevOrigins: ['192.168.100.40', 'localhost', '127.0.0.1'] } : {}),
   // `next build` and `next dev` shared `.next/` and corrupted each other's
   // module registry whenever both ran (symptom: "__webpack_modules__[moduleId]
   // is not a function" in the browser, or a 500 from an API route that was fine
