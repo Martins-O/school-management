@@ -27,7 +27,7 @@
   "dependencies": {
     "@react-three/fiber": "^8.18.0",
     "@sentry/nextjs": "^10.70.0",
-    "@sparticuz/chromium": "^143.0.4",
+    "@sparticuz/chromium": "^158.0.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
     "bcryptjs": "^3.0.3",
